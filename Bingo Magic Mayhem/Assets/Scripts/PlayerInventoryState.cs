@@ -3,7 +3,7 @@ using System;
 using BingoMagicMayhem.Infrastructure;
 using UnityEngine;
 
-public sealed class PlayerInventoryState
+public sealed class PlayerInventoryState : IRoomProgressSource
 {
     private const string SavePrefix = "BMM.Inventory.";
     private const string FreebieCodeRedeemedPrefix = SavePrefix + "FreebieCodeRedeemed.";

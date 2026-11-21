@@ -42,8 +42,8 @@ public partial class BingoPrototype
         CreateAnchoredText(panel.transform, realmState, 16, FontStyle.Bold, GetRoomControlsRealmStateColor(realmState), 560, 22, 0f, 146f);
 
         IReadOnlyList<RoomDefinition> rooms = realm.Rooms;
-        const float firstRowY = 96f;
-        const float lastRowY = -120f;
+        const float firstRowY = 100f;
+        const float lastRowY = -96f;
         float spacing = rooms.Count > 1 ? Mathf.Min(54f, (firstRowY - lastRowY) / (rooms.Count - 1)) : 0f;
         for (int roomIndex = 0; roomIndex < rooms.Count; roomIndex++)
         {
@@ -52,25 +52,36 @@ public partial class BingoPrototype
             RoomProgressState state = GetRoomProgressState(realmIndex, roomIndex);
             bool overridden = inventory.GetRoomStateOverride(room) != RoomStateOverride.None;
 
-            Text label = CreateAnchoredText(panel.transform, $"{roomIndex + 1}. {room.Name}{(overridden ? "  *" : "")}", 18, FontStyle.Bold, Color.white, 430, 40, -110f, y);
+            Text label = CreateAnchoredText(panel.transform, $"{roomIndex + 1}. {room.Name}{(overridden ? "  *" : "")}", 17, FontStyle.Bold, Color.white, 400, 40, -130f, y);
             label.alignment = TextAnchor.MiddleLeft;
 
-            Button stateButton = CreateAnchoredButton(panel.transform, state.ToString(), 18, 190, 42, GetRoomControlsStateColor(state), 240f, y);
             int capturedRoomIndex = roomIndex;
+            Button stateButton = CreateAnchoredButton(panel.transform, state.ToString(), 17, 170, 40, GetRoomControlsStateColor(state), 170f, y);
             stateButton.onClick.AddListener(() => CycleRoomControlsState(realmIndex, capturedRoomIndex, returnToMap));
+
+            Button goToRoom = CreateAnchoredButton(panel.transform, "Go", 17, 100, 40, new Color(0.35f, 0.12f, 0.62f), 315f, y);
+            goToRoom.interactable = state != RoomProgressState.Locked;
+            goToRoom.onClick.AddListener(() => GoToRoomFromRoomControls(realmIndex, capturedRoomIndex));
         }
 
-        Button completeAll = CreateAnchoredButton(panel.transform, "Complete Realm", 17, 220, 42, new Color(0.14f, 0.42f, 0.2f), -250f, -184f);
+        Color actionColor = new Color(0.2f, 0.16f, 0.42f);
+        Button lockAll = CreateAnchoredButton(panel.transform, "Lock All", 16, 170, 40, GetRoomControlsStateColor(RoomProgressState.Locked), -270f, -146f);
+        lockAll.onClick.AddListener(() => SetRoomControlsRealmState(realmIndex, RoomProgressState.Locked, returnToMap));
+
+        Button openAll = CreateAnchoredButton(panel.transform, "Open All", 16, 170, 40, GetRoomControlsStateColor(RoomProgressState.Open), -90f, -146f);
+        openAll.onClick.AddListener(() => OpenAllRoomControlsRooms(realmIndex, returnToMap));
+
+        Button completeAll = CreateAnchoredButton(panel.transform, "Complete All", 16, 170, 40, GetRoomControlsStateColor(RoomProgressState.Complete), 90f, -146f);
         completeAll.onClick.AddListener(() => SetRoomControlsRealmState(realmIndex, RoomProgressState.Complete, returnToMap));
 
-        Button resetRealm = CreateAnchoredButton(panel.transform, "Reset Realm", 17, 220, 42, new Color(0.45f, 0.22f, 0.08f), 0f, -184f);
+        Button resetRealm = CreateAnchoredButton(panel.transform, "Reset Realm", 16, 170, 40, new Color(0.45f, 0.22f, 0.08f), 270f, -146f);
         resetRealm.onClick.AddListener(() =>
         {
             inventory.ClearRoomStatesForTesting(realm);
             BuildRoomControlsUi(returnToMap);
         });
 
-        Button goToRealm = CreateAnchoredButton(panel.transform, "Go to Realm", 17, 220, 42, new Color(0.12f, 0.3f, 0.42f), 250f, -184f);
+        Button goToRealm = CreateAnchoredButton(panel.transform, "Go to Realm Map", 16, 220, 40, actionColor, 0f, -194f);
         goToRealm.interactable = IsRealmUnlocked(realmIndex);
         goToRealm.onClick.AddListener(() =>
         {
@@ -78,12 +89,41 @@ public partial class BingoPrototype
             EnterRealm(realmIndex);
         });
 
-        CreateAnchoredText(panel.transform, "* set here. Reset Realm clears these and the realm's restores.", 13, FontStyle.Bold, muted, 700, 20, 0f, -218f);
+        CreateAnchoredText(panel.transform, "* set here. Open All leaves completed rooms complete. Reset Realm clears these and the realm's restores.", 13, FontStyle.Bold, muted, 720, 20, 0f, -228f);
 
-        Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), -130f, -256f);
+        Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), -130f, -264f);
         back.onClick.AddListener(() => BuildDevSettingsUi(safeReturnToMap, devSettingsReturnToDen));
-        Button close = CreateAnchoredButton(panel.transform, "Close", 20, 170, 46, new Color(0.18f, 0.16f, 0.22f), 130f, -256f);
+        Button close = CreateAnchoredButton(panel.transform, "Close", 20, 170, 46, new Color(0.18f, 0.16f, 0.22f), 130f, -264f);
         close.onClick.AddListener(() => ReturnFromDevSettings(safeReturnToMap));
+    }
+
+    private void OpenAllRoomControlsRooms(int realmIndex, bool returnToMap)
+    {
+        IReadOnlyList<RoomDefinition> rooms = RealmContentCatalog.AllRealms[realmIndex].Rooms;
+        for (int index = 0; index < rooms.Count; index++)
+        {
+            if (!inventory.IsRoomRestored(rooms[index]))
+            {
+                inventory.SetRoomStateForTesting(rooms[index], RoomProgressState.Open);
+            }
+        }
+
+        BuildRoomControlsUi(returnToMap);
+    }
+
+    // Jumps straight to the room's lobby (room entry screen), switching realm first if needed.
+    private void GoToRoomFromRoomControls(int realmIndex, int roomIndex)
+    {
+        if (!Progression.IsRoomUnlocked(realmIndex, roomIndex))
+        {
+            return;
+        }
+
+        RemoveDevSettingsModal();
+        devSettingsReturnToDen = false;
+        RealmContentCatalog.SetActivePrototypeRealm(realmIndex);
+        inventory.RefreshActiveRoomState();
+        EnterRoom(roomIndex);
     }
 
     private void SelectRoomControlsRealm(int realmIndex, bool returnToMap)

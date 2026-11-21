@@ -525,32 +525,32 @@ public partial class BingoPrototype
         }
     }
 
-    private bool IsRoomUnlocked(int roomIndex)
+    // Room and realm lock rules live in RealmProgression; these wrappers keep call sites short.
+    private RealmProgression realmProgression;
+    private PlayerInventoryState realmProgressionInventory;
+
+    private RealmProgression Progression
     {
-        return GetRoomProgressState(RealmContentCatalog.ActivePrototypeRealmIndex, roomIndex) != RoomProgressState.Locked;
+        get
+        {
+            if (realmProgression == null || realmProgressionInventory != inventory)
+            {
+                realmProgressionInventory = inventory;
+                realmProgression = new RealmProgression(inventory, RealmContentCatalog.AllRealms);
+            }
+
+            return realmProgression;
+        }
     }
 
-    // Normal progression plus any Prototype Settings > Room Controls override (RoomAccessRules).
+    private bool IsRoomUnlocked(int roomIndex)
+    {
+        return Progression.IsRoomUnlocked(RealmContentCatalog.ActivePrototypeRealmIndex, roomIndex);
+    }
+
     private RoomProgressState GetRoomProgressState(int realmIndex, int roomIndex)
     {
-        if (realmIndex < 0 || realmIndex >= RealmContentCatalog.AllRealms.Count)
-        {
-            return RoomProgressState.Locked;
-        }
-
-        IReadOnlyList<RoomDefinition> rooms = RealmContentCatalog.AllRealms[realmIndex].Rooms;
-        if (roomIndex < 0 || roomIndex >= rooms.Count)
-        {
-            return RoomProgressState.Locked;
-        }
-
-        RoomDefinition room = rooms[roomIndex];
-        return RoomAccessRules.ResolveRoom(
-            inventory.IsRoomRestored(room),
-            inventory.GetRoomStateOverride(room),
-            IsRealmUnlocked(realmIndex),
-            roomIndex == 0,
-            roomIndex > 0 && inventory.IsRoomRestored(rooms[roomIndex - 1]));
+        return Progression.GetRoomState(realmIndex, roomIndex);
     }
 
     private string GetRoomMapStatus(RoomDefinition room, int roomIndex, bool available)
@@ -602,51 +602,12 @@ public partial class BingoPrototype
 
     private bool IsRealmUnlocked(int realmIndex)
     {
-        if (realmIndex <= 0)
-        {
-            return true;
-        }
-
-        if (realmIndex >= RealmContentCatalog.AllRealms.Count)
-        {
-            return false;
-        }
-
-        return RoomAccessRules.IsRealmUnlocked(false, IsRealmComplete(realmIndex - 1), HasForcedAccessibleRoom(realmIndex));
-    }
-
-    private bool HasForcedAccessibleRoom(int realmIndex)
-    {
-        IReadOnlyList<RoomDefinition> rooms = RealmContentCatalog.AllRealms[realmIndex].Rooms;
-        for (int index = 0; index < rooms.Count; index++)
-        {
-            RoomStateOverride roomOverride = inventory.GetRoomStateOverride(rooms[index]);
-            if (roomOverride == RoomStateOverride.Open || roomOverride == RoomStateOverride.Complete)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return Progression.IsRealmUnlocked(realmIndex);
     }
 
     private bool IsRealmComplete(int realmIndex)
     {
-        if (realmIndex < 0 || realmIndex >= RealmContentCatalog.AllRealms.Count)
-        {
-            return false;
-        }
-
-        IReadOnlyList<RoomDefinition> rooms = RealmContentCatalog.AllRealms[realmIndex].Rooms;
-        for (int index = 0; index < rooms.Count; index++)
-        {
-            if (!inventory.IsRoomRestored(rooms[index]))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return Progression.IsRealmComplete(realmIndex);
     }
 
     private void EnterRealm(int realmIndex)
