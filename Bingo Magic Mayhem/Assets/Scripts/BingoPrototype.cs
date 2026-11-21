@@ -789,7 +789,7 @@ public partial class BingoPrototype : MonoBehaviour
         roomEntryPanelView?.SetBetSummary(summary);
         if (lobbyBetMultiplierText != null)
         {
-            lobbyBetMultiplierText.text = $"<size=30>x{GetBetIngredientMultiplier()}</size>\n<size=12>POTION</size>";
+            lobbyBetMultiplierText.text = BingoMagicMayhem.UI.RoomEntry.RoomEntryBetRowLayout.FormatMultiplier(GetBetIngredientMultiplier());
         }
     }
 

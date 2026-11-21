@@ -73,14 +73,16 @@ public partial class BingoPrototype
         CreateCardOptionAnchored(4, 190f, -252f);
         CreateCardOptionAnchored(6, 570f, -252f);
 
-        GameObject betRow = CreateAnchoredPanel(contentRoot, "LobbyBetRow", new Color(0.97f, 0.89f, 0.68f), 700, 78, 0f, -405f);
-        Button minus = CreateAnchoredButton(betRow.transform, "-", 30, 72, 58, new Color(0.35f, 0.12f, 0.62f), -230f, 0f);
-        Button plus = CreateAnchoredButton(betRow.transform, "+", 30, 72, 58, new Color(0.35f, 0.12f, 0.62f), 230f, 0f);
-        roomText = CreateAnchoredText(betRow.transform, "", 24, FontStyle.Bold, new Color(0.15f, 0.1f, 0.32f), 300, 56, 0f, 0f);
+        GameObject betRow = CreateAnchoredPanel(contentRoot, "LobbyBetRow", new Color(0.97f, 0.89f, 0.68f), RoomEntryBetRowLayout.RowSize.x, RoomEntryBetRowLayout.RowSize.y, RoomEntryBetRowLayout.RowPosition.x, RoomEntryBetRowLayout.RowPosition.y);
+        Vector2 stepSize = RoomEntryBetRowLayout.StepButtonSize;
+        Button minus = CreateAnchoredButton(betRow.transform, "-", 30, stepSize.x, stepSize.y, new Color(0.35f, 0.12f, 0.62f), -RoomEntryBetRowLayout.StepButtonX, 0f);
+        Button plus = CreateAnchoredButton(betRow.transform, "+", 30, stepSize.x, stepSize.y, new Color(0.35f, 0.12f, 0.62f), RoomEntryBetRowLayout.StepButtonX, 0f);
+        roomText = CreateAnchoredText(betRow.transform, "", 24, FontStyle.Bold, new Color(0.15f, 0.1f, 0.32f), RoomEntryBetRowLayout.BetTextSize.x, RoomEntryBetRowLayout.BetTextSize.y, 0f, 0f);
         // Potion multiplier earned at this bet (locked rule: higher bet -> more ingredients per bingo).
-        lobbyBetMultiplierText = CreateAnchoredText(betRow.transform, "", 30, FontStyle.Bold, new Color(0.35f, 0.12f, 0.62f), 80, 62, 308f, 0f);
+        Vector2 multiplierSize = RoomEntryBetRowLayout.MultiplierSize;
+        lobbyBetMultiplierText = CreateAnchoredText(betRow.transform, "", RoomEntryBetRowLayout.MultiplierValueFontSize, FontStyle.Bold, new Color(0.35f, 0.12f, 0.62f), multiplierSize.x, multiplierSize.y, RoomEntryBetRowLayout.MultiplierX, 0f);
         lobbyBetMultiplierText.supportRichText = true;
-        lobbyBetMultiplierText.lineSpacing = 0.8f;
+        lobbyBetMultiplierText.lineSpacing = RoomEntryBetRowLayout.MultiplierLineSpacing;
 
         RoomEntryBetRowView betRowView = betRow.AddComponent<RoomEntryBetRowView>();
         betRowView.ResetRuntimeBindings();
