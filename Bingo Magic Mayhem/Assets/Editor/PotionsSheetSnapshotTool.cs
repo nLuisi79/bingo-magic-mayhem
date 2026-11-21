@@ -16,9 +16,57 @@ public static class PotionsSheetSnapshotTool
     private const int FirstIngredientColumn = 2;
     private const int MaxIngredients = 7;
 
+    // Downloads the sheet, then rewrites both the snapshot and RealmContentCatalog.Generated.cs. Nothing is written if the
+    // sheet has a problem (bad amount, unknown rarity, duplicate room name...).
+    [MenuItem("Tools/Bingo Magic Mayhem/Sync Realm Content From Sheet")]
+    public static void SyncFromSheet()
+    {
+        if (!TryDownloadCsv(out string csv))
+        {
+            return;
+        }
+
+        string snapshot = BuildSnapshot(csv, out int realmCount, out int roomCount);
+        if (!TryWriteGeneratedCatalog(snapshot, out string summary))
+        {
+            return;
+        }
+
+        WriteSnapshot(snapshot);
+        AssetDatabase.Refresh();
+        EditorUtility.DisplayDialog("Realm content synced", $"{realmCount} realms, {roomCount} rooms from the BMM Potions sheet.\n{summary}", "OK");
+    }
+
+    // Rebuilds the generated catalog from the snapshot already in the project (no download).
+    [MenuItem("Tools/Bingo Magic Mayhem/Rebuild Realm Content From Snapshot")]
+    public static void RebuildFromSnapshot()
+    {
+        string snapshot = File.ReadAllText(Path.GetFullPath(SnapshotAssetPath), new UTF8Encoding(false));
+        if (TryWriteGeneratedCatalog(snapshot, out string summary))
+        {
+            AssetDatabase.Refresh();
+            Debug.Log($"Realm content rebuilt from the sheet snapshot. {summary}");
+        }
+    }
+
+    // Snapshot only: refreshes what PotionsSheetCatalogTests compares against, without touching game content.
     [MenuItem("Tools/Bingo Magic Mayhem/Refresh Potions Sheet Snapshot")]
     public static void Refresh()
     {
+        if (!TryDownloadCsv(out string csv))
+        {
+            return;
+        }
+
+        string snapshot = BuildSnapshot(csv, out int realmCount, out int roomCount);
+        WriteSnapshot(snapshot);
+        AssetDatabase.ImportAsset(SnapshotAssetPath);
+        Debug.Log($"Potions sheet snapshot refreshed: {realmCount} realms, {roomCount} rooms. Run PotionsSheetCatalogTests to compare with RealmContentCatalog.");
+    }
+
+    private static bool TryDownloadCsv(out string csv)
+    {
+        csv = null;
         using (UnityWebRequest request = UnityWebRequest.Get(CsvUrl))
         {
             UnityWebRequestAsyncOperation operation = request.SendWebRequest();
@@ -35,14 +83,50 @@ public static class PotionsSheetSnapshotTool
             if (request.result != UnityWebRequest.Result.Success)
             {
                 EditorUtility.DisplayDialog("Potions sheet", $"Download failed: {request.error}\nCheck that the sheet is shared as viewable by link.", "OK");
-                return;
+                return false;
             }
 
-            string snapshot = BuildSnapshot(request.downloadHandler.text, out int realmCount, out int roomCount);
-            File.WriteAllText(Path.GetFullPath(SnapshotAssetPath), snapshot, new UTF8Encoding(false));
-            AssetDatabase.ImportAsset(SnapshotAssetPath);
-            Debug.Log($"Potions sheet snapshot refreshed: {realmCount} realms, {roomCount} rooms. Run PotionsSheetCatalogTests to compare with RealmContentCatalog.");
+            csv = request.downloadHandler.text;
+            return true;
         }
+    }
+
+    private static void WriteSnapshot(string snapshot)
+    {
+        File.WriteAllText(Path.GetFullPath(SnapshotAssetPath), snapshot, new UTF8Encoding(false));
+    }
+
+    private static bool TryWriteGeneratedCatalog(string snapshot, out string summary)
+    {
+        RealmCatalogGenerator.Result result = RealmCatalogGenerator.Generate(snapshot);
+        if (!result.Ok)
+        {
+            summary = string.Join("\n", result.Errors);
+            Debug.LogError("Realm content not updated; fix these in the BMM Potions sheet:\n" + summary);
+            EditorUtility.DisplayDialog("Realm content not updated", "Fix these in the BMM Potions sheet, then sync again:\n\n" + summary, "OK");
+            return false;
+        }
+
+        string path = Path.GetFullPath(RealmCatalogGenerator.GeneratedAssetPath);
+        string existing = File.Exists(path) ? File.ReadAllText(path, new UTF8Encoding(false)).Replace("\r\n", "\n") : "";
+        bool changed = existing != result.Source;
+        if (changed)
+        {
+            File.WriteAllText(path, result.Source, new UTF8Encoding(false));
+        }
+
+        foreach (string note in result.Notes)
+        {
+            Debug.LogWarning("Potions sheet: " + note + " (fix the sheet to silence this).");
+        }
+
+        summary = changed ? "Game content updated." : "Game content already matched the sheet.";
+        if (result.Notes.Count > 0)
+        {
+            summary += $" {result.Notes.Count} name(s) were auto-capitalised; see the Console.";
+        }
+
+        return true;
     }
 
     // Row 0 holds the first realm name in its first cell ("Realm/Room <name>"). After that, a row with a name and no

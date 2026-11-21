@@ -6,9 +6,9 @@ using UnityEngine;
 
 // The BMM Potions Google Sheet is the source of truth for realm order, room names, potions, ingredients and amounts.
 // These tests compare RealmContentCatalog against the checked-in snapshot (Tests/Editor/Data/bmm_potions_sheet.txt).
-// When the sheet changes: refresh the snapshot (Tools > Bingo Magic Mayhem > Refresh Potions Sheet Snapshot), run these
-// tests, and update RealmContentCatalog until they pass. Names compare case-insensitively because the sheet has a few
-// lowercase room names that the game shows capitalised. Rarity is compared too (filled into the sheet 2026-11-20).
+// When the sheet changes: Tools > Bingo Magic Mayhem > Sync Realm Content From Sheet refreshes the snapshot and regenerates
+// RealmContentCatalog.Generated.cs. Names compare case-insensitively because the generator capitalises a few lowercase
+// room names from the sheet. Rarity is compared too (filled into the sheet 2026-11-20).
 public sealed class PotionsSheetCatalogTests
 {
     private const int LaunchRealmCount = 10;
