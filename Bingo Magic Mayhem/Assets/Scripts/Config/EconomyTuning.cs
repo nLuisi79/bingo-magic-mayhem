@@ -188,7 +188,10 @@ public sealed class EconomyTuning
 
     // Locked rule (LOCKED_DECISIONS.md, Ingredients and Potion Restoration): the card potion multiplier follows the mana
     // bet. Past DoubleAbove of the room's max bet -> 2x, past TripleAbove -> 3x, the max bet -> MaxMultiplier (4x).
-    // TODO(product): "of possible bet" is read as a fraction of the room's max bet; confirm vs. position in the min-max range.
+    // "Of possible bet" = a fraction of the room's max bet (not position in the min-max range). Provisionally approved
+    // 2026-11-22: card count already scales potion chances (each card has its own potion cells), so the multiplier only
+    // tracks mana per card and the two increases stay independent.
+    // TODO(product): the 0.5 / 0.75 thresholds are still Beta draft values; retune here or in economy_tuning.json.
     [Serializable]
     public sealed class IngredientMultiplierSettings
     {
