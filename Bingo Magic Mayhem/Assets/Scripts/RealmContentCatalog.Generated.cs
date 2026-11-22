@@ -13,6 +13,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "gilded-azalea-arboretum",
                     "Gilded Azalea Arboretum",
                     "Azalea Sunmend Essence",
                     new List<IngredientRequirement>
@@ -27,6 +28,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(1, 1, 0)),
                 new RoomDefinition(
+                    "thorn-tangled-terrace",
                     "Thorn-Tangled Terrace",
                     "Thornweave Taming Elixir",
                     new List<IngredientRequirement>
@@ -41,6 +43,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(1, 2, 1)),
                 new RoomDefinition(
+                    "pollenspire-fountain",
                     "Pollenspire Fountain",
                     "Pollenspire Renewal Tonic",
                     new List<IngredientRequirement>
@@ -55,6 +58,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(1, 3, 2)),
                 new RoomDefinition(
+                    "solstice-bloom-glasshouse",
                     "Solstice Bloom Glasshouse",
                     "Solstice Revival Tincture",
                     new List<IngredientRequirement>
@@ -73,6 +77,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "dewdrop-marina",
                     "Dewdrop Marina",
                     "Marina Mist Tonic",
                     new List<IngredientRequirement>
@@ -88,6 +93,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(2, 1, 0)),
                 new RoomDefinition(
+                    "waterlily-canal",
                     "Waterlily Canal",
                     "Waterlily Flow Draught",
                     new List<IngredientRequirement>
@@ -103,6 +109,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(2, 2, 1)),
                 new RoomDefinition(
+                    "opalwater-glasswalk",
                     "Opalwater Glasswalk",
                     "Opalwater Clarity Potion",
                     new List<IngredientRequirement>
@@ -119,6 +126,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(2, 3, 2)),
                 new RoomDefinition(
+                    "glasswater-grotto",
                     "Glasswater Grotto",
                     "Grotto Glow Elixir",
                     new List<IngredientRequirement>
@@ -139,6 +147,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "eternal-bloomspout-spring",
                     "Eternal Bloomspout Spring",
                     "Gardener’s Grace Mending Balm",
                     new List<IngredientRequirement>
@@ -153,6 +162,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(3, 1, 0)),
                 new RoomDefinition(
+                    "luminara-garden",
                     "Luminara Garden",
                     "Luminara Flow Essence",
                     new List<IngredientRequirement>
@@ -167,6 +177,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(3, 2, 1)),
                 new RoomDefinition(
+                    "primrose-petal-sanctuary",
                     "Primrose Petal Sanctuary",
                     "Blossomveil Awakening Tonic",
                     new List<IngredientRequirement>
@@ -181,6 +192,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(3, 3, 2)),
                 new RoomDefinition(
+                    "everbloom-shrine",
                     "Everbloom Shrine",
                     "Heartbloom Revival Mist",
                     new List<IngredientRequirement>
@@ -200,6 +212,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "lanternleaf-path",
                     "Lanternleaf Path",
                     "Lanternleaf Wayfinder Essence",
                     new List<IngredientRequirement>
@@ -215,6 +228,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(4, 1, 0)),
                 new RoomDefinition(
+                    "glimmerfern-grove",
                     "Glimmerfern Grove",
                     "Glimmerfern Vitality Serum",
                     new List<IngredientRequirement>
@@ -230,6 +244,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(4, 2, 1)),
                 new RoomDefinition(
+                    "glowcap-thicket",
                     "Glowcap Thicket",
                     "Glowcap Bramble Balm",
                     new List<IngredientRequirement>
@@ -246,6 +261,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(4, 3, 2)),
                 new RoomDefinition(
+                    "wispwillow-hollow",
                     "Wispwillow Hollow",
                     "Hollowbloom Distillate",
                     new List<IngredientRequirement>
@@ -266,6 +282,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "bluebell-luminary-alcove",
                     "Bluebell Luminary Alcove",
                     "Bluebell Luminary Dew",
                     new List<IngredientRequirement>
@@ -281,6 +298,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(5, 1, 0)),
                 new RoomDefinition(
+                    "cerulean-lantern-courtyard",
                     "Cerulean Lantern Courtyard",
                     "Cerulean Lantern Infusion",
                     new List<IngredientRequirement>
@@ -296,6 +314,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(5, 2, 1)),
                 new RoomDefinition(
+                    "skyglass-scriptorium",
                     "Skyglass Scriptorium",
                     "Skyglass Scroll Reagent",
                     new List<IngredientRequirement>
@@ -312,6 +331,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(5, 3, 2)),
                 new RoomDefinition(
+                    "starwell-bell-tower",
                     "Starwell Bell Tower",
                     "Starwell Chime Revival",
                     new List<IngredientRequirement>
@@ -332,6 +352,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "amberleaf-arbor",
                     "Amberleaf Arbor",
                     "Amberleaf Sunbrew",
                     new List<IngredientRequirement>
@@ -347,6 +368,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(6, 1, 0)),
                 new RoomDefinition(
+                    "cinderglass-path",
                     "Cinderglass Path",
                     "Cinderglass Mending Salve",
                     new List<IngredientRequirement>
@@ -362,6 +384,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(6, 2, 1)),
                 new RoomDefinition(
+                    "sparkstone-garden",
                     "Sparkstone Garden",
                     "Sparkstone Bloom Catalyst",
                     new List<IngredientRequirement>
@@ -378,6 +401,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(6, 3, 2)),
                 new RoomDefinition(
+                    "embervein-rootway",
                     "Embervein Rootway",
                     "Embervein Rekindling Remedy",
                     new List<IngredientRequirement>
@@ -398,6 +422,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "mosswrought-gateway",
                     "Mosswrought Gateway",
                     "Rustbreaker Revival",
                     new List<IngredientRequirement>
@@ -413,6 +438,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(7, 1, 0)),
                 new RoomDefinition(
+                    "hollowmoss-topiary-grounds",
                     "Hollowmoss Topiary Grounds",
                     "Topiary Teardrop Nectar",
                     new List<IngredientRequirement>
@@ -428,6 +454,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(7, 2, 1)),
                 new RoomDefinition(
+                    "hollowheart-hall",
                     "Hollowheart Hall",
                     "Rootbind Restorative",
                     new List<IngredientRequirement>
@@ -444,6 +471,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(7, 3, 2)),
                 new RoomDefinition(
+                    "elderhollow-labyrinth",
                     "Elderhollow Labyrinth",
                     "Wayward Soul’s Elixir",
                     new List<IngredientRequirement>
@@ -464,6 +492,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "rubyrock-pass",
                     "Rubyrock Pass",
                     "Rockheart Tincture",
                     new List<IngredientRequirement>
@@ -479,6 +508,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(8, 1, 0)),
                 new RoomDefinition(
+                    "coppercliff-crossing",
                     "Coppercliff Crossing",
                     "Bridgemender Brew",
                     new List<IngredientRequirement>
@@ -494,6 +524,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(8, 2, 1)),
                 new RoomDefinition(
+                    "stardust-ravine",
                     "Stardust Ravine",
                     "Twilight Trail Catalyst",
                     new List<IngredientRequirement>
@@ -509,6 +540,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(8, 3, 2)),
                 new RoomDefinition(
+                    "moonflare-mesa",
                     "Moonflare Mesa",
                     "Starlight Prism Potion",
                     new List<IngredientRequirement>
@@ -529,6 +561,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "arcane-aerie-gate",
                     "Arcane Aerie Gate",
                     "Skybound Counter Infusion",
                     new List<IngredientRequirement>
@@ -544,6 +577,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(9, 1, 0)),
                 new RoomDefinition(
+                    "the-aerie-emporium",
                     "The Aerie Emporium",
                     "Emporium Settling Serum",
                     new List<IngredientRequirement>
@@ -559,6 +593,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(9, 2, 1)),
                 new RoomDefinition(
+                    "gryphon-lantern-shrine",
                     "Gryphon Lantern Shrine",
                     "Weighted Wing Antitoxin",
                     new List<IngredientRequirement>
@@ -575,6 +610,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(9, 3, 2)),
                 new RoomDefinition(
+                    "aerie-anchor-hall",
                     "Aerie Anchor Hall",
                     "Anchor’s Embrace Elixir",
                     new List<IngredientRequirement>
@@ -594,6 +630,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "sparkleborough-settlement",
                     "Sparkleborough Settlement",
                     "Spore-Spine Awakening Brew",
                     new List<IngredientRequirement>
@@ -610,6 +647,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(10, 1, 0)),
                 new RoomDefinition(
+                    "lostleaf-library",
                     "Lostleaf Library",
                     "Shard-Sparked Arid Serum",
                     new List<IngredientRequirement>
@@ -626,6 +664,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(10, 2, 1)),
                 new RoomDefinition(
+                    "milkweed-municipal-hall",
                     "Milkweed Municipal Hall",
                     "Withering Strand Spritz",
                     new List<IngredientRequirement>
@@ -642,6 +681,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(10, 3, 2)),
                 new RoomDefinition(
+                    "luminous-loopwater-lagoon",
                     "Luminous Loopwater Lagoon",
                     "Infinity Cascade Catalyst",
                     new List<IngredientRequirement>
@@ -667,6 +707,7 @@ public static partial class RealmContentCatalog
             new List<RoomDefinition>
             {
                 new RoomDefinition(
+                    "shimmerflurry-orchard",
                     "Shimmerflurry Orchard",
                     "Shimmerroot Revival Infusion",
                     new List<IngredientRequirement>
@@ -683,6 +724,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(11, 1, 0)),
                 new RoomDefinition(
+                    "crystalline-court",
                     "Crystalline Court",
                     "Crystalline Frostform Catalyst",
                     new List<IngredientRequirement>
@@ -699,6 +741,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(11, 2, 1)),
                 new RoomDefinition(
+                    "grand-glacier",
                     "Grand Glacier",
                     "Showstopper Stabilizing Salve",
                     new List<IngredientRequirement>
@@ -715,6 +758,7 @@ public static partial class RealmContentCatalog
                     "Standard",
                     RoomProgressionProfile.Create(11, 3, 2)),
                 new RoomDefinition(
+                    "winter-wonder-garden",
                     "Winter Wonder Garden",
                     "Frosted Formweave Reagent",
                     new List<IngredientRequirement>

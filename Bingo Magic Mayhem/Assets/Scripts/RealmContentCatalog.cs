@@ -30,7 +30,14 @@ public sealed class RoomDefinition
     }
 
     public RoomDefinition(string name, string potionName, IReadOnlyList<IngredientRequirement> ingredients, BingoRoomMode mode, string modeLabel, RoomProgressionProfile progression)
+        : this(name, name, potionName, ingredients, mode, modeLabel, progression)
     {
+    }
+
+    // id: permanent key for save data (Assets/Editor/room_ids.txt). Hand-built rooms without one use their name.
+    public RoomDefinition(string id, string name, string potionName, IReadOnlyList<IngredientRequirement> ingredients, BingoRoomMode mode, string modeLabel, RoomProgressionProfile progression)
+    {
+        Id = string.IsNullOrEmpty(id) ? name : id;
         Name = name;
         PotionName = potionName;
         Ingredients = ingredients;
@@ -39,6 +46,7 @@ public sealed class RoomDefinition
         Progression = progression;
     }
 
+    public string Id { get; private set; }
     public string Name { get; private set; }
     public string PotionName { get; private set; }
     public IReadOnlyList<IngredientRequirement> Ingredients { get; private set; }

@@ -98,7 +98,9 @@ public static class PotionsSheetSnapshotTool
 
     private static bool TryWriteGeneratedCatalog(string snapshot, out string summary)
     {
-        RealmCatalogGenerator.Result result = RealmCatalogGenerator.Generate(snapshot);
+        string registryPath = Path.GetFullPath(RoomIdRegistry.AssetPath);
+        string registry = File.Exists(registryPath) ? File.ReadAllText(registryPath, new UTF8Encoding(false)) : "";
+        RealmCatalogGenerator.Result result = RealmCatalogGenerator.Generate(snapshot, registry);
         if (!result.Ok)
         {
             summary = string.Join("\n", result.Errors);
@@ -115,15 +117,21 @@ public static class PotionsSheetSnapshotTool
             File.WriteAllText(path, result.Source, new UTF8Encoding(false));
         }
 
+        if (registry.Replace("\r\n", "\n") != result.Registry)
+        {
+            File.WriteAllText(registryPath, result.Registry, new UTF8Encoding(false));
+            changed = true;
+        }
+
         foreach (string note in result.Notes)
         {
-            Debug.LogWarning("Potions sheet: " + note + " (fix the sheet to silence this).");
+            Debug.LogWarning("Potions sheet: " + note);
         }
 
         summary = changed ? "Game content updated." : "Game content already matched the sheet.";
         if (result.Notes.Count > 0)
         {
-            summary += $" {result.Notes.Count} name(s) were auto-capitalised; see the Console.";
+            summary += $" {result.Notes.Count} note(s) (capitalisation, renamed or new rooms); see the Console.";
         }
 
         return true;

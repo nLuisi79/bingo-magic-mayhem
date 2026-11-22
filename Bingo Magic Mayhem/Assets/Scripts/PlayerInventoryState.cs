@@ -201,7 +201,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     public void Load()
     {
         IsLoaded = true;
-        Mana = DurablePrefs.GetInt(SavePrefix + "Mana", Mana);
+        MigrateRoomKeysToIds();
+        Mana =DurablePrefs.GetInt(SavePrefix + "Mana", Mana);
         Crystals = DurablePrefs.GetInt(SavePrefix + "Crystals", Crystals);
         ClairvoyanceMinutes = DurablePrefs.GetInt(SavePrefix + "ClairvoyanceMinutes", ClairvoyanceMinutes);
         ActiveClairvoyanceSeconds = DurablePrefs.GetFloat(SavePrefix + "ActiveClairvoyanceSeconds", ActiveClairvoyanceSeconds);
@@ -2394,24 +2395,64 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return name;
     }
 
+    // Per-room save keys use the room's permanent Id (Assets/Editor/room_ids.txt) so renaming a room in the sheet keeps
+    // its progress. Saves from before the Ids were keyed by room name; MigrateRoomKeysToIds moves those over on load.
+    private static readonly string[] RoomKeyKinds = { "Restored.", "DevRoomState.", "RoomJackpotPot.", "RoomManaBet." };
+
     private static string GetRoomRestoreKey(RoomDefinition room)
     {
-        return SavePrefix + "Restored." + room.Name;
+        return SavePrefix + "Restored." + room.Id;
     }
 
     private static string GetRoomStateOverrideKey(RoomDefinition room)
     {
-        return SavePrefix + "DevRoomState." + room.Name;
+        return SavePrefix + "DevRoomState." + room.Id;
     }
 
     private static string GetRoomJackpotPotKey(RoomDefinition room)
     {
-        return SavePrefix + "RoomJackpotPot." + room.Name;
+        return SavePrefix + "RoomJackpotPot." + room.Id;
     }
 
     private static string GetRoomManaBetKey(RoomDefinition room)
     {
-        return SavePrefix + "RoomManaBet." + room.Name;
+        return SavePrefix + "RoomManaBet." + room.Id;
+    }
+
+    // Moves name-keyed room data to Id keys. Idempotent: an existing Id key wins and the name key is removed.
+    private static void MigrateRoomKeysToIds()
+    {
+        bool moved = false;
+        foreach (RoomDefinition room in RealmContentCatalog.AllRooms)
+        {
+            if (room.Id == room.Name)
+            {
+                continue;
+            }
+
+            foreach (string kind in RoomKeyKinds)
+            {
+                string nameKey = SavePrefix + kind + room.Name;
+                if (!DurablePrefs.HasKey(nameKey))
+                {
+                    continue;
+                }
+
+                string idKey = SavePrefix + kind + room.Id;
+                if (!DurablePrefs.HasKey(idKey))
+                {
+                    DurablePrefs.SetInt(idKey, DurablePrefs.GetInt(nameKey, 0));
+                }
+
+                DurablePrefs.DeleteKey(nameKey);
+                moved = true;
+            }
+        }
+
+        if (moved)
+        {
+            DurablePrefs.Save();
+        }
     }
 
     private static int RoundWheelValue(float value)

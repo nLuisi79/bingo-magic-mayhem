@@ -11,7 +11,8 @@ public sealed class RealmCatalogGeneratorTests
     public void GeneratedCatalogIsUpToDateWithTheSheetSnapshot()
     {
         string snapshot = File.ReadAllText(Path.Combine(Application.dataPath, "Tests", "Editor", "Data", "bmm_potions_sheet.txt"), new UTF8Encoding(false));
-        RealmCatalogGenerator.Result result = RealmCatalogGenerator.Generate(snapshot);
+        string registry = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Application.dataPath), RoomIdRegistry.AssetPath), new UTF8Encoding(false));
+        RealmCatalogGenerator.Result result = RealmCatalogGenerator.Generate(snapshot, registry);
         Assert.IsTrue(result.Ok, string.Join("\n", result.Errors));
 
         string generatedPath = Path.Combine(Path.GetDirectoryName(Application.dataPath), RealmCatalogGenerator.GeneratedAssetPath);

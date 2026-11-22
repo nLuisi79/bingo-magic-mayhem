@@ -30,6 +30,7 @@ public static class RealmCatalogGenerator
 
     public sealed class SheetRoom
     {
+        public string Id;
         public string Name;
         public string Potion;
         public List<SheetIngredient> Ingredients = new List<SheetIngredient>();
@@ -48,12 +49,20 @@ public static class RealmCatalogGenerator
         public List<string> Notes = new List<string>();
         public string CapturedLine = "";
         public string Source = "";
+        // Updated room ID registry (RoomIdRegistry.AssetPath) to write back alongside Source.
+        public string Registry = "";
         public bool Ok => Errors.Count == 0;
     }
 
-    public static Result Generate(string snapshot)
+    // registry: the current room_ids.txt text (null or empty for a first run). Every room gets a permanent ID from it.
+    public static Result Generate(string snapshot, string registry = null)
     {
         Result result = Parse(snapshot);
+        if (result.Ok)
+        {
+            result.Registry = RoomIdRegistry.Assign(result, registry);
+        }
+
         if (result.Ok)
         {
             result.Source = Emit(result);
@@ -163,7 +172,7 @@ public static class RealmCatalogGenerator
         return result;
     }
 
-    // Save data is keyed by room and ingredient name, so casing slips in the sheet ("Luminara garden") are title-cased
+    // Ingredient save data is keyed by name (rooms use permanent IDs), so casing slips in the sheet ("Luminara garden") are title-cased
     // rather than silently renaming a room. Words after hyphens and apostrophes are left as typed.
     public static string NormalizeName(string raw, Result result)
     {
@@ -223,7 +232,7 @@ public static class RealmCatalogGenerator
         {
             if (!seen.Add(name))
             {
-                result.Errors.Add($"duplicate {kind} name '{name}' (save data is keyed by name)");
+                result.Errors.Add($"duplicate {kind} name '{name}' (rooms are matched to their permanent IDs by name)");
             }
         }
     }
@@ -270,6 +279,7 @@ public static class RealmCatalogGenerator
             int roomNumber = roomIndex + 1;
             bool blackout = roomNumber == BlackoutRoomNumber;
             builder.Append("                new RoomDefinition(\n");
+            builder.Append("                    ").Append(Quote(room.Id)).Append(",\n");
             builder.Append("                    ").Append(Quote(room.Name)).Append(",\n");
             builder.Append("                    ").Append(Quote(room.Potion)).Append(",\n");
             builder.Append("                    new List<IngredientRequirement>\n                    {\n");
