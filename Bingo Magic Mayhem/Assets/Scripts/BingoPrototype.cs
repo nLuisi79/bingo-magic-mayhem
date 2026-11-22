@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
@@ -716,7 +716,7 @@ public partial class BingoPrototype : MonoBehaviour
     {
         selectedCardCount = cardCount;
         ClampManaBetToActiveRoom();
-        int entryCost = selectedCardCount * manaBetPerCard;
+        int entryCost = RoomBet.EntryCost(selectedCardCount, manaBetPerCard);
         if (!inventory.TrySpendMana(entryCost))
         {
             roomText.text = $"Need {entryCost} Mana";
@@ -759,16 +759,14 @@ public partial class BingoPrototype : MonoBehaviour
 
     private void AdjustLobbyBet(int delta)
     {
-        RoomProgressionProfile progression = GetActiveProgression();
-        manaBetPerCard = Mathf.Clamp(manaBetPerCard + delta, progression.MinManaBet, progression.MaxManaBet);
+        manaBetPerCard = RoomBet.Step(manaBetPerCard, delta, GetActiveProgression());
         inventory.SaveManaBetForActiveRoom(manaBetPerCard);
         BuildLobbyUi();
     }
 
     private void ClampManaBetToActiveRoom()
     {
-        RoomProgressionProfile progression = GetActiveProgression();
-        manaBetPerCard = Mathf.Clamp(manaBetPerCard, progression.MinManaBet, progression.MaxManaBet);
+        manaBetPerCard = RoomBet.Clamp(manaBetPerCard, GetActiveProgression());
     }
 
     private void ApplySavedManaBetForActiveRoom()
@@ -779,8 +777,7 @@ public partial class BingoPrototype : MonoBehaviour
 
     private void RefreshLobbyBetText()
     {
-        RoomProgressionProfile progression = GetActiveProgression();
-        string summary = $"{manaBetPerCard} Mana / Card\nRange {progression.MinManaBet}-{progression.MaxManaBet}";
+        string summary = RoomBet.Summary(manaBetPerCard, GetActiveProgression());
         if (roomText != null)
         {
             roomText.text = summary;
@@ -795,7 +792,7 @@ public partial class BingoPrototype : MonoBehaviour
 
     private int GetBetIngredientMultiplier()
     {
-        return IngredientMultiplier.ForBet(manaBetPerCard, GetActiveProgression().MaxManaBet);
+        return RoomBet.PotionMultiplier(manaBetPerCard, GetActiveProgression());
     }
 
     private void AdjustBet(int delta)
@@ -806,8 +803,7 @@ public partial class BingoPrototype : MonoBehaviour
             return;
         }
 
-        RoomProgressionProfile progression = GetActiveProgression();
-        manaBetPerCard = Mathf.Clamp(manaBetPerCard + delta, progression.MinManaBet, progression.MaxManaBet);
+        manaBetPerCard = RoomBet.Step(manaBetPerCard, delta, GetActiveProgression());
         inventory.SaveManaBetForActiveRoom(manaBetPerCard);
         RefreshRoomText();
         statusText.text = $"Mana bet set to {manaBetPerCard} per card.";
@@ -820,7 +816,7 @@ public partial class BingoPrototype : MonoBehaviour
             return;
         }
 
-        int totalCost = selectedCardCount * manaBetPerCard;
+        int totalCost = RoomBet.EntryCost(selectedCardCount, manaBetPerCard);
         roomText.text = $"{RealmContentCatalog.ActivePrototypeRoom.Name}  |  {selectedCardCount} Cards  |  {manaBetPerCard} Mana/Card  |  Entry {totalCost} Mana";
     }
 
