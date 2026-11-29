@@ -557,6 +557,7 @@ public partial class BingoPrototype
         rewards.ResetSavedXp();
         RealmContentCatalog.SetActivePrototypeRoom(0, 0);
         inventory.ResetToDefaults();
+        FirstTimeTips.ResetAll();
         ResetPrototypeFriendsState();
         prototypeRequestedCovenNames.Clear();
         SavePrototypeCovenDiscoveryState();

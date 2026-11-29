@@ -31,6 +31,7 @@ public partial class BingoPrototype
 {
     private void BuildManaCauldronUi()
     {
+        EnterScreen(PrototypeScreen.ManaCauldron);
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         StopRoundAndClearCalledHistory();
 

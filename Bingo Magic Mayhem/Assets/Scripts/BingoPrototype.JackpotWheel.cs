@@ -31,6 +31,7 @@ public partial class BingoPrototype
 {
     private void BuildJackpotSpinUi()
     {
+        EnterScreen(PrototypeScreen.JackpotSpin);
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         roundFlow.StopRound();
 

@@ -94,7 +94,7 @@ public static class TesterReportLog
 
         lock (Gate)
         {
-            AddCapped(Events, $"{Stamp()} {Clip(eventName.Trim(), 80)}", MaxEvents);
+            AddCapped(Events, $"{Stamp()} {Clip(eventName.Trim(), 120)}", MaxEvents);
         }
     }
 

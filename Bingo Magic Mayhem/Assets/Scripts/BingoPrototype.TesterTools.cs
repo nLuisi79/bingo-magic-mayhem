@@ -149,7 +149,7 @@ public partial class BingoPrototype
         CreateAnchoredText(panel.transform, "TESTER REPORT", 32, FontStyle.Bold, gold, 820, 44, 0f, 302f);
         CreateAnchoredText(panel.transform, $"{TesterReportLog.NoteCount} feedback note(s)  |  {TesterReportLog.ErrorCount} recent error(s). Copy the report and paste it into a message to the team.", 16, FontStyle.Bold, muted, 840, 44, 0f, 258f);
 
-        string report = TesterReportLog.BuildReport(TesterReportLog.DeviceSummary());
+        string report = TesterReportLog.BuildReport(TesterDeviceSummary());
         Text preview = CreateAnchoredText(panel.transform, Head(report, 1800), 13, FontStyle.Normal, Color.white, 840, 440, 0f, 20f);
         preview.alignment = TextAnchor.UpperLeft;
         preview.verticalOverflow = VerticalWrapMode.Truncate;
@@ -158,7 +158,7 @@ public partial class BingoPrototype
         Button copy = CreateAnchoredButton(panel.transform, "Copy Report", 18, 200, 46, new Color(0.12f, 0.55f, 0.08f), -330f, -290f);
         copy.onClick.AddListener(() =>
         {
-            GUIUtility.systemCopyBuffer = TesterReportLog.BuildReport(TesterReportLog.DeviceSummary());
+            GUIUtility.systemCopyBuffer = TesterReportLog.BuildReport(TesterDeviceSummary());
             status.text = "Copied. Paste it into a text or email to the team.";
         });
 

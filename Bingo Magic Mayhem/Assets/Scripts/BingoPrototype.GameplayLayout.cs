@@ -31,6 +31,7 @@ public partial class BingoPrototype
 {
     private void BuildUi()
     {
+        EnterScreen(PrototypeScreen.Gameplay);
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         VerticalLayoutGroup layout = PrepareStage(StageWidth, StageHeight, new Color(0.08f, 0.06f, 0.13f, 0.98f), 8, 5);
 

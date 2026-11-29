@@ -31,6 +31,7 @@ public partial class BingoPrototype
 {
     private void BuildLobbyUi()
     {
+        EnterScreen(PrototypeScreen.RoomEntry);
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         StopRoundAndClearCalledHistory();
         ClampManaBetToActiveRoom();

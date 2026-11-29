@@ -148,6 +148,7 @@ public partial class BingoPrototype
 
     private void BuildWorldMapUi()
     {
+        EnterScreen(PrototypeScreen.WorldMap);
         activeWorldMapPortalSwirl = null;
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         VerticalLayoutGroup layout = PrepareStage(1920f, 1080f, Color.black, 0, 0);

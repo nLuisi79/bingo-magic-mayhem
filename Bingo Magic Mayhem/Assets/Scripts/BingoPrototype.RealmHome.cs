@@ -31,6 +31,7 @@ public partial class BingoPrototype
 {
     private void BuildRealmMapUi()
     {
+        EnterScreen(PrototypeScreen.RealmMap);
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         StopRoundAndClearCalledHistory();
 

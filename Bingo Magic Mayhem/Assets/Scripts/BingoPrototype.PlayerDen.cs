@@ -31,6 +31,7 @@ public partial class BingoPrototype
 {
     private void BuildPlayerDenUi()
     {
+        EnterScreen(PrototypeScreen.PlayerDen);
         uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         StopRoundAndClearCalledHistory();
 

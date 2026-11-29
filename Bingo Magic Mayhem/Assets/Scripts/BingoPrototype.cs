@@ -333,6 +333,7 @@ public partial class BingoPrototype : MonoBehaviour
         rewards.Load();
         EnsureUiHost();
         BuildWorldMapUi();
+        prototypeStateLoaded = true;
     }
 
     private async Task InitializeInfrastructureAsync()
@@ -364,10 +365,12 @@ public partial class BingoPrototype : MonoBehaviour
         ApplyStageScale();
         TickInventoryPowerUps();
         TickAutoCaller();
+        TickPhonePolish();
     }
 
     private void Awake()
     {
+        ApplyPhoneFrameRate();
         EnsureRuntimeState();
     }
 
