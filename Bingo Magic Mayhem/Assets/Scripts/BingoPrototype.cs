@@ -162,6 +162,8 @@ public partial class BingoPrototype : MonoBehaviour
     private RectTransform stageRect;
     // Dimmed, cover-scaled copy of a full-bleed screen's background that fills the bands left on non-16:9 screens.
     private RectTransform stageAmbientBackdrop;
+    // Top, bottom, left, right gradients blending the 16:9 realm art into the ambient bands (BingoPrototype.RealmHome).
+    private RectTransform[] stageEdgeFades;
     private Rect lastSafeArea;
     private float activeStageSafePadding = SafePadding;
     private RectTransform worldMapContentRect;

@@ -113,6 +113,7 @@ public partial class BingoPrototype
         activeStageFillsViewport = false;
         lastRootSize = Vector2.zero;
         stageAmbientBackdrop = null;
+        stageEdgeFades = null;
 
         foreach (Transform child in transform)
         {
@@ -202,6 +203,8 @@ public partial class BingoPrototype
             float coverScale = Mathf.Max(rootSize.x / activeStageWidth, rootSize.y / activeStageHeight);
             stageAmbientBackdrop.sizeDelta = new Vector2(activeStageWidth, activeStageHeight) * coverScale;
         }
+
+        UpdateStageEdgeFades(StageFit.VisibleStageUnits(rootSize, fit));
     }
 
     private bool IsRealmHomeStage()

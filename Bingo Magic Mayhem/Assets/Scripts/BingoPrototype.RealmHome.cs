@@ -486,9 +486,102 @@ public partial class BingoPrototype
         ambient.name = "Realm home ambient backdrop";
         ambient.preserveAspect = false;
         ambient.raycastTarget = false;
-        ambient.color = new Color(0.45f, 0.45f, 0.5f, 1f);
+        ambient.color = new Color(0.36f, 0.35f, 0.42f, 1f);
         ambient.transform.SetAsFirstSibling();
         stageAmbientBackdrop = ambient.rectTransform;
+
+        if (!hasWideArt)
+        {
+            CreateStageEdgeFades(background.transform.GetSiblingIndex() + 1);
+        }
+    }
+
+    // Soft dark gradients along the 16:9 art's edges so it blends into the dimmed ambient bands instead of meeting them
+    // at a hard seam. Only the edges facing visible bands are switched on (ApplyStageScale). Not needed with wide art.
+    private const float StageEdgeFadeDepth = 110f;
+    private static Sprite stageEdgeFadeSprite;
+
+    private void CreateStageEdgeFades(int siblingIndex)
+    {
+        Sprite sprite = GetStageEdgeFadeSprite();
+        Color tint = new Color(0.02f, 0.015f, 0.04f, 0.9f);
+        float halfWidth = StageWidth * 0.5f;
+        float halfHeight = StageHeight * 0.5f;
+        float halfDepth = StageEdgeFadeDepth * 0.5f;
+
+        // Sprite is dark at its top edge; each strip is rotated so the dark side sits on the stage edge. Each edge has an
+        // inner strip (over the art) and an outer one (over the ambient band), so the seam becomes a soft dark valley.
+        // Order: 4 top/bottom strips, then 4 left/right strips (UpdateStageEdgeFades relies on this).
+        float wideLength = StageWidth * 1.6f;
+        float tallLength = StageHeight * 1.6f;
+        stageEdgeFades = new[]
+        {
+            CreateStageEdgeFade("Stage edge fade top", sprite, tint, StageWidth, 0f, halfHeight - halfDepth, 0f, siblingIndex),
+            CreateStageEdgeFade("Stage edge fade top outer", sprite, tint, wideLength, 0f, halfHeight + halfDepth, 180f, siblingIndex),
+            CreateStageEdgeFade("Stage edge fade bottom", sprite, tint, StageWidth, 0f, -halfHeight + halfDepth, 180f, siblingIndex),
+            CreateStageEdgeFade("Stage edge fade bottom outer", sprite, tint, wideLength, 0f, -halfHeight - halfDepth, 0f, siblingIndex),
+            CreateStageEdgeFade("Stage edge fade left", sprite, tint, StageHeight, -halfWidth + halfDepth, 0f, 90f, siblingIndex),
+            CreateStageEdgeFade("Stage edge fade left outer", sprite, tint, tallLength, -halfWidth - halfDepth, 0f, -90f, siblingIndex),
+            CreateStageEdgeFade("Stage edge fade right", sprite, tint, StageHeight, halfWidth - halfDepth, 0f, -90f, siblingIndex),
+            CreateStageEdgeFade("Stage edge fade right outer", sprite, tint, tallLength, halfWidth + halfDepth, 0f, 90f, siblingIndex),
+        };
+    }
+
+    private RectTransform CreateStageEdgeFade(string name, Sprite sprite, Color tint, float length, float x, float y, float rotation, int siblingIndex)
+    {
+        GameObject strip = CreateAnchoredPanel(contentRoot, name, tint, length, StageEdgeFadeDepth, x, y);
+        Image image = strip.GetComponent<Image>();
+        image.sprite = sprite;
+        image.raycastTarget = false;
+        strip.transform.localRotation = Quaternion.Euler(0f, 0f, rotation);
+        strip.transform.SetSiblingIndex(siblingIndex);
+        strip.SetActive(false);
+        return strip.GetComponent<RectTransform>();
+    }
+
+    private static Sprite GetStageEdgeFadeSprite()
+    {
+        if (stageEdgeFadeSprite != null)
+        {
+            return stageEdgeFadeSprite;
+        }
+
+        const int size = 64;
+        Texture2D texture = new Texture2D(1, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            name = "StageEdgeFade"
+        };
+
+        for (int row = 0; row < size; row++)
+        {
+            float t = row / (size - 1f);           // 0 at the inner side, 1 at the stage edge
+            texture.SetPixel(0, row, new Color(1f, 1f, 1f, t * t * (3f - 2f * t)));
+        }
+
+        texture.Apply();
+        stageEdgeFadeSprite = Sprite.Create(texture, new Rect(0f, 0f, 1f, size), new Vector2(0.5f, 0.5f), 100f);
+        return stageEdgeFadeSprite;
+    }
+
+    // Shows the fades only on edges where the screen extends past the 16:9 stage.
+    private void UpdateStageEdgeFades(Vector2 visibleStageUnits)
+    {
+        if (stageEdgeFades == null)
+        {
+            return;
+        }
+
+        bool tallerThanStage = visibleStageUnits.y > activeStageHeight + 2f;
+        bool widerThanStage = visibleStageUnits.x > activeStageWidth + 2f;
+        for (int index = 0; index < stageEdgeFades.Length; index++)
+        {
+            if (stageEdgeFades[index] != null)
+            {
+                stageEdgeFades[index].gameObject.SetActive(index < 4 ? tallerThanStage : widerThanStage);
+            }
+        }
     }
 
     private void CreateRealmSelectorRow()
