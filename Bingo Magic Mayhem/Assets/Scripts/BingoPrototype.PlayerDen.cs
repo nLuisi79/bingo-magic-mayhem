@@ -97,12 +97,12 @@ public partial class BingoPrototype
 
         GameObject library = CreateDenDoorTile("Library\nGrimoire", "Albums and cards", -530f, 150f, 280, 150, new Color(0.18f, 0.1f, 0.16f));
         BindPlayerDenDoorInteraction(library, BuildLibraryGrimoireUi);
-        GameObject bazaar = CreateDenDoorTile("Bewitchment\nBazaar", "Oracle Alley", 0f, 138f, 320, 142, new Color(0.18f, 0.07f, 0.26f));
-        BindPlayerDenDoorInteraction(bazaar, BuildBewitchmentBazaarUi);
+        GameObject bazaar = CreateDenDoorTile("Bewitchment\nBazaar", TesterGatedSubtitle(TesterFeature.BewitchmentBazaar, "Oracle Alley"), 0f, 138f, 320, 142, new Color(0.18f, 0.07f, 0.26f));
+        BindPlayerDenDoorInteraction(bazaar, TesterGated(TesterFeature.BewitchmentBazaar, BuildBewitchmentBazaarUi));
         GameObject apothecary = CreateDenDoorTile("Apothecary", "Potion workshop", 358f, 145f, 260, 132, new Color(0.12f, 0.18f, 0.11f));
         BindPlayerDenDoorInteraction(apothecary, BuildApothecaryUi);
-        GameObject relicWall = CreateDenDoorTile("Relic Wall", "Badges later", 626f, 128f, 220, 210, new Color(0.16f, 0.1f, 0.08f));
-        BindPlayerDenDoorInteraction(relicWall, BuildRelicWallUi);
+        GameObject relicWall = CreateDenDoorTile("Relic Wall", TesterGatedSubtitle(TesterFeature.RelicWall, "Badges later"), 626f, 128f, 220, 210, new Color(0.16f, 0.1f, 0.08f));
+        BindPlayerDenDoorInteraction(relicWall, TesterGated(TesterFeature.RelicWall, BuildRelicWallUi));
         GameObject cabinet = CreateDenDoorTile("Cabinet of\nCuriosities", "Inventory stash", 536f, -176f, 300, 172, wood);
         BindPlayerDenDoorInteraction(cabinet, BuildPowerUpInventoryUi);
 
@@ -130,12 +130,12 @@ public partial class BingoPrototype
             -174f,
             "ENCHANTED\nTRAIL",
             "Task path and free rewards",
-            "Prototype shell",
+            TesterGatedSubtitle(TesterFeature.EnchantedTrail, "Prototype shell"),
             "Tap to view",
             29,
             gold,
             muted);
-        trailTile.Selected += BuildEnchantedTrailUi;
+        trailTile.Selected += TesterGated(TesterFeature.EnchantedTrail, BuildEnchantedTrailUi);
 
         GameObject covenTile = CreateDenDoorTile("Coven\nCircle", "Orbs and sharing", -292f, -172f, 176, 148, new Color(0.08f, 0.05f, 0.1f));
         BindPlayerDenDoorInteraction(covenTile, BuildCovenCircleUi);
@@ -143,9 +143,9 @@ public partial class BingoPrototype
         PlayerDenActionTileView freebies = CreateDenBottomButton(new PlayerDenActionTileDisplayModel
         {
             TitleText = "Freebies",
-            SubtitleText = "social link"
+            SubtitleText = TesterGatedSubtitle(TesterFeature.Freebies, "social link")
         }, -620f);
-        freebies.Selected += BuildSocialFreebiesUi;
+        freebies.Selected += TesterGated(TesterFeature.Freebies, BuildSocialFreebiesUi);
         PlayerDenActionTileView friends = CreateDenBottomButton(new PlayerDenActionTileDisplayModel
         {
             TitleText = "Friends",
@@ -155,15 +155,15 @@ public partial class BingoPrototype
         PlayerDenActionTileView leaders = CreateDenBottomButton(new PlayerDenActionTileDisplayModel
         {
             TitleText = "Leaders",
-            SubtitleText = "friends | team | global"
+            SubtitleText = TesterGatedSubtitle(TesterFeature.Leaderboard, "friends | team | global")
         }, -260f);
-        leaders.Selected += BuildLeaderboardUi;
+        leaders.Selected += TesterGated(TesterFeature.Leaderboard, BuildLeaderboardUi);
         PlayerDenActionTileView market = CreateDenBottomButton(new PlayerDenActionTileDisplayModel
         {
             TitleText = "Mayhem\nMarket",
-            SubtitleText = "IAP shell"
+            SubtitleText = TesterGatedSubtitle(TesterFeature.MayhemMarket, "IAP shell")
         }, -80f);
-        market.Selected += BuildMayhemMarketUi;
+        market.Selected += TesterGated(TesterFeature.MayhemMarket, BuildMayhemMarketUi);
         PlayerDenActionTileView dailyBonus = CreateDenBottomButton(new PlayerDenActionTileDisplayModel
         {
             TitleText = "Daily Bonus",

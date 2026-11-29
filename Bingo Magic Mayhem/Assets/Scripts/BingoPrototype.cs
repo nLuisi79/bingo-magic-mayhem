@@ -312,6 +312,7 @@ public partial class BingoPrototype : MonoBehaviour
 
     private async void Start()
     {
+        InstallTesterTools();
         EnsureRuntimeState();
         await InitializeInfrastructureAsync();
         inventory.Load();

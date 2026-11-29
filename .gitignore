@@ -51,3 +51,6 @@ UpgradeLog.htm
 
 # Node dependencies
 node_modules/
+
+# Unity Android build temp
+**/.utmp/

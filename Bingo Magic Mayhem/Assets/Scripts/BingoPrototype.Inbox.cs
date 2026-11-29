@@ -420,6 +420,7 @@ public partial class BingoPrototype
 
     private void TrackPrototypeAnalytics(string eventName, string safePayloadJson = "{}")
     {
+        TesterReportLog.RecordEvent(eventName);
         if (!GameInfrastructureRuntime.IsInitialized || GameInfrastructureRuntime.Current?.Analytics == null)
         {
             return;

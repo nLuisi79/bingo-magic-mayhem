@@ -95,9 +95,25 @@ public partial class BingoPrototype
         Button betaQa = CreateAnchoredButton(panel.transform, "Beta QA Resets", 18, 220, 42, new Color(0.42f, 0.24f, 0.08f), 250f, -142f);
         betaQa.onClick.AddListener(() => BuildBetaQaResetsUi(returnToMap, ""));
 
-        CreateAnchoredText(panel.transform, "Fresh New Player resets progression and profile cosmetics while preserving preferences. Sunpetal Mixed QA shows restored, unlocked-incomplete, and locked room states together.", 15, FontStyle.Bold, new Color(0.86f, 0.82f, 0.95f), 680, 58, 0f, -194f);
+        Button testerReport = CreateAnchoredButton(panel.transform, "Tester Report", 18, 220, 42, new Color(0.12f, 0.45f, 0.3f), -250f, -198f);
+        testerReport.onClick.AddListener(() => BuildTesterReportUi(returnToMap));
 
-        Button close = CreateAnchoredButton(panel.transform, "Close", 20, 180, 46, new Color(0.35f, 0.12f, 0.62f), 0f, -252f);
+        Button testerFeedback = CreateAnchoredButton(panel.transform, "Write Feedback", 18, 220, 42, new Color(0.12f, 0.45f, 0.3f), 0f, -198f);
+        testerFeedback.onClick.AddListener(() =>
+        {
+            RemoveDevSettingsModal();
+            BuildTesterFeedbackUi();
+        });
+
+        if (!TesterBuild.IsCompiledTesterBuild)
+        {
+            Button testerPreview = CreateAnchoredButton(panel.transform, TesterBuild.IsPreviewEnabled ? "Tester Preview: ON" : "Tester Preview: OFF", 17, 220, 42, TesterBuild.IsPreviewEnabled ? new Color(0.14f, 0.42f, 0.2f) : new Color(0.3f, 0.28f, 0.34f), 250f, -198f);
+            testerPreview.onClick.AddListener(() => ToggleTesterPreview(returnToMap));
+        }
+
+        CreateAnchoredText(panel.transform, "Fresh New Player resets progression and profile cosmetics while preserving preferences. Tester Preview shows what the tester build hides.", 13, FontStyle.Bold, new Color(0.86f, 0.82f, 0.95f), 700, 36, 0f, -238f);
+
+        Button close = CreateAnchoredButton(panel.transform, "Close", 20, 180, 42, new Color(0.35f, 0.12f, 0.62f), 0f, -276f);
         close.onClick.AddListener(() =>
         {
             if (returnToMap)
