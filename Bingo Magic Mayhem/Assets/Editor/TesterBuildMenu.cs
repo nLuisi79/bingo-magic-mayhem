@@ -139,6 +139,7 @@ public static class TesterBuildMenu
     // (a private itch.io page, GitHub Pages, or any static host); opening index.html straight from disk does not work.
     // Gzip with decompression fallback runs on any host, even one that cannot send the gzip headers.
     public const string WebOutputDirectory = "Builds/Web";
+    public const string WebTemplate = "PROJECT:BMMTester";
 
     [MenuItem("Tools/Bingo Magic Mayhem/Build Web Tester Package")]
     public static void BuildWebFromMenu()
@@ -186,6 +187,21 @@ public static class TesterBuildMenu
         EditorApplication.Exit(0);
     }
 
+    // Headless: -executeMethod TesterBuildMenu.BuildWebFromCommandLine (web only, same version as the last APK).
+    public static void BuildWebFromCommandLine()
+    {
+        string web = BuildWeb(PlayerSettings.bundleVersion, out string error);
+        if (web == null)
+        {
+            Debug.LogError("Web tester build failed: " + error);
+            EditorApplication.Exit(1);
+            return;
+        }
+
+        Debug.Log("Web tester build written to " + web);
+        EditorApplication.Exit(0);
+    }
+
     public static string BuildWeb(string version, out string error)
     {
         error = null;
@@ -213,8 +229,7 @@ public static class TesterBuildMenu
         string originalDefines = PlayerSettings.GetScriptingDefineSymbols(webTarget);
         WebGLCompressionFormat originalCompression = PlayerSettings.WebGL.compressionFormat;
         bool originalFallback = PlayerSettings.WebGL.decompressionFallback;
-        int originalWidth = PlayerSettings.defaultWebScreenWidth;
-        int originalHeight = PlayerSettings.defaultWebScreenHeight;
+        string originalTemplate = PlayerSettings.WebGL.template;
         string originalVersion = PlayerSettings.bundleVersion;
 
         string outputPath = Path.GetFullPath(Path.Combine(WebOutputDirectory, $"BingoMagicMayhem-tester-{version}-web"));
@@ -230,8 +245,7 @@ public static class TesterBuildMenu
             PlayerSettings.SetScriptingDefineSymbols(webTarget, AddDefine(originalDefines, TesterDefine));
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
-            PlayerSettings.defaultWebScreenWidth = 1280; // 16:9 page canvas; the template's full-screen button goes bigger
-            PlayerSettings.defaultWebScreenHeight = 720;
+            PlayerSettings.WebGL.template = WebTemplate; // full-window page: Assets/WebGLTemplates/BMMTester
             PlayerSettings.bundleVersion = version;
 
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -258,8 +272,7 @@ public static class TesterBuildMenu
             PlayerSettings.SetScriptingDefineSymbols(webTarget, originalDefines);
             PlayerSettings.WebGL.compressionFormat = originalCompression;
             PlayerSettings.WebGL.decompressionFallback = originalFallback;
-            PlayerSettings.defaultWebScreenWidth = originalWidth;
-            PlayerSettings.defaultWebScreenHeight = originalHeight;
+            PlayerSettings.WebGL.template = originalTemplate;
             PlayerSettings.bundleVersion = originalVersion;
             AssetDatabase.SaveAssets();
         }
