@@ -262,6 +262,10 @@ public static class TesterBuildMenu
             {
                 error = $"Web build {report.summary.result} with {report.summary.totalErrors} error(s). See the Console for details.";
             }
+            else
+            {
+                WriteUploadZip(outputPath, outputPath + ".zip");
+            }
         }
         catch (Exception exception)
         {
@@ -278,6 +282,36 @@ public static class TesterBuildMenu
         }
 
         return succeeded ? outputPath : null;
+    }
+
+    // The zip to upload to itch.io (or any host). Entry names must use '/': Windows PowerShell's Compress-Archive writes
+    // '\', which Linux hosts treat as part of the file name, so Build/ is never found and the page sits at 0%.
+    public static void WriteUploadZip(string folder, string zipPath)
+    {
+        if (File.Exists(zipPath))
+        {
+            File.Delete(zipPath);
+        }
+
+        using (FileStream stream = new FileStream(zipPath, FileMode.CreateNew))
+        using (System.IO.Compression.ZipArchive archive = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            foreach (string file in Directory.GetFiles(folder, "*", SearchOption.AllDirectories))
+            {
+                System.IO.Compression.ZipArchiveEntry entry = archive.CreateEntry(ZipEntryName(folder, file), System.IO.Compression.CompressionLevel.Optimal);
+                using (Stream entryStream = entry.Open())
+                using (FileStream source = File.OpenRead(file))
+                {
+                    source.CopyTo(entryStream);
+                }
+            }
+        }
+    }
+
+    public static string ZipEntryName(string folder, string file)
+    {
+        string relative = file.Substring(folder.TrimEnd('\\', '/').Length).TrimStart('\\', '/');
+        return relative.Replace('\\', '/');
     }
 
     public static string AddDefine(string defines, string define)

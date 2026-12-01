@@ -26,6 +26,14 @@ public sealed class WebBridgeTests
         Assert.IsFalse(WebBridge.DownloadText("report.txt", "text"));
     }
 
+    [TestCase(@"C:\b\web", @"C:\b\web\Build\game.wasm.unityweb", "Build/game.wasm.unityweb")]
+    [TestCase(@"C:\b\web\", @"C:\b\web\index.html", "index.html")]
+    [TestCase("/b/web", "/b/web/TemplateData/style.css", "TemplateData/style.css")]
+    public void UploadZipUsesForwardSlashes(string folder, string file, string expected)
+    {
+        Assert.AreEqual(expected, TesterBuildMenu.ZipEntryName(folder, file));
+    }
+
     [Test]
     public void StorageFlushIsSafeOutsideABrowser()
     {

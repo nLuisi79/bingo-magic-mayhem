@@ -70,6 +70,9 @@
         config.showBanner(String(message), "error");
       });
     };
+    script.onerror = function () {
+      config.showBanner("The game files could not be found (" + script.src + "). If this is an itch.io upload, re-upload the zip made by the Tester build menu.", "error");
+    };
     document.body.appendChild(script);
   </script>
 </body>
