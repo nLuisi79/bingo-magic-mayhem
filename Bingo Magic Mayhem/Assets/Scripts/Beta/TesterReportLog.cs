@@ -181,6 +181,7 @@ public static class TesterReportLog
         try
         {
             File.AppendAllText(filePath, line + "\n", new UTF8Encoding(false));
+            WebBridge.MarkStorageDirty();
         }
         catch (Exception)
         {
@@ -230,6 +231,7 @@ public static class TesterReportLog
             }
 
             File.WriteAllLines(filePath, kept.ToArray(), new UTF8Encoding(false));
+            WebBridge.MarkStorageDirty();
         }
         catch (Exception)
         {

@@ -245,6 +245,7 @@ namespace BingoMagicMayhem.Infrastructure
             using FileStream stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
             stream.Write(bytes, 0, bytes.Length);
             stream.Flush(true);
+            WebBridge.MarkStorageDirty(); // web builds: sync to IndexedDB shortly after (no-op elsewhere)
         }
 
         private static void ReplacePrimary(string temporaryPath, string primaryPath, string backupPath)

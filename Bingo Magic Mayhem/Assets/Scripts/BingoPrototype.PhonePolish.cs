@@ -21,7 +21,8 @@ public partial class BingoPrototype
     {
         // Android defaults to 30 fps unless asked; daubing and animations feel much smoother at 60.
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = TargetFrameRate;
+        // In a browser the page's own refresh loop sets the pace; -1 is Unity's recommended web setting.
+        Application.targetFrameRate = WebBridge.IsWeb ? -1 : TargetFrameRate;
     }
 
     // Each top-level screen builder calls this first.
@@ -33,6 +34,7 @@ public partial class BingoPrototype
 
     private void TickPhonePolish()
     {
+        WebBridge.FlushIfDirty();
         float delta = Time.unscaledDeltaTime;
         sessionFrameStats.Add(delta);
         if (roundFlow != null && roundFlow.IsActive)
@@ -71,6 +73,15 @@ public partial class BingoPrototype
         SaveForBackground();
     }
 
+    // Browsers never send a pause; switching tabs or windows shows up as focus loss instead.
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && WebBridge.IsWeb)
+        {
+            SaveForBackground();
+        }
+    }
+
     // Android may close a backgrounded app without warning; flush what is in memory first.
     private void SaveForBackground()
     {
@@ -85,6 +96,7 @@ public partial class BingoPrototype
             rewards?.Save();
             DurablePrefs.Save();
             TesterReportLog.RecordEvent(sessionFrameStats.Summary("session so far"));
+            WebBridge.FlushIfDirty(force: true);
         }
         catch (System.Exception exception)
         {

@@ -113,7 +113,7 @@ public partial class BingoPrototype
         string context = GetTesterContext();
         GameObject panel = CreateModalShell(TesterModalName, 820, 520, new Color(0.08f, 0.04f, 0.14f, 0.985f));
         CreateAnchoredText(panel.transform, "TESTER FEEDBACK", 32, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 740, 44, 0f, 206f);
-        CreateAnchoredText(panel.transform, "What felt confusing, broken or fun? Notes stay on this phone until you send the Tester Report (Settings > Tester Report).", 17, FontStyle.Bold, new Color(0.86f, 0.82f, 0.95f), 740, 50, 0f, 156f);
+        CreateAnchoredText(panel.transform, "What felt confusing, broken or fun? Notes stay on this device until you send the Tester Report (Settings > Tester Report).", 17, FontStyle.Bold, new Color(0.86f, 0.82f, 0.95f), 740, 50, 0f, 156f);
         CreateAnchoredText(panel.transform, "Where: " + context, 15, FontStyle.Bold, new Color(0.7f, 0.85f, 1f), 740, 24, 0f, 116f);
 
         InputField input = CreateAnchoredInputField(panel.transform, "TesterFeedbackInput", "Type your note...", 720, 200, 0f, -8f);
@@ -127,7 +127,7 @@ public partial class BingoPrototype
             if (TesterReportLog.AddNote(input.text, context))
             {
                 input.text = string.Empty;
-                status.text = $"Saved. {TesterReportLog.NoteCount} note(s) on this phone.";
+                status.text = $"Saved. {TesterReportLog.NoteCount} note(s) on this device.";
             }
             else
             {
@@ -154,24 +154,41 @@ public partial class BingoPrototype
         preview.alignment = TextAnchor.UpperLeft;
         preview.verticalOverflow = VerticalWrapMode.Truncate;
 
-        Text status = CreateAnchoredText(panel.transform, "Saved on this phone at: " + TesterReportLog.FilePath, 12, FontStyle.Bold, muted, 840, 36, 0f, -226f);
-        Button copy = CreateAnchoredButton(panel.transform, "Copy Report", 18, 200, 46, new Color(0.12f, 0.55f, 0.08f), -330f, -290f);
+        bool web = WebBridge.IsWeb;
+        string where = web ? "Saved in this browser (clearing site data erases it)." : "Saved on this phone at: " + TesterReportLog.FilePath;
+        Text status = CreateAnchoredText(panel.transform, where, 12, FontStyle.Bold, muted, 840, 36, 0f, -226f);
+
+        // Web adds a "Save as File" button, so the row is laid out tighter there.
+        float[] x = web ? new[] { -350f, -170f, 5f, 190f, 355f } : new[] { -330f, 0f, -120f, 100f, 310f };
+        Button copy = CreateAnchoredButton(panel.transform, "Copy Report", 18, web ? 170 : 200, 46, new Color(0.12f, 0.55f, 0.08f), x[0], -290f);
         copy.onClick.AddListener(() =>
         {
-            GUIUtility.systemCopyBuffer = TesterReportLog.BuildReport(TesterDeviceSummary());
-            status.text = "Copied. Paste it into a text or email to the team.";
+            bool copied = WebBridge.CopyToClipboard(TesterReportLog.BuildReport(TesterDeviceSummary()));
+            status.text = copied
+                ? "Copied. Paste it into a text or email to the team."
+                : "Couldn't reach the clipboard. Use Save as File and attach the file instead.";
         });
 
-        Button note = CreateAnchoredButton(panel.transform, "Write Note", 18, 180, 46, new Color(0.2f, 0.16f, 0.42f), -120f, -290f);
+        if (web)
+        {
+            Button download = CreateAnchoredButton(panel.transform, "Save as File", 18, 170, 46, new Color(0.1f, 0.4f, 0.55f), x[1], -290f);
+            download.onClick.AddListener(() =>
+            {
+                WebBridge.DownloadText("bmm-tester-report.txt", TesterReportLog.BuildReport(TesterDeviceSummary()));
+                status.text = "Downloading bmm-tester-report.txt. Attach it to an email to the team.";
+            });
+        }
+
+        Button note = CreateAnchoredButton(panel.transform, "Write Note", 18, web ? 160 : 180, 46, new Color(0.2f, 0.16f, 0.42f), x[2], -290f);
         note.onClick.AddListener(() =>
         {
             RemoveDevSettingsModal();
             BuildTesterFeedbackUi();
         });
 
-        Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 18, 220, 46, new Color(0.35f, 0.12f, 0.62f), 100f, -290f);
+        Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 18, web ? 190 : 220, 46, new Color(0.35f, 0.12f, 0.62f), x[3], -290f);
         back.onClick.AddListener(() => BuildDevSettingsUi(returnToMap, devSettingsReturnToDen));
-        Button close = CreateAnchoredButton(panel.transform, "Close", 18, 150, 46, new Color(0.18f, 0.16f, 0.22f), 310f, -290f);
+        Button close = CreateAnchoredButton(panel.transform, "Close", 18, web ? 120 : 150, 46, new Color(0.18f, 0.16f, 0.22f), x[4], -290f);
         close.onClick.AddListener(() => ReturnFromDevSettings(returnToMap));
     }
 

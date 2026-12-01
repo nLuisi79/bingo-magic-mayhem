@@ -134,6 +134,139 @@ public static class TesterBuildMenu
         return succeeded ? outputPath : null;
     }
 
+    // ---- Web tester package ----
+    // A folder of files (index.html + Build/ + TemplateData/) for a browser. It must be served by a web server
+    // (a private itch.io page, GitHub Pages, or any static host); opening index.html straight from disk does not work.
+    // Gzip with decompression fallback runs on any host, even one that cannot send the gzip headers.
+    public const string WebOutputDirectory = "Builds/Web";
+
+    [MenuItem("Tools/Bingo Magic Mayhem/Build Web Tester Package")]
+    public static void BuildWebFromMenu()
+    {
+        string path = BuildWeb(PlayerSettings.bundleVersion, out string error);
+        if (path == null)
+        {
+            EditorUtility.DisplayDialog("Web tester build failed", error, "OK");
+            return;
+        }
+
+        EditorUtility.RevealInFinder(path);
+        EditorUtility.DisplayDialog("Web tester build ready", $"{Path.GetFileName(path)}\n\nUpload the whole folder to a web host (for example a private itch.io page). It will not run by double-clicking index.html.", "OK");
+    }
+
+    [MenuItem("Tools/Bingo Magic Mayhem/Build Android + Web Tester Packages")]
+    public static void BuildAllFromMenu()
+    {
+        string apk = Build(out string error);
+        string web = apk == null ? null : BuildWeb(PlayerSettings.bundleVersion, out error);
+        if (web == null)
+        {
+            EditorUtility.DisplayDialog("Tester build failed", error, "OK");
+            return;
+        }
+
+        EditorUtility.RevealInFinder(web);
+        EditorUtility.DisplayDialog("Tester builds ready", $"{Path.GetFileName(apk)}\n{Path.GetFileName(web)}", "OK");
+    }
+
+    // Headless: -executeMethod TesterBuildMenu.BuildAllFromCommandLine (Android APK, then the web package with the same version).
+    public static void BuildAllFromCommandLine()
+    {
+        string apk = Build(out string error);
+        string web = apk == null ? null : BuildWeb(PlayerSettings.bundleVersion, out error);
+        if (web == null)
+        {
+            Debug.LogError("Tester build failed: " + error);
+            EditorApplication.Exit(1);
+            return;
+        }
+
+        Debug.Log("Tester build written to " + apk);
+        Debug.Log("Web tester build written to " + web);
+        EditorApplication.Exit(0);
+    }
+
+    public static string BuildWeb(string version, out string error)
+    {
+        error = null;
+        string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
+        if (scenes.Length == 0)
+        {
+            error = "No scenes are enabled in File > Build Profiles.";
+            return null;
+        }
+
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+        {
+            error = "Web Build Support is not installed. Add it to this Unity version in Unity Hub (Installs > Add modules > Web Build Support).";
+            return null;
+        }
+
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL
+            && !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+        {
+            error = "Could not switch to Web.";
+            return null;
+        }
+
+        NamedBuildTarget webTarget = NamedBuildTarget.WebGL;
+        string originalDefines = PlayerSettings.GetScriptingDefineSymbols(webTarget);
+        WebGLCompressionFormat originalCompression = PlayerSettings.WebGL.compressionFormat;
+        bool originalFallback = PlayerSettings.WebGL.decompressionFallback;
+        int originalWidth = PlayerSettings.defaultWebScreenWidth;
+        int originalHeight = PlayerSettings.defaultWebScreenHeight;
+        string originalVersion = PlayerSettings.bundleVersion;
+
+        string outputPath = Path.GetFullPath(Path.Combine(WebOutputDirectory, $"BingoMagicMayhem-tester-{version}-web"));
+        bool succeeded = false;
+        try
+        {
+            if (Directory.Exists(outputPath))
+            {
+                Directory.Delete(outputPath, true); // only ever our own earlier build of this same version
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            PlayerSettings.SetScriptingDefineSymbols(webTarget, AddDefine(originalDefines, TesterDefine));
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.defaultWebScreenWidth = 1280; // 16:9 page canvas; the template's full-screen button goes bigger
+            PlayerSettings.defaultWebScreenHeight = 720;
+            PlayerSettings.bundleVersion = version;
+
+            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes,
+                target = BuildTarget.WebGL,
+                targetGroup = BuildTargetGroup.WebGL,
+                locationPathName = outputPath,
+                options = BuildOptions.None
+            });
+
+            succeeded = report.summary.result == BuildResult.Succeeded;
+            if (!succeeded)
+            {
+                error = $"Web build {report.summary.result} with {report.summary.totalErrors} error(s). See the Console for details.";
+            }
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+        }
+        finally
+        {
+            PlayerSettings.SetScriptingDefineSymbols(webTarget, originalDefines);
+            PlayerSettings.WebGL.compressionFormat = originalCompression;
+            PlayerSettings.WebGL.decompressionFallback = originalFallback;
+            PlayerSettings.defaultWebScreenWidth = originalWidth;
+            PlayerSettings.defaultWebScreenHeight = originalHeight;
+            PlayerSettings.bundleVersion = originalVersion;
+            AssetDatabase.SaveAssets();
+        }
+
+        return succeeded ? outputPath : null;
+    }
+
     public static string AddDefine(string defines, string define)
     {
         string[] parts = (defines ?? string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(part => part.Trim()).ToArray();

@@ -64,6 +64,22 @@ not yet seen on a real phone; **Rough** = works but prototype-level UX/values; *
 - Which shells are Coming soon (`TesterBuild.ComingSoon`). Move a feature out of the list to open it for testers.
 - Project company name is still `DefaultCompany`, and the default app id is the Unity template's. Set both before any store listing.
 
+## Web build (for testing in a browser)
+
+- **Menu:** Tools > Bingo Magic Mayhem > Build Web Tester Package, or **Build Android + Web Tester Packages** to get both
+  with the same version number. Headless: `-executeMethod TesterBuildMenu.BuildAllFromCommandLine`.
+- **Needs Web Build Support** added to Unity 6000.6.8f1 in Unity Hub (Installs > Add modules).
+- **Output:** `Builds/Web/BingoMagicMayhem-tester-<version>-web/` (index.html, Build/, TemplateData/). It is the same tester
+  build: Coming soon cards, version label, feedback notes, Tester Report.
+- **It must be served from a web host.** Double-clicking index.html does not work. Options: a private (restricted) itch.io
+  page, GitHub Pages, or any static host. Gzip with decompression fallback is used, so no special server settings are needed.
+- **Web differences** (`Assets/Scripts/Beta/WebBridge.cs`, `Assets/Plugins/WebGL/BmmWebBridge.jslib`):
+  - Saves live in the browser's storage (IndexedDB). They are synced every few seconds and when the tab loses focus.
+    Clearing site data, or a private window, erases progress.
+  - Copy Report uses the browser clipboard. A **Save as File** button downloads the report as a fallback.
+  - The browser sets the frame rate. There is no back button (Escape still closes pop-ups).
+- `TODO(product)`: where the web build is hosted and who can reach it. A public link would expose unreleased art.
+
 ## Known limits of this setup
 
 - **Debug signing.** APKs are signed with this PC's Android debug key. Building on a different PC produces APKs that won't
