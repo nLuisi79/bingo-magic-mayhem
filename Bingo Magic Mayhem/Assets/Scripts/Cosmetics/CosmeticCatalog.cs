@@ -50,8 +50,32 @@ namespace BingoMagicMayhem.Cosmetics
     {
         public Sprite Load(string assetKey)
         {
-            return string.IsNullOrWhiteSpace(assetKey) ? null : Resources.Load<Sprite>(assetKey);
+            if (string.IsNullOrWhiteSpace(assetKey))
+            {
+                return null;
+            }
+
+            Sprite sprite = Resources.Load<Sprite>(assetKey);
+            if (sprite != null)
+            {
+                return sprite;
+            }
+
+            // Art imported as a plain texture (not Sprite) still shows rather than silently falling back to text.
+            if (!TextureFallbacks.TryGetValue(assetKey, out sprite))
+            {
+                Texture2D texture = Resources.Load<Texture2D>(assetKey);
+                sprite = texture == null
+                    ? null
+                    : Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+                TextureFallbacks[assetKey] = sprite;
+            }
+
+            return sprite;
         }
+
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> TextureFallbacks =
+            new System.Collections.Generic.Dictionary<string, Sprite>();
     }
 
     public static class CosmeticCatalog

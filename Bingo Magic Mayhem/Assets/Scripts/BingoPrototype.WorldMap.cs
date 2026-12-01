@@ -566,11 +566,22 @@ public partial class BingoPrototype
         }
 
         // Photoshop bounds: left -728, right -364, top 480, bottom 432.
-        // This is intentionally a fixed prototype identity until profile-name entry is implemented.
-        Text profileName = CreateAnchoredText(parent, "Mayfair Mabel", 48, FontStyle.Normal, Color.white, 364f, 48f, -546f, 456f);
+        // Shows the name saved in Profile > Settings; the mock-up name stays until the player sets one.
+        Text profileName = CreateAnchoredText(parent, GetWorldMapProfileName(), 48, FontStyle.Normal, Color.white, 364f, 48f, -546f, 456f);
         ApplyWorldMapDisplayTextTreatment(profileName, WorldMapProfileFontResource, addShadow: false);
+        profileName.resizeTextForBestFit = true;
+        profileName.resizeTextMinSize = 24;
+        profileName.resizeTextMaxSize = 48;
         WorldMapTextGradient profileNameGradient = profileName.gameObject.AddComponent<WorldMapTextGradient>();
         profileNameGradient.SetColors(new Color(1f, 0.96f, 0.7f), new Color(0.84f, 0.5f, 0.12f));
+    }
+
+    private string GetWorldMapProfileName()
+    {
+        string saved = profileSettingsState?.DisplayName;
+        bool custom = !string.IsNullOrWhiteSpace(saved)
+            && saved != BingoMagicMayhem.Infrastructure.ProfileSettingsState.DefaultDisplayName;
+        return custom ? saved : "Mayfair Mabel";
     }
 
     private void ApplyWorldMapDisplayTextTreatment(Text text, string fontResource = WorldMapDisplayFontResource, Vector2? shadowDistance = null, bool addShadow = true)

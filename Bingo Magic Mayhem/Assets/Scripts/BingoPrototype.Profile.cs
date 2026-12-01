@@ -203,9 +203,8 @@ public partial class BingoPrototype
             avatarNextButton,
             frameNextButton,
             dauberNextButton);
-        avatarTabView.AvatarNextRequested += CyclePrototypeAvatar;
-        avatarTabView.FrameNextRequested += CyclePrototypeFrame;
-        avatarTabView.DauberNextRequested += CyclePrototypeDauber;
+        // The Next buttons are already wired through CreateCosmeticSelectorRow. Subscribing the tab view's
+        // *NextRequested events too made one tap advance two steps (with 4 options it only ever toggled between 2).
         avatarTabView.Apply(BuildPlayerAvatarTabDisplayModel());
     }
 
@@ -293,8 +292,8 @@ public partial class BingoPrototype
             notificationsToggleButton,
             notificationsToggleText);
         settingsTabView.SaveNameRequested += SavePrototypeDisplayName;
-        settingsTabView.SoundToggleRequested += TogglePrototypeSound;
-        settingsTabView.NotificationsToggleRequested += TogglePrototypeNotifications;
+        // Sound/Notifications are already wired through CreatePreferenceToggle; subscribing here as well
+        // toggled twice per tap, so the setting never changed.
         settingsTabView.Apply(BuildPlayerSettingsTabDisplayModel());
     }
 
