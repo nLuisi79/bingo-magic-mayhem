@@ -37,6 +37,7 @@ public partial class BingoPrototype
         }
 
         Transform root = statusText.transform.parent;
+        EnsureRoundEndBlocker(root);
         GameObject panel = CreateAnchoredPanel(root, "RewardPreview", new Color(0.96f, 0.86f, 0.62f, 0.98f), 980, 500, 0f, -162f);
         Color ink = new Color(0.15f, 0.08f, 0.24f);
         Text titleText = CreateAnchoredText(panel.transform, string.Empty, 42, FontStyle.Bold, ink, 900, 58, 0f, 210f);
@@ -86,6 +87,33 @@ public partial class BingoPrototype
         });
     }
 
+    private const string RoundEndBlockerName = "RoundEndBlocker";
+
+    // Round end: the reward panel's Collect (then the card reveal's Continue) must be the only thing a player can tap.
+    // Without this, a tap beside the panel reached the cards behind it, rebuilt the card screen and wiped the panel,
+    // leaving the player on a finished round with no way out. The blocker covers the whole screen, edges included.
+    private void EnsureRoundEndBlocker(Transform root)
+    {
+        Transform existing = root.Find(RoundEndBlockerName);
+        GameObject blocker = existing != null ? existing.gameObject : CreateAnchoredPanel(root, RoundEndBlockerName, new Color(0f, 0f, 0f, 0.45f), 12000f, 12000f, 0f, 0f);
+        LayoutElement layout = blocker.GetComponent<LayoutElement>() ?? blocker.AddComponent<LayoutElement>();
+        layout.ignoreLayout = true;
+        blocker.GetComponent<Image>().raycastTarget = true;
+        blocker.transform.SetAsLastSibling(); // the panel created next sits on top of it
+    }
+
+    // True from the moment the reward panel appears until the player leaves the card screen.
+    private bool IsRoundEndScreenOpen()
+    {
+        if (rewardPreviewShown)
+        {
+            return true;
+        }
+
+        Transform root = statusText != null ? statusText.transform.parent : null;
+        return root != null && root.Find(RoundEndBlockerName) != null;
+    }
+
     private void CreateRoundSummaryStat(Transform parent, string label, string value, string icon, float x, float y)
     {
         GameObject tile = CreateAnchoredPanel(parent, label, new Color(0.99f, 0.91f, 0.72f), 280, 94, x, y);
@@ -128,6 +156,7 @@ public partial class BingoPrototype
             Destroy(existing.gameObject);
         }
 
+        EnsureRoundEndBlocker(root);
         GameObject panel = CreateAnchoredPanel(root, "CardReveal", new Color(0.035f, 0.018f, 0.07f, 0.985f), 1320, 680, 0f, -84f);
         Color gold = new Color(1f, 0.9f, 0.32f);
         Text titleText = CreateAnchoredText(panel.transform, string.Empty, 44, FontStyle.Bold, gold, 980, 58, 0f, 286f);

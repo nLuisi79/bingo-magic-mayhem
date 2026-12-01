@@ -64,7 +64,7 @@ namespace BingoMagicMayhem.Infrastructure
             string storageRoot = null)
         {
             string root = string.IsNullOrWhiteSpace(storageRoot)
-                ? Path.Combine(Application.persistentDataPath, "bmm_infrastructure")
+                ? Path.Combine(SaveLocation.Root, "bmm_infrastructure")
                 : storageRoot;
 
             LocalStateMigrationRegistry migrations = new LocalStateMigrationRegistry();

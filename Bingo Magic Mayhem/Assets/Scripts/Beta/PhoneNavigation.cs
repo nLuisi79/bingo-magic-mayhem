@@ -25,11 +25,18 @@ public enum BackAction
 
 public static class PhoneNavigation
 {
-    public static BackAction Resolve(PrototypeScreen screen, bool modalOpen, bool roundActive)
+    // roundEndOpen: the round-end reward panel (or card reveal) is up. Its Collect/Continue button is the only way out,
+    // so back does nothing; leaving any other way would skip collecting the round's rewards.
+    public static BackAction Resolve(PrototypeScreen screen, bool modalOpen, bool roundActive, bool roundEndOpen = false)
     {
         if (modalOpen)
         {
             return BackAction.CloseModal;
+        }
+
+        if (roundEndOpen)
+        {
+            return BackAction.Ignore;
         }
 
         switch (screen)

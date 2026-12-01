@@ -31,6 +31,11 @@ public partial class BingoPrototype
 {
     private void ShowCard(int cardIndex)
     {
+        if (IsRoundEndScreenOpen())
+        {
+            return; // rebuilding the card screen would remove the reward panel
+        }
+
         SaveCurrentCard();
         currentCardIndex = Mathf.Clamp(cardIndex, 0, selectedCardCount - 1);
         LoadCurrentCard();
@@ -740,6 +745,11 @@ public partial class BingoPrototype
 
     private void ToggleAllCalledVisible()
     {
+        if (IsRoundEndScreenOpen())
+        {
+            return; // rebuilding the card screen would remove the reward panel
+        }
+
         allCalledVisible = !allCalledVisible;
         BuildUi();
     }

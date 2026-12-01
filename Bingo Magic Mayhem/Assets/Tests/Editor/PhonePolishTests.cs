@@ -50,6 +50,14 @@ public sealed class PhonePolishTests
         Assert.AreEqual(BackAction.Ignore, PhoneNavigation.Resolve(PrototypeScreen.Gameplay, modalOpen: false, roundActive: true));
     }
 
+    [Test]
+    public void BackIsIgnoredWhileRoundRewardsWait()
+    {
+        // The round is over but Collect hasn't been tapped: leaving would skip the rewards.
+        Assert.AreEqual(BackAction.Ignore, PhoneNavigation.Resolve(PrototypeScreen.Gameplay, modalOpen: false, roundActive: false, roundEndOpen: true));
+        Assert.AreEqual(BackAction.GoToRoomEntry, PhoneNavigation.Resolve(PrototypeScreen.Gameplay, modalOpen: false, roundActive: false, roundEndOpen: false));
+    }
+
     [TestCase("Close", true)]
     [TestCase("Back to Settings", true)]
     [TestCase("OK", true)]

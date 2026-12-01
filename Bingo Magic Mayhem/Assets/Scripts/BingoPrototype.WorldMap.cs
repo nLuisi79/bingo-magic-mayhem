@@ -167,6 +167,7 @@ public partial class BingoPrototype
         viewport.AddComponent<RectMask2D>();
         worldMapContentRect = CreateAnchoredLayer(viewport.transform, "World Map Content", WorldMapWidth, WorldMapHeight).GetComponent<RectTransform>();
         worldMapFirstRealmIndex = 0;
+        SetUpWorldMapSwipe(viewport);
         Transform worldLayer = worldMapContentRect.transform;
 
         CreateMapImage(worldLayer, "worldPlatformBG", "Nav unity ready/home BG - platform/worldPlatformBG", WorldMapWidth, WorldMapHeight, 957.5f, 0f);
@@ -784,6 +785,54 @@ public partial class BingoPrototype
         }
 
         worldMapSlideRoutine = StartCoroutine(SlideWorldMapRoutine(nextFirstIndex));
+    }
+
+    // Content x for each first-visible portal the strip can stop at (the arrows step through the same stops).
+    private float[] GetWorldMapPagePositions()
+    {
+        int pageCount = Mathf.Max(1, WorldMapRealms.Length - 4);
+        float[] positions = new float[pageCount];
+        for (int index = 0; index < pageCount; index++)
+        {
+            positions[index] = -(WorldMapRealms[index].X - WorldMapRealms[0].X);
+        }
+
+        return positions;
+    }
+
+    // Swipe left/right on the portals to slide them (same stops as the arrows).
+    private void SetUpWorldMapSwipe(GameObject viewport)
+    {
+        SwipeArea swipe = viewport.AddComponent<SwipeArea>();
+        float dragStartX = 0f;
+        int dragStartIndex = 0;
+
+        swipe.DragStarted += () =>
+        {
+            if (worldMapSlideRoutine != null)
+            {
+                StopCoroutine(worldMapSlideRoutine);
+                worldMapSlideRoutine = null;
+            }
+
+            dragStartX = worldMapContentRect.anchoredPosition.x;
+            dragStartIndex = worldMapFirstRealmIndex;
+        };
+
+        swipe.Dragged += travel =>
+        {
+            float[] pages = GetWorldMapPagePositions();
+            Vector2 position = worldMapContentRect.anchoredPosition;
+            position.x = SwipePaging.DragPosition(dragStartX + travel, pages[0], pages[pages.Length - 1]);
+            worldMapContentRect.anchoredPosition = position;
+        };
+
+        swipe.DragEnded += travel =>
+        {
+            float[] pages = GetWorldMapPagePositions();
+            int target = SwipePaging.ChooseIndex(pages, worldMapContentRect.anchoredPosition.x, dragStartIndex, travel);
+            worldMapSlideRoutine = StartCoroutine(SlideWorldMapRoutine(target));
+        };
     }
 
     private IEnumerator SlideWorldMapRoutine(int nextFirstIndex)

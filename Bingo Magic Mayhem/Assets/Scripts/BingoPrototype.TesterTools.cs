@@ -12,7 +12,7 @@ public partial class BingoPrototype
 
     private void InstallTesterTools()
     {
-        TesterReportLog.Install(Application.persistentDataPath);
+        TesterReportLog.Install(BingoMagicMayhem.Infrastructure.SaveLocation.Root);
         EnsureTesterOverlay();
     }
 

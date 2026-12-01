@@ -228,7 +228,7 @@ namespace BingoMagicMayhem.Infrastructure
         {
             if (store == null)
             {
-                string root = storeRootOverride ?? Path.Combine(Application.persistentDataPath, "bmm_infrastructure", "state");
+                string root = storeRootOverride ?? Path.Combine(SaveLocation.Root, "bmm_infrastructure", "state");
                 store = new JsonFileDurableStateStore(root);
             }
 

@@ -126,7 +126,8 @@ public partial class BingoPrototype
     private void HandleBackButton()
     {
         Transform modal = FindTopModal();
-        switch (PhoneNavigation.Resolve(currentScreen, modal != null, roundFlow != null && roundFlow.IsActive))
+        bool roundEndOpen = currentScreen == PrototypeScreen.Gameplay && IsRoundEndScreenOpen();
+        switch (PhoneNavigation.Resolve(currentScreen, modal != null, roundFlow != null && roundFlow.IsActive, roundEndOpen))
         {
             case BackAction.CloseModal:
                 DismissModal(modal);

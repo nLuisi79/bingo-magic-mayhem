@@ -135,6 +135,7 @@ namespace BingoMagicMayhem.Infrastructure
                 using FileStream stream = new FileStream(journalPath, FileMode.Append, FileAccess.Write, FileShare.Read);
                 stream.Write(bytes, 0, bytes.Length);
                 stream.Flush(true);
+                WebBridge.MarkStorageDirty(); // web builds: sync to IndexedDB shortly after (no-op elsewhere)
                 return record;
             }
         }
