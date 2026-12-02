@@ -371,13 +371,14 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return;
         }
 
+        // A realm unlocks only when every room of the realm before it is restored (RealmProgression.IsRealmComplete),
+        // so restore them all, not just the last one.
         IReadOnlyList<RoomDefinition> previousRooms = RealmContentCatalog.AllRealms[realmIndex - 1].Rooms;
-        if (previousRooms.Count == 0)
+        for (int index = 0; index < previousRooms.Count; index++)
         {
-            return;
+            DurablePrefs.SetInt(GetRoomRestoreKey(previousRooms[index]), 1);
         }
 
-        DurablePrefs.SetInt(GetRoomRestoreKey(previousRooms[previousRooms.Count - 1]), 1);
         ActiveRoomRestored = IsRoomRestored(RealmContentCatalog.ActivePrototypeRoom);
         DurablePrefs.Save();
     }

@@ -66,4 +66,18 @@ public sealed class BetaQaResetTests
 
         Assert.IsTrue(inventory.CanRestoreActiveRoom());
     }
+
+    // Prototype Settings "Unlock Next Realm" used to restore only the last room, which never completed the realm.
+    [Test]
+    public void UnlockingTheNextRealmForTestingOpensIt()
+    {
+        var progression = new RealmProgression(inventory, RealmContentCatalog.AllRealms);
+        Assert.IsFalse(progression.IsRealmUnlocked(1));
+
+        inventory.UnlockRealmForTesting(1);
+
+        Assert.IsTrue(progression.IsRealmComplete(0));
+        Assert.IsTrue(progression.IsRealmUnlocked(1));
+        Assert.AreNotEqual(RoomProgressState.Locked, progression.GetRoomState(1, 0));
+    }
 }
