@@ -80,11 +80,22 @@ public partial class BingoPrototype
 
         // Shared chrome positions come from the 1920 x 1080 gridded Sunpetal mockup, converted to the
         // 1600 x 900 stage (divide by 1.2). Per-realm placements live in RealmHomeLayoutCatalog.
-        Image mapArrow = CreateAnchoredImage(contentRoot, realmHome.UiResourceRoot + "nav-left", 75f, 75f, -751f, 354f);
-        mapArrow.name = "Return to world map";
-        Button mapButton = mapArrow.gameObject.AddComponent<Button>();
-        mapButton.targetGraphic = mapArrow;
-        mapButton.onClick.AddListener(() => BeginLoadingTransition(BuildWorldMapUi));
+        // The first realm has no previous one, and tester room controls can open a realm whose previous
+        // one is still locked; in both cases the arrow goes to the world map instead.
+        int previousRealmIndex = realmIndex - 1;
+        bool hasPreviousRealm = previousRealmIndex >= 0 && IsRealmUnlocked(previousRealmIndex);
+        Image previousArrow = CreateAnchoredImage(contentRoot, realmHome.UiResourceRoot + "nav-left", 75f, 75f, -751f, 354f);
+        previousArrow.name = hasPreviousRealm ? "Previous realm" : "Return to world map";
+        Button previousButton = previousArrow.gameObject.AddComponent<Button>();
+        previousButton.targetGraphic = previousArrow;
+        if (hasPreviousRealm)
+        {
+            previousButton.onClick.AddListener(() => EnterRealm(previousRealmIndex));
+        }
+        else
+        {
+            previousButton.onClick.AddListener(() => BeginLoadingTransition(BuildWorldMapUi));
+        }
 
         int nextRealmIndex = realmIndex + 1;
         Image nextArrow = CreateAnchoredImage(contentRoot, realmHome.UiResourceRoot + "nav-right", 75f, 75f, -131f, 354f);
