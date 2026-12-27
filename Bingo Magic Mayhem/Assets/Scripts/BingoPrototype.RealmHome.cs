@@ -152,7 +152,8 @@ public partial class BingoPrototype
         Image home = CreateMapImage(contentRoot, "Realm home Home", "Nav unity ready/top nav/nav_worldHome_default", 78f, 78f, 738f, 396f);
         Button homeButton = home.gameObject.AddComponent<Button>();
         homeButton.targetGraphic = home;
-        homeButton.onClick.AddListener(BuildPlayerDenUi);
+        // Home means the world map here; the Den is reached from the world map's own home button.
+        homeButton.onClick.AddListener(() => BeginLoadingTransition(BuildWorldMapUi));
     }
 
     private void CreateRealmHomeRoomNode(RealmHomeLayout realmHome, RoomDefinition room, int roomIndex)
