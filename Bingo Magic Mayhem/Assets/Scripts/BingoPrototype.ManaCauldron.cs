@@ -44,8 +44,8 @@ public partial class BingoPrototype
 
         CreateAnchoredPanel(contentRoot, "CauldronDimDen", new Color(0.09f, 0.05f, 0.12f), 1500, 820, 0f, -12f);
         CreateAnchoredText(contentRoot, "PLAYER'S DEN", 26, FontStyle.Bold, new Color(0.72f, 0.64f, 0.82f), 400, 40, 0f, 386f);
-        CreateLobbyResourceTile(contentRoot, "Mana", profile.Mana.ToString("N0"), "*", 230, 438f, 382f);
-        CreateLobbyResourceTile(contentRoot, "Crystals", profile.Crystals.ToString("N0"), "<>", 230, 690f, 382f);
+        CreateResourcePill(contentRoot, "Mana", profile.Mana.ToString("N0"), 220f, 406f, 382f);
+        CreateResourcePill(contentRoot, "Crystals", profile.Crystals.ToString("N0"), 220f, 640f, 382f);
 
         GameObject modal = CreateAnchoredPanel(contentRoot, "ManaCauldronModal", new Color(0.12f, 0.04f, 0.18f, 0.98f), 1040, 570, 0f, -12f);
         Text headerText = CreateAnchoredText(modal.transform, string.Empty, 54, FontStyle.Bold, new Color(1f, 0.94f, 0.72f), 940, 70, 0f, 226f);

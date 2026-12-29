@@ -1029,7 +1029,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     {
         if (ActiveRoomRestored)
         {
-            return "Potion Restored";
+            return CanBrewActiveRoomAgain() ? "Potion Ready" : "Potion Restored";
         }
 
         return CanRestoreActiveRoom() ? "Potion Ready" : "Ingredients Needed";
@@ -1037,7 +1037,35 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     public string GetRestoreRewardText()
     {
-        return $"+{ActiveProgression.RestoreManaReward} Mana\n+1 Card Pack";
+        return ActiveRoomRestored
+            ? $"+{GetBrewAgainManaReward()} Mana"
+            : $"+{ActiveProgression.RestoreManaReward} Mana\n+1 Card Pack";
+    }
+
+    public int GetBrewAgainManaReward()
+    {
+        return Mathf.Max(0, Mathf.RoundToInt(ActiveProgression.RestoreManaReward * EconomyTuning.Current.RoomProgression.BrewAgainManaFraction));
+    }
+
+    // A restored room keeps collecting ingredients; each further full set can be brewed for a smaller reward.
+    public bool CanBrewActiveRoomAgain()
+    {
+        RoomDefinition room = RealmContentCatalog.ActivePrototypeRoom;
+        return IsRoomRestored(room) && HasFullIngredientSet(room);
+    }
+
+    // Spends one set and pays the smaller reward. The room is already restored, so nothing else changes.
+    public bool TryBrewActiveRoomAgain()
+    {
+        if (!CanBrewActiveRoomAgain())
+        {
+            return false;
+        }
+
+        SpendActiveRoomIngredientSet();
+        AddMana(GetBrewAgainManaReward());
+        Save();
+        return true;
     }
 
     public bool CanRestoreActiveRoom()
@@ -1047,11 +1075,11 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     public bool CanRestoreRoom(RoomDefinition room)
     {
-        if (IsRoomRestored(room))
-        {
-            return false;
-        }
+        return !IsRoomRestored(room) && HasFullIngredientSet(room);
+    }
 
+    private bool HasFullIngredientSet(RoomDefinition room)
+    {
         IReadOnlyList<IngredientRequirement> requirements = room.Ingredients;
         for (int index = 0; index < requirements.Count; index++)
         {
@@ -1082,19 +1110,23 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return false;
         }
 
-        IReadOnlyList<IngredientRequirement> requirements = RealmContentCatalog.ActivePrototypeRoom.Ingredients;
-        for (int index = 0; index < requirements.Count; index++)
-        {
-            IngredientRequirement requirement = requirements[index];
-            ingredients[requirement.Name] = GetIngredientCount(requirement.Name) - requirement.Required;
-        }
-
+        SpendActiveRoomIngredientSet();
         ActiveRoomRestored = true;
         DurablePrefs.SetInt(GetRoomRestoreKey(RealmContentCatalog.ActivePrototypeRoom), 1);
         AddMana(ActiveProgression.RestoreManaReward);
         AddCellRewardCount("Regular Card", 1);
         Save();
         return true;
+    }
+
+    private void SpendActiveRoomIngredientSet()
+    {
+        IReadOnlyList<IngredientRequirement> requirements = RealmContentCatalog.ActivePrototypeRoom.Ingredients;
+        for (int index = 0; index < requirements.Count; index++)
+        {
+            IngredientRequirement requirement = requirements[index];
+            ingredients[requirement.Name] = GetIngredientCount(requirement.Name) - requirement.Required;
+        }
     }
 
     public string GetCellRewardInventoryText()

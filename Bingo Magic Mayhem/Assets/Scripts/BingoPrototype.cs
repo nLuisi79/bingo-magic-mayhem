@@ -192,6 +192,7 @@ public partial class BingoPrototype : MonoBehaviour
     private Text xpText;
     private Text gameplayManaText;
     private Text gameplayCrystalText;
+    private Text gameplayLevelText;
     private Text lobbyPowerUpText;
     private Text lobbyManaText;
     private Text lobbyCrystalText;
@@ -596,17 +597,17 @@ public partial class BingoPrototype : MonoBehaviour
 
         if (lobbyManaText != null)
         {
-            lobbyManaText.text = $"*  {inventory.GetManaText()}";
+            lobbyManaText.text = inventory.GetManaText();
         }
 
         if (lobbyCrystalText != null)
         {
-            lobbyCrystalText.text = $"<>  {inventory.GetCrystalText()}";
+            lobbyCrystalText.text = inventory.GetCrystalText();
         }
 
         if (lobbyPowerUpText != null)
         {
-            lobbyPowerUpText.text = $"+  {inventory.GetPowerUpText()}";
+            lobbyPowerUpText.text = inventory.GetPowerUpText();
         }
 
         if (powerUpInventoryText != null)

@@ -62,9 +62,9 @@ public partial class BingoPrototype
         CreateAnchoredText(roomPanel.transform, RealmContentCatalog.ActivePrototypeRoom.Name, 27, FontStyle.Bold, new Color(1f, 0.91f, 0.52f), 440, 38, 0f, 12f);
         CreateAnchoredText(roomPanel.transform, RealmContentCatalog.ActivePrototypeRealm.Name, 20, FontStyle.Bold, new Color(1f, 0.78f, 0.35f), 440, 24, 0f, -22f);
 
-        gameplayManaText = CreateFixedCurrency(parent, "Mana", inventory.GetManaText(), -130f, 386f);
-        gameplayCrystalText = CreateFixedCurrency(parent, "Crystals", inventory.GetCrystalText(), 110f, 386f);
-        xpText = CreateAnchoredText(parent, BuildGameplayRankText(), 15, FontStyle.Bold, new Color(0.75f, 0.95f, 1f), 210, 58, 320f, 386f);
+        gameplayManaText = CreateResourcePill(parent, "Mana", inventory.GetManaText(), 210f, -130f, 386f);
+        gameplayCrystalText = CreateResourcePill(parent, "Crystals", inventory.GetCrystalText(), 210f, 100f, 386f);
+        xpText = CreateLevelPill(parent, 250f, 350f, 386f, out gameplayLevelText);
         gameplayMultiplayerRoomText = CreateAnchoredText(parent, string.Empty, 13, FontStyle.Bold, new Color(0.82f, 0.9f, 1f), 430, 18, -10f, 350f);
         gameplayMultiplayerAuthorityText = CreateAnchoredText(parent, string.Empty, 12, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 430, 18, -10f, 330f);
 
@@ -73,25 +73,11 @@ public partial class BingoPrototype
         ballsLeftText = CreateAnchoredText(balls.transform, Mathf.Max(0, GetActiveMaxBallCalls() - roundFlow.History.Count).ToString(), 38, FontStyle.Bold, Color.white, 130, 42, 0f, -12f);
     }
 
-    private string BuildGameplayRankText()
-    {
-        return $"Level {rewards.CurrentLevel}\n{rewards.GetLevelProgressText()}";
-    }
-
     private void CreateFixedTile(Transform parent, string title, string detail, float width, float height, float x, float y, Color color)
     {
         GameObject tile = CreateAnchoredPanel(parent, title, color, width, height, x, y);
         CreateAnchoredText(tile.transform, title, 15, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), width - 14, 24, 0f, 12f);
         CreateAnchoredText(tile.transform, detail, 18, FontStyle.Bold, Color.white, width - 14, 28, 0f, -16f);
-    }
-
-    private Text CreateFixedCurrency(Transform parent, string label, string value, float x, float y)
-    {
-        GameObject panel = CreateAnchoredPanel(parent, label, new Color(0.12f, 0.08f, 0.16f), 210, 70, x, y);
-        CreateAnchoredText(panel.transform, label == "Mana" ? "*" : "<>", 28, FontStyle.Bold, new Color(1f, 0.82f, 0.18f), 42, 46, -74f, 0f);
-        Text valueText = CreateAnchoredText(panel.transform, value, 31, FontStyle.Bold, Color.white, 116, 46, 0f, 0f);
-        CreateAnchoredText(panel.transform, "+", 28, FontStyle.Bold, new Color(0.3f, 1f, 0.22f), 34, 46, 78f, 0f);
-        return valueText;
     }
 
     private void BuildFixedLeftRail(Transform parent)

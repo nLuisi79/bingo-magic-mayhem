@@ -83,7 +83,8 @@
         "SpecialCellRewardChance": 0.6,
         "RestoreManaBase": 1000,
         "RestoreManaPerRealm": 500,
-        "RestoreManaPerRoom": 250
+        "RestoreManaPerRoom": 250,
+        "BrewAgainManaFraction": 0.25
     },
     "Social": {
         "DailyHelpRequestLimit": 7,

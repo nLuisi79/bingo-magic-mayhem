@@ -382,6 +382,7 @@ public partial class BingoPrototype
             return;
         }
 
+        int restoreMana = RealmContentCatalog.ActivePrototypeRoom.Progression.RestoreManaReward;
         int restoredRealmIndex = RealmContentCatalog.ActivePrototypeRealmIndex;
         int nextRoomIndex = RealmContentCatalog.ActivePrototypeRoomIndex + 1;
         bool nextRoomWasOpen = IsRoomUnlocked(nextRoomIndex);
@@ -397,7 +398,7 @@ public partial class BingoPrototype
             PrototypeAnalyticsPayloadFactory.CreateRoomRestoredJson(
                 selectedCardCount,
                 manaBetPerCard,
-                RealmContentCatalog.ActivePrototypeRoom.Progression.RestoreManaReward));
+                restoreMana));
 
         if (IsRealmComplete(restoredRealmIndex))
         {
@@ -405,8 +406,10 @@ public partial class BingoPrototype
             DurablePrefs.DeleteKey(WorldMapRestoredClosedSavePrefix + restoredRealmIndex);
             DurablePrefs.Save();
             bool opensRealm = !nextRealmWasOpen && IsRealmUnlocked(restoredRealmIndex + 1);
-            ShowPotionRestoredCelebration(
+            ShowPotionCelebration(
                 opensRealm ? $"{RealmContentCatalog.AllRealms[restoredRealmIndex + 1].Name} is now open!" : string.Empty,
+                "REALM RESTORED!",
+                restoreMana,
                 true,
                 () =>
                 {
@@ -417,10 +420,29 @@ public partial class BingoPrototype
         }
 
         bool opensRoom = !nextRoomWasOpen && IsRoomUnlocked(nextRoomIndex);
-        ShowPotionRestoredCelebration(
+        ShowPotionCelebration(
             opensRoom ? $"{RealmContentCatalog.ActivePrototypeRealm.Rooms[nextRoomIndex].Name} is now open!" : string.Empty,
-            false,
+            "POTION RESTORED!",
+            restoreMana,
+            true,
             BuildRealmMapUi);
+    }
+
+    // A restored room's potion, made again from a new full set of ingredients. Nothing unlocks and the realm's
+    // restored state is untouched, so the player goes back to the room they were in.
+    private void BrewActiveRoomAgain()
+    {
+        int manaReward = inventory.GetBrewAgainManaReward();
+        if (!inventory.TryBrewActiveRoomAgain())
+        {
+            return;
+        }
+
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RoomRestored);
+        TrackPrototypeAnalytics(
+            PrototypeAnalyticsEvents.PotionBrewedAgain,
+            PrototypeAnalyticsPayloadFactory.CreateRoomRestoredJson(selectedCardCount, manaBetPerCard, manaReward));
+        ShowPotionCelebration(string.Empty, "POTION BREWED!", manaReward, false, BuildLobbyUi);
     }
 
     private void MaybeSimulatedPlayersClaimBingo()

@@ -60,6 +60,7 @@ This catalog defines the current local-only Beta analytics surface for Bingo Mag
   - contributed amount and remaining held orbs
 - `prototype_coven_emporium_purchase`
   - offer id, offer name, orb cost, remaining held orbs, safe reward summary
+- `prototype_potion_brewed_again`
 - `prototype_jackpot_collected`
   - collected mana, spin result count, reset-pot flag, pending spins remaining
 

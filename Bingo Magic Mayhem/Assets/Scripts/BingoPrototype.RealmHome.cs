@@ -50,9 +50,9 @@ public partial class BingoPrototype
         }
 
         GameObject accountBar = CreateAnchoredPanel(contentRoot, "RealmAccountBar", new Color(0.09f, 0.04f, 0.15f), 720, 74, 395f, 386f);
-        lobbyManaText = CreateLobbyResourceTile(accountBar.transform, "Mana", inventory.GetManaText(), "*", 220, -245f);
-        lobbyCrystalText = CreateLobbyResourceTile(accountBar.transform, "Crystals", inventory.GetCrystalText(), "<>", 220, 0f);
-        CreateLobbyResourceTile(accountBar.transform, "Power-Ups", inventory.GetPowerUpText(), "+", 240, 255f);
+        lobbyManaText = CreateResourcePill(accountBar.transform, "Mana", inventory.GetManaText(), 220f, -240f, 0f);
+        lobbyCrystalText = CreateResourcePill(accountBar.transform, "Crystals", inventory.GetCrystalText(), 220f, 0f, 0f);
+        CreateResourcePill(accountBar.transform, "Power-Ups", inventory.GetPowerUpText(), 220f, 240f, 0f);
 
         Button map = CreateAnchoredButton(contentRoot, "Map", 18, 82, 54, new Color(0.35f, 0.12f, 0.62f), -732f, 386f);
         map.onClick.AddListener(() => BeginLoadingTransition(BuildWorldMapUi));

@@ -67,6 +67,33 @@ public sealed class BetaQaResetTests
         Assert.IsTrue(inventory.CanRestoreActiveRoom());
     }
 
+    [Test]
+    public void ARestoredRoomBrewsAgainForASmallerReward()
+    {
+        inventory.DevFillActiveRoomIngredients();
+        Assert.IsFalse(inventory.CanBrewActiveRoomAgain(), "the first potion is a restore");
+        Assert.IsTrue(inventory.TryRestoreActiveRoom());
+        Assert.IsFalse(inventory.TryBrewActiveRoomAgain(), "the restore spent the ingredients");
+        Assert.AreEqual("Potion Restored", inventory.GetRestoreStatusText());
+
+        inventory.DevFillActiveRoomIngredients();
+        Assert.AreEqual("Potion Ready", inventory.GetRestoreStatusText());
+        Assert.AreEqual("+250 Mana", inventory.GetRestoreRewardText());
+        int mana = inventory.Mana;
+        int cards = inventory.GetInventoryRewardCount("Regular Card");
+        Assert.IsTrue(inventory.TryBrewActiveRoomAgain());
+
+        Assert.AreEqual(mana + 250, inventory.Mana);
+        Assert.AreEqual(cards, inventory.GetInventoryRewardCount("Regular Card"), "no card pack");
+        Assert.IsTrue(inventory.IsRoomRestored(RealmContentCatalog.ActivePrototypeRoom));
+        Assert.IsFalse(inventory.CanBrewActiveRoomAgain(), "one set makes one potion");
+
+        PlayerInventoryState reloaded = new PlayerInventoryState();
+        reloaded.Load();
+        Assert.AreEqual(mana + 250, reloaded.Mana);
+        Assert.IsFalse(reloaded.CanBrewActiveRoomAgain());
+    }
+
     // Prototype Settings "Unlock Next Realm" used to restore only the last room, which never completed the realm.
     [Test]
     public void UnlockingTheNextRealmForTestingOpensIt()

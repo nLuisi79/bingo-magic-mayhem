@@ -19,6 +19,7 @@ namespace BingoMagicMayhem.Infrastructure
         public const string InboxCategoryCleared = "prototype_inbox_category_cleared";
         public const string RoundRewardsCollected = "prototype_round_rewards_collected";
         public const string RoomRestored = "prototype_room_restored";
+        public const string PotionBrewedAgain = "prototype_potion_brewed_again";
         public const string AlbumRewardClaimed = "prototype_album_reward_claimed";
         public const string SocialFreebieRedeemed = "prototype_social_freebie_redeemed";
         public const string SocialHelpRequestSent = "prototype_social_help_request_sent";
@@ -45,6 +46,7 @@ namespace BingoMagicMayhem.Infrastructure
                 InboxCategoryCleared,
                 RoundRewardsCollected,
                 RoomRestored,
+                PotionBrewedAgain,
                 AlbumRewardClaimed,
                 SocialFreebieRedeemed,
                 SocialHelpRequestSent,
@@ -119,6 +121,7 @@ namespace BingoMagicMayhem.Infrastructure
                 "analytics/" + PrototypeAnalyticsEvents.InboxCategoryCleared,
                 "analytics/" + PrototypeAnalyticsEvents.RoundRewardsCollected,
                 "analytics/" + PrototypeAnalyticsEvents.RoomRestored,
+                "analytics/" + PrototypeAnalyticsEvents.PotionBrewedAgain,
                 "analytics/" + PrototypeAnalyticsEvents.AlbumRewardClaimed,
                 "analytics/" + PrototypeAnalyticsEvents.SocialFreebieRedeemed,
                 "analytics/" + PrototypeAnalyticsEvents.SocialHelpRequestSent,

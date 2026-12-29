@@ -313,7 +313,11 @@ public partial class BingoPrototype
         rewards.AddXp(amount);
         if (xpText != null)
         {
-            xpText.text = BuildGameplayRankText();
+            xpText.text = rewards.GetLevelProgressText();
+            if (gameplayLevelText != null)
+            {
+                gameplayLevelText.text = rewards.CurrentLevel.ToString();
+            }
         }
     }
 

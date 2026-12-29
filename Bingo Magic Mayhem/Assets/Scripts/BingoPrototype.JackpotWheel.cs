@@ -41,7 +41,7 @@ public partial class BingoPrototype
         CreateAnchoredPanel(contentRoot, "JackpotHeader", new Color(0.09f, 0.04f, 0.15f), 1440, 84, 0f, 370f);
         Text titleText = CreateAnchoredText(contentRoot, string.Empty, 46, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 900, 62, 110f, 382f);
         Text subtitleText = CreateAnchoredText(contentRoot, string.Empty, 20, FontStyle.Bold, Color.white, 900, 30, 110f, 338f);
-        CreateLobbyResourceTile(contentRoot, "Mana", inventory.GetManaText(), "*", 220, -570f, 370f);
+        CreateResourcePill(contentRoot, "Mana", inventory.GetManaText(), 220f, -570f, 370f);
 
         CreateAnchoredText(contentRoot, "v", 46, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 80, 56, -390f, 298f);
         GameObject wheel = CreateAnchoredPanel(contentRoot, "JackpotWheel", new Color(0.2f, 0.05f, 0.32f), 560, 560, -390f, 38f);

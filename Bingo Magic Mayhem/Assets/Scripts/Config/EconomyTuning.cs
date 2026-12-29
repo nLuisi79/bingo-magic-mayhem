@@ -225,6 +225,9 @@ public sealed class EconomyTuning
         public int RestoreManaBase = 1000;
         public int RestoreManaPerRealm = 500;
         public int RestoreManaPerRoom = 250;
+        // Brewing a restored room's potion again pays this share of its restore mana and no card pack.
+        // TODO(product): draft value; the final Brew Again reward is open (Docs/OPEN_DECISIONS.md).
+        public float BrewAgainManaFraction = 0.25f;
     }
 
     [Serializable]

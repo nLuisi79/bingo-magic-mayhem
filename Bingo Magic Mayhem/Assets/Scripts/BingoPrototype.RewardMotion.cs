@@ -88,7 +88,7 @@ public partial class BingoPrototype
 
     // ---- Potion restore ----
 
-    private void ShowPotionRestoredCelebration(string unlockedText, bool realmComplete, System.Action onContinue)
+    private void ShowPotionCelebration(string unlockedText, string titleText, int manaReward, bool givesCardPack, System.Action onContinue)
     {
         RoomDefinition room = RealmContentCatalog.ActivePrototypeRoom;
         Color gold = new Color(1f, 0.9f, 0.32f);
@@ -111,16 +111,19 @@ public partial class BingoPrototype
         AddPotionSparkles(sequence, modal.transform, 1.35f);
         AddPotionFill(sequence, modal.transform, 0.35f);
 
-        Text title = CreateAnchoredText(modal.transform, realmComplete ? "REALM RESTORED!" : "POTION RESTORED!", 58, FontStyle.Bold, gold, 1100f, 76f, 0f, 350f);
+        Text title = CreateAnchoredText(modal.transform, titleText, 58, FontStyle.Bold, gold, 1100f, 76f, 0f, 350f);
         Text potionName = CreateAnchoredText(modal.transform, room.PotionName, 32, FontStyle.Bold, Color.white, 1000f, 44f, 0f, 290f);
         AddPopIn(sequence, title.gameObject, 0.8f);
         AddPopIn(sequence, potionName.gameObject, 0.95f);
 
-        Text mana = CreatePotionRewardTile(modal.transform, "MANA", "*  0", -150f);
-        Text cards = CreatePotionRewardTile(modal.transform, "CARD PACK", "+1", 150f);
+        Text mana = CreatePotionRewardTile(modal.transform, "MANA", "*  0", givesCardPack ? -150f : 0f);
         AddPopIn(sequence, mana.transform.parent.gameObject, 1.2f);
-        AddPopIn(sequence, cards.transform.parent.gameObject, 1.35f);
-        AddCountUp(sequence, mana, room.Progression.RestoreManaReward, "*  +{0}", 1.3f);
+        AddCountUp(sequence, mana, manaReward, "*  +{0}", 1.3f);
+        if (givesCardPack)
+        {
+            Text cards = CreatePotionRewardTile(modal.transform, "CARD PACK", "+1", 150f);
+            AddPopIn(sequence, cards.transform.parent.gameObject, 1.35f);
+        }
 
         if (!string.IsNullOrEmpty(unlockedText))
         {

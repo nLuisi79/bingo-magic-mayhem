@@ -159,9 +159,13 @@ public partial class BingoPrototype
         GameObject header = CreateAnchoredPanel(contentRoot, "LobbyHeader", new Color(0f, 0f, 0f, 0f), 1500, 184, 0f, 322f);
 
         CreateAnchoredPanel(header.transform, "LobbyTopBand", new Color(0.09f, 0.04f, 0.15f), 1500, 72, 0f, 52f);
-        lobbyManaText = CreateLobbyResourceTile(header.transform, "Mana", inventory.GetManaText(), "*", 220, 190f, 52f);
-        lobbyCrystalText = CreateLobbyResourceTile(header.transform, "Crystals", inventory.GetCrystalText(), "<>", 230, 430f, 52f);
-        lobbyPowerUpText = CreateLobbyResourceTile(header.transform, "Power-Ups", inventory.GetPowerUpText(), "+", 230, 680f, 52f, true);
+        lobbyManaText = CreateResourcePill(header.transform, "Mana", inventory.GetManaText(), 210f, 185f, 52f);
+        lobbyCrystalText = CreateResourcePill(header.transform, "Crystals", inventory.GetCrystalText(), 210f, 410f, 52f);
+        lobbyPowerUpText = CreateResourcePill(header.transform, "Power-Ups", inventory.GetPowerUpText(), 210f, 635f, 52f);
+        GameObject powerUpPill = lobbyPowerUpText.transform.parent.gameObject;
+        Button powerUps = powerUpPill.AddComponent<Button>();
+        powerUps.targetGraphic = powerUpPill.GetComponent<Image>();
+        powerUps.onClick.AddListener(BuildPlayerDenUi);
 
         GameObject titlePanel = CreateAnchoredPanel(header.transform, "LobbyRoomTitle", new Color(0.15f, 0.08f, 0.22f), 900, 104, -280f, -44f);
         Text roomNameText = CreateAnchoredText(titlePanel.transform, RealmContentCatalog.ActivePrototypeRoom.Name, 42, FontStyle.Bold, new Color(1f, 0.94f, 0.72f), 860, 50, 0f, 20f);
@@ -177,7 +181,7 @@ public partial class BingoPrototype
         GameObject modeIcon = CreateAnchoredPanel(modeBadge.transform, $"{RealmContentCatalog.ActivePrototypeRoom.ModeLabel}ModeIcon", new Color(0.96f, 0.86f, 0.62f), 104f, 28f, 0f, -10f);
         Text modeIconText = CreateAnchoredText(modeIcon.transform, GetRoomModeIconText(RealmContentCatalog.ActivePrototypeRoom), 15, FontStyle.Bold, new Color(0.9f, 0.18f, 1f), 96f, 22f, 0f, 0f);
 
-        Text rankText = CreateAnchoredText(header.transform, BuildGameplayRankText(), 14, FontStyle.Bold, new Color(0.75f, 0.95f, 1f), 220, 58, 12f, 52f);
+        Text rankText = CreateLevelPill(header.transform, 250f, -75f, 52f, out _);
 
         RoomEntryHeaderView headerView = header.AddComponent<RoomEntryHeaderView>();
         headerView.ResetRuntimeBindings();
@@ -200,7 +204,7 @@ public partial class BingoPrototype
             room.Name,
             RealmContentCatalog.ActivePrototypeRealm.Name,
             $"Potion: {room.PotionName}",
-            BuildGameplayRankText(),
+            rewards.GetLevelProgressText(),
             room.ModeLabel.ToUpperInvariant(),
             GetRoomModeIconText(room),
             room.IsSpecial);
@@ -214,9 +218,36 @@ public partial class BingoPrototype
             inventory.GetRestoreStatusText(),
             "Ingredients",
             inventory.GetFullIngredientProgressText(),
-            $"Restore Reward\n{inventory.GetRestoreRewardText()}",
-            inventory.ActiveRoomRestored ? "Restored" : "Restore",
-            inventory.CanRestoreActiveRoom());
+            $"{(inventory.ActiveRoomRestored ? "Brew Again" : "Restore")} Reward\n{inventory.GetRestoreRewardText()}",
+            GetPotionButtonText(),
+            CanMakeActivePotion());
+    }
+
+    private bool CanMakeActivePotion()
+    {
+        return inventory.CanRestoreActiveRoom() || inventory.CanBrewActiveRoomAgain();
+    }
+
+    private string GetPotionButtonText()
+    {
+        if (!inventory.ActiveRoomRestored)
+        {
+            return "Restore";
+        }
+
+        return inventory.CanBrewActiveRoomAgain() ? "Brew Again" : "Restored";
+    }
+
+    private void MakeActivePotion()
+    {
+        if (inventory.ActiveRoomRestored)
+        {
+            BrewActiveRoomAgain();
+        }
+        else
+        {
+            RestoreActiveRoom();
+        }
     }
 
     private static string GetRoomModeIconText(RoomDefinition room)
@@ -224,34 +255,79 @@ public partial class BingoPrototype
         return room.IsSpecial ? "25" : "*****";
     }
 
-    private Text CreateLobbyResourceTile(Transform parent, string label, string value, string icon, float width, float x)
+    // The world map's counter art (pill, round icon, green plus) at any width. The plus is only decoration, as on the map.
+    private Text CreateResourcePill(Transform parent, string label, string value, float width, float x, float y)
     {
-        return CreateLobbyResourceTile(parent, label, value, icon, width, x, 0f, false);
-    }
-
-    private Text CreateLobbyResourceTile(Transform parent, string label, string value, string icon, float width, float x, float y)
-    {
-        return CreateLobbyResourceTile(parent, label, value, icon, width, x, y, false);
-    }
-
-    private Text CreateLobbyResourceTile(Transform parent, string label, string value, string icon, float width, float x, float y, bool clickActivatesClairvoyance)
-    {
-        GameObject panel = CreateAnchoredPanel(parent, label, new Color(0.12f, 0.08f, 0.16f), width, 58, x, y);
-        string display = string.IsNullOrEmpty(value) ? icon : $"{icon}  {value}";
-        Text valueText = CreateAnchoredText(panel.transform, display, string.IsNullOrEmpty(value) ? 26 : 23, FontStyle.Bold, Color.white, width - 18, 36, 0f, string.IsNullOrEmpty(label) ? 0f : 8f);
-        if (!string.IsNullOrEmpty(label))
+        const string art = "Nav unity ready/profile inventory/";
+        const float height = 59f;
+        const float capWidth = 47f;
+        GameObject pill = CreateAnchoredPanel(parent, label, Color.clear, width, 69f, x, y);
+        float left = -width * 0.5f;
+        float bodyLeft = left + 12f; // the round icon sticks out past the pill's left end
+        float bodyRight = width * 0.5f;
+        CreateMapImage(pill.transform, "Pill left", art + "nav_profileInventoryPill_countPillLeft", capWidth, height, bodyLeft + capWidth * 0.5f, 0f);
+        CreateMapImage(pill.transform, "Pill right", art + "nav_profileInventoryPill_countPillRight", capWidth, height, bodyRight - capWidth * 0.5f, 0f);
+        // Overlaps both ends slightly to hide the seams.
+        CreateMapImage(pill.transform, "Pill center", art + "nav_profileInventoryPill_countPillCenter", bodyRight - bodyLeft - capWidth * 2f + 4f, height, (bodyLeft + bodyRight) * 0.5f, 0f);
+        CreateMapImage(pill.transform, "Icon background", art + "nav_profileInventory_countBG", 69f, 69f, left + 34.5f, 0f);
+        switch (label)
         {
-            CreateAnchoredText(panel.transform, label, 13, FontStyle.Bold, new Color(0.84f, 0.88f, 1f), width - 18, 18, 0f, -17f);
+            case "Mana":
+                CreateMapImage(pill.transform, "Icon", art + "nav_profileMana_count", 44f, 47f, left + 34.5f, 0f);
+                break;
+            case "Crystals":
+                CreateMapImage(pill.transform, "Icon", art + "nav_profileCrystal_count", 27f, 58f, left + 34.5f, 0f);
+                break;
+            case "Power-Ups":
+                CreateMapImage(pill.transform, "Icon", art + "nav_profilePowerUp_count", 44f, 46f, left + 34.5f, 0f);
+                break;
+            default:
+                throw new System.ArgumentOutOfRangeException(nameof(label), label, "Unknown resource counter.");
         }
 
-        if (clickActivatesClairvoyance)
-        {
-            Button button = panel.AddComponent<Button>();
-            button.targetGraphic = panel.GetComponent<Image>();
-            button.onClick.AddListener(BuildPlayerDenUi);
-        }
+        CreateMapImage(pill.transform, "Add", art + "nav_profileInventory_countPillAdd", 36f, 36f, bodyRight - 24f, 0f);
 
+        float textLeft = left + 72f;
+        float textRight = bodyRight - 45f;
+        Text valueText = CreateAnchoredText(pill.transform, value, 28, FontStyle.Normal, Color.white, textRight - textLeft, 44f, (textLeft + textRight) * 0.5f, 0f);
+        ApplyResourcePillText(valueText);
         return valueText;
+    }
+
+    // Level badge with the XP counter beside it, in the world map's art. Returns the XP text.
+    private Text CreateLevelPill(Transform parent, float width, float x, float y, out Text levelText)
+    {
+        const string art = "Nav unity ready/profile level/";
+        const float height = 46f;
+        const float capWidth = 70f;
+        const float badge = 69f;
+        GameObject pill = CreateAnchoredPanel(parent, "Level", Color.clear, width, badge, x, y);
+        float left = -width * 0.5f;
+        float bodyLeft = left + 20f;
+        float bodyRight = width * 0.5f;
+        CreateMapImage(pill.transform, "Pill left", art + "nav_profileLevelPill_left", capWidth, height, bodyLeft + capWidth * 0.5f, 0f);
+        CreateMapImage(pill.transform, "Pill right", art + "nav_profileLevelPill_right", capWidth, height, bodyRight - capWidth * 0.5f, 0f);
+        CreateMapImage(pill.transform, "Pill center", art + "nav_profileLevelPill_center", bodyRight - bodyLeft - capWidth * 2f + 4f, height, (bodyLeft + bodyRight) * 0.5f, 0f);
+        CreateMapImage(pill.transform, "Level badge", art + "nav_profileLevelBG", badge, badge, left + badge * 0.5f, 0f);
+
+        levelText = CreateAnchoredText(pill.transform, rewards.CurrentLevel.ToString(), 30, FontStyle.Normal, Color.white, badge - 16f, 42f, left + badge * 0.5f, 0f);
+        ApplyResourcePillText(levelText);
+        float textLeft = left + badge + 6f;
+        float textRight = bodyRight - 18f;
+        Text xp = CreateAnchoredText(pill.transform, rewards.GetLevelProgressText(), 22, FontStyle.Normal, Color.white, textRight - textLeft, 36f, (textLeft + textRight) * 0.5f, 0f);
+        ApplyResourcePillText(xp);
+        return xp;
+    }
+
+    // Long balances shrink to stay on one line inside the pill.
+    private void ApplyResourcePillText(Text text)
+    {
+        ApplyWorldMapDisplayTextTreatment(text, WorldMapProfileFontResource, addShadow: false);
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = 12;
+        text.resizeTextMaxSize = text.fontSize;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
+        text.raycastTarget = false;
     }
 
     private void BuildLobbyRestorePanel()
@@ -260,9 +336,9 @@ public partial class BingoPrototype
         Color textColor = new Color(0.15f, 0.09f, 0.22f);
         Text potionNameText = CreateAnchoredText(panel.transform, RealmContentCatalog.ActivePrototypeRoom.PotionName, 22, FontStyle.Bold, textColor, 280, 30, -338f, 54f);
         Text hintText = CreateAnchoredText(panel.transform, "Collect ingredients while you play bingo.", 18, FontStyle.Bold, textColor, 300, 30, -338f, 22f);
-        Text statusText = CreateAnchoredText(panel.transform, inventory.GetRestoreStatusText(), 21, FontStyle.Bold, inventory.CanRestoreActiveRoom() ? new Color(0.06f, 0.45f, 0.08f) : textColor, 280, 30, -338f, -12f);
+        Text statusText = CreateAnchoredText(panel.transform, inventory.GetRestoreStatusText(), 21, FontStyle.Bold, CanMakeActivePotion() ? new Color(0.06f, 0.45f, 0.08f) : textColor, 280, 30, -338f, -12f);
 
-        Button restore = CreateAnchoredButton(panel.transform, inventory.ActiveRoomRestored ? "Restored" : "Restore", 20, 220, 44, inventory.CanRestoreActiveRoom() ? new Color(0.12f, 0.55f, 0.08f) : new Color(0.35f, 0.12f, 0.62f), -338f, -56f);
+        Button restore = CreateAnchoredButton(panel.transform, GetPotionButtonText(), 20, 220, 44, CanMakeActivePotion() ? new Color(0.12f, 0.55f, 0.08f) : new Color(0.35f, 0.12f, 0.62f), -338f, -56f);
         Text restoreButtonText = restore.GetComponentInChildren<Text>();
 
         Text ingredientsHeaderText = CreateAnchoredText(panel.transform, "Ingredients", 19, FontStyle.Bold, textColor, 360, 26, 22f, 58f);
@@ -280,7 +356,7 @@ public partial class BingoPrototype
             restoreRewardText,
             restore,
             restoreButtonText);
-        restorePanelView.RestoreRequested += RestoreActiveRoom;
+        restorePanelView.RestoreRequested += MakeActivePotion;
         roomEntryPanelView?.BindRestorePanel(restorePanelView);
         roomEntryPanelView?.ApplyRestorePanel(BuildRoomEntryRestorePanelDisplayModel());
     }

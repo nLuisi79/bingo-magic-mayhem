@@ -120,6 +120,7 @@ These decisions should not be contradicted without explicit user approval.
 - Rooms should have 5-7 ingredient types.
 - Standard rooms should mostly have common ingredients, with some uncommon and 1-2 rare/key ingredients.
 - Special rooms should have fewer common ingredients and more uncommon/key ingredients.
+- Restored rooms keep giving ingredients. Each new full set can be brewed again (Brew Again) for a reward smaller than the first restore; the room stays restored and nothing new unlocks. Approved 2026-12-29.
 
 ## Player Starting State
 

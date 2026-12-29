@@ -49,8 +49,8 @@ public partial class BingoPrototype
 
         CreateAnchoredPanel(contentRoot, "DenTopBand", new Color(0.06f, 0.03f, 0.1f), 1450, 76, 0f, 382f);
         Text brandText = CreateAnchoredText(contentRoot, string.Empty, 32, FontStyle.Bold, gold, 310, 68, -10f, 382f);
-        Text manaValueText = CreateLobbyResourceTile(contentRoot, "Mana", profile.Mana.ToString("N0"), "*", 230, 356f, 382f);
-        Text crystalsValueText = CreateLobbyResourceTile(contentRoot, "Crystals", profile.Crystals.ToString("N0"), "<>", 230, 606f, 382f);
+        Text manaValueText = CreateResourcePill(contentRoot, "Mana", profile.Mana.ToString("N0"), 210f, 315f, 382f);
+        Text crystalsValueText = CreateResourcePill(contentRoot, "Crystals", profile.Crystals.ToString("N0"), 210f, 540f, 382f);
         Button rankButton = CreateAnchoredButton(contentRoot, string.Empty, 14, 300, 58, new Color(0.09f, 0.04f, 0.15f), -600f, 382f);
         Button map = CreateAnchoredButton(contentRoot, string.Empty, 18, 104, 50, new Color(0.35f, 0.12f, 0.62f), -474f, 382f);
         Button room = CreateAnchoredButton(contentRoot, string.Empty, 18, 104, 50, new Color(0.35f, 0.12f, 0.62f), -354f, 382f);
@@ -367,7 +367,7 @@ public partial class BingoPrototype
         CreateAnchoredText(panel.transform, room.PotionName, 26, FontStyle.Bold, gold, 310, 64, -344f, 126f);
         CreateAnchoredText(panel.transform, room.Name, 16, FontStyle.Bold, muted, 300, 24, -344f, 74f);
         // The full ingredient list lives in the Potion Ingredients panel; repeating it here overflowed into the row below.
-        CreateAnchoredText(panel.transform, inventory.GetRestoreStatusText(), 24, FontStyle.Bold, inventory.CanRestoreActiveRoom() ? new Color(0.46f, 0.9f, 0.34f) : Color.white, 300, 32, -344f, 18f);
+        CreateAnchoredText(panel.transform, inventory.GetRestoreStatusText(), 24, FontStyle.Bold, CanMakeActivePotion() ? new Color(0.46f, 0.9f, 0.34f) : Color.white, 300, 32, -344f, 18f);
 
         CreateApothecarySection(panel.transform, "Potion Ingredients", 84f, 82f, 568, 252, new Color(0.1f, 0.055f, 0.13f));
         CreateAnchoredText(panel.transform, inventory.GetFullIngredientProgressText(), 19, FontStyle.Bold, Color.white, 500, 156, 84f, 64f);

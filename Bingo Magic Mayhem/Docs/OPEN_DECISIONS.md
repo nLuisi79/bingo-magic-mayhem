@@ -79,7 +79,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Final ingredient counts for every room after spreadsheet tuning.
 - How special-room ingredient odds differ from standard rooms.
 - Whether potion restoration rewards should include cards, chests, power-ups, cosmetics, or currencies.
-- Whether restored rooms can continue contributing ingredients or only other reward types.
+- Final Brew Again reward. Draft: 25% of the room's restore mana, no card pack (`RoomProgression.BrewAgainManaFraction` in `economy_tuning.json`).
 
 ## Wild Daubs (idea recorded 2026-12-29)
 
