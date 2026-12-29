@@ -503,8 +503,9 @@ public partial class BingoPrototype
         CreateMapImage(parent, "Avatar Frame", "Nav unity ready/profile level/nav_worldHome_frame_basic_gold", 194f, 193f, -834f, 419.5f);
         // Photoshop bounds: left -770, right -681, top 435, bottom 343.
         Image levelBadge = CreateMapImage(parent, "Level Badge", "Nav unity ready/profile level/nav_profileLevelBG", 89f, 92f, -725.5f, 389f);
-        Text levelNumber = CreateAnchoredText(parent, "26", 34, FontStyle.Normal, Color.white, 59f, 44f, -725.5f, 389f);
-        ApplyWorldMapDisplayTextTreatment(levelNumber, WorldMapProfileFontResource, addShadow: false);
+        Text levelNumber = CreateAnchoredText(parent, rewards.CurrentLevel.ToString(), 34, FontStyle.Normal, Color.white, 59f, 44f, -725.5f, 389f);
+        ApplyResourcePillText(levelNumber);
+        levelNumber.name = "Level number";
         // Photoshop bounds: left -740, right -320, top 412, bottom 360.
         CreateMapImage(parent, "XP bar left", "Nav unity ready/profile level/nav_profileLevelPill_left", 108f, 52f, -686f, 386f);
         CreateMapImage(parent, "XP bar center", "Nav unity ready/profile level/nav_profileLevelPill_center", 204f, 52f, -530f, 386f);
@@ -512,8 +513,9 @@ public partial class BingoPrototype
         CreateMapImage(parent, "XP bar fill", "Nav unity ready/profile level/nav_profileLevelPill_fill", 129f, 52f, -696.5f, 386f);
         levelBadge.transform.SetAsLastSibling();
         levelNumber.transform.SetAsLastSibling();
-        Text experienceText = CreateAnchoredText(parent, "12,495 / 19,800", 24, FontStyle.Normal, Color.white, 204f, 44f, -530f, 386f);
+        Text experienceText = CreateAnchoredText(parent, $"{rewards.XpIntoCurrentLevel:N0} / {rewards.XpForCurrentLevel:N0}", 24, FontStyle.Normal, Color.white, 204f, 44f, -530f, 386f);
         ApplyWorldMapDisplayTextTreatment(experienceText, addShadow: false);
+        experienceText.name = "XP progress";
 
         CreateTopCounter(parent, "Mana", "Nav unity ready/profile inventory/nav_profileMana_count");
         CreateTopCounter(parent, "Crystal", "Nav unity ready/profile inventory/nav_profileCrystal_count");
