@@ -152,6 +152,7 @@ public partial class BingoPrototype
         int animationSequence = jackpotWheelFlow.AnimationSequence;
         jackpotSpinResultText = "Wheel spinning...";
         BuildJackpotSpinUi();
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.WheelSpin);
         StartCoroutine(AnimateJackpotWheelSpin(animationSequence));
     }
 
@@ -179,6 +180,7 @@ public partial class BingoPrototype
 
         jackpotWheelFlow.Rotation = targetRotation;
         jackpotWheelFlow.CompleteSpin();
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.WheelWin);
         JackpotWheelSpinResult lastResult = jackpotWheelFlow.LastSpinResult;
         if (lastResult != null)
         {
@@ -209,6 +211,7 @@ public partial class BingoPrototype
             return;
         }
 
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RewardCollect);
         if (collectResult.ResetPot)
         {
             inventory.GrantJackpotSpecialMana(collectResult.CollectedMana);

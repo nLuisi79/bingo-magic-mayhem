@@ -277,9 +277,11 @@ public partial class BingoPrototype
 
         GameObject preferences = CreateProfileSectionPanel(parent, "ProfilePreferences", new Color(0.96f, 0.86f, 0.62f), 460, 360, 250f, -30f);
         CreateProfileSectionHeader(preferences.transform, "PREFERENCES", 25, new Color(0.18f, 0.08f, 0.32f), 380f, 132f);
-        (Button soundToggleButton, Text soundToggleText) = CreatePreferenceToggle(preferences.transform, "Sound", prototypeSoundEnabled, 58f, TogglePrototypeSound);
-        (Button notificationsToggleButton, Text notificationsToggleText) = CreatePreferenceToggle(preferences.transform, "Notifications", prototypeNotificationsEnabled, -8f, TogglePrototypeNotifications);
-        CreateProfileSectionNote(preferences.transform, "Cosmetics and preferences save locally. Name editing and platform permissions wire up later.", 14, new Color(0.34f, 0.26f, 0.34f), 380, 58, 0f, -112f);
+        (Button soundToggleButton, Text soundToggleText) = CreatePreferenceToggle(preferences.transform, "Sound", prototypeSoundEnabled, 86f, TogglePrototypeSound);
+        CreateVolumeRow(preferences.transform, "Effects volume", 34f, () => BingoMagicMayhem.Audio.GameAudio.EffectsVolume, BingoMagicMayhem.Audio.GameAudio.StepEffectsVolume);
+        CreateVolumeRow(preferences.transform, "Music volume", -18f, () => BingoMagicMayhem.Audio.GameAudio.MusicVolume, BingoMagicMayhem.Audio.GameAudio.StepMusicVolume);
+        (Button notificationsToggleButton, Text notificationsToggleText) = CreatePreferenceToggle(preferences.transform, "Notifications", prototypeNotificationsEnabled, -70f, TogglePrototypeNotifications);
+        CreateProfileSectionNote(preferences.transform, "Cosmetics and preferences save locally. Name editing and platform permissions wire up later.", 13, new Color(0.34f, 0.26f, 0.34f), 380, 48, 0f, -136f);
 
         PlayerSettingsTabView settingsTabView = parent.gameObject.AddComponent<PlayerSettingsTabView>();
         settingsTabView.ResetRuntimeBindings();

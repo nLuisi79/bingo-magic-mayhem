@@ -116,7 +116,11 @@ public partial class BingoPrototype
 
     private void CollectManaCauldronFromDen()
     {
-        inventory.CollectManaCauldron();
+        if (inventory.CollectManaCauldron() > 0)
+        {
+            BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RewardCollect);
+        }
+
         BuildPlayerDenUi();
     }
 }

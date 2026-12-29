@@ -165,6 +165,7 @@ public partial class BingoPrototype
         if (IsPowerUpBankReady())
         {
             SetGameplayPowerUpEventText(GetPowerUpBankChargedMessage());
+            BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.PowerUpReady);
             RefreshPowerUpDisplays();
             if (CanAutoReleasePowerUpBank())
             {
@@ -245,6 +246,7 @@ public partial class BingoPrototype
         SetGameplayPowerUpEventText(usedInventory ? $"Used {powerUpName} from inventory" : $"Bought {powerUpName} for {PlayerInventoryState.GameplayPowerUpCrystalCost} crystals");
         ShowPowerUpBurst($"{GetPowerUpBadge(powerUpName)} {GetShortPowerUpName(powerUpName).ToUpperInvariant()}");
         RefreshPowerUpDisplays();
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.PowerUpUsed);
         bool selectNext = ApplyPowerUpEffect(powerUpName);
         if (!usedInventory && statusText != null)
         {
@@ -582,6 +584,7 @@ public partial class BingoPrototype
 
         int totalNewBingos = 0;
         int markedSquares = 0;
+        bool reachedJackpot = false;
         List<string> collectedRewards = new List<string>();
         for (int index = 0; index < targets.Count; index++)
         {
@@ -623,11 +626,13 @@ public partial class BingoPrototype
 
             if (newBingoCount >= BingoRoomRules.JackpotBingosPerCard)
             {
+                reachedJackpot |= previousBingoCount < BingoRoomRules.JackpotBingosPerCard;
                 lastJackpotEarnedCardIndex = target.x;
                 roundFlow.MarkJackpotState();
             }
         }
 
+        BingoMagicMayhem.Audio.GameAudio.Play(reachedJackpot ? BingoMagicMayhem.Audio.GameSound.Jackpot : totalNewBingos > 0 ? BingoMagicMayhem.Audio.GameSound.Bingo : BingoMagicMayhem.Audio.GameSound.FreeDaub);
         if (totalNewBingos > 0)
         {
             if (!IsBlackoutRoom())

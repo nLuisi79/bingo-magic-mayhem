@@ -642,6 +642,7 @@ public partial class BingoPrototype
             return;
         }
 
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.Portal);
         loadingTransitionRoutine = StartCoroutine(PlayLoadingTransition(destination));
     }
 

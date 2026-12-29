@@ -69,6 +69,7 @@ public partial class BingoPrototype
         if (!roundFlow.IsNumberCalled(value))
         {
             statusText.text = $"{GetBingoLetter(value)}-{value} has not been called yet.";
+            BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.WrongDaub);
             if (visibleCardCells.TryGetValue(key, out Button wrongButton))
             {
                 StartCoroutine(FlashCell(wrongButton.transform, new Color(0.95f, 0.22f, 0.26f), new Color(0.95f, 0.97f, 1f)));
@@ -81,6 +82,7 @@ public partial class BingoPrototype
         string xpReason = powerUps.IsCellAlerted(key) ? "Clairvoyance daub" : "Daub";
 
         playerCards.Mark(cardIndex, row, column);
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.Daub);
         powerUps.ClearCellAlert(key);
         string collectedRewardText = "";
         if (cellRewards.TryCollect(key, out CellReward collectedReward))
@@ -116,6 +118,7 @@ public partial class BingoPrototype
         int newBingoCount = playerCards.GetBingoCount(cardIndex);
         if (newBingoCount > previousBingoCount)
         {
+            BingoMagicMayhem.Audio.GameAudio.Play(newBingoCount >= BingoRoomRules.JackpotBingosPerCard ? BingoMagicMayhem.Audio.GameSound.Jackpot : BingoMagicMayhem.Audio.GameSound.Bingo);
             MirrorPrototypeBingoClaim(cardIndex, newBingoCount);
             int bingoDelta = newBingoCount - previousBingoCount;
             int claimedCount = IsBlackoutRoom() ? 1 : bingoDelta;
@@ -225,6 +228,7 @@ public partial class BingoPrototype
         }
 
         placedPowerUpSigils.Remove(key);
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.SigilTriggered);
 
         if (powerUpName == "Fortune Sigil")
         {

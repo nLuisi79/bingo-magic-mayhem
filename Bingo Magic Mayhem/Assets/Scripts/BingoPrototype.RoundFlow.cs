@@ -91,6 +91,7 @@ public partial class BingoPrototype
         }
 
         RefreshCalledBallDisplays();
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.BallCalled);
         if (calledNumberText != null)
         {
             StartCoroutine(PopScale(calledNumberText.transform));
@@ -144,6 +145,7 @@ public partial class BingoPrototype
         }
 
         rewardPreviewShown = true;
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RoundComplete);
         if (!powerUps.ClairvoyanceActive && HasMissedDaubs())
         {
             allCalledVisible = true;
@@ -249,6 +251,7 @@ public partial class BingoPrototype
                 yield break;
             }
 
+            BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.CountdownTick);
             string latestCallLabel = roundFlow.History.Count > 0
                 ? $"{GetBingoLetter(roundFlow.History[0])}-{roundFlow.History[0]}"
                 : "";
@@ -374,6 +377,7 @@ public partial class BingoPrototype
             return;
         }
 
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RoomRestored);
         TrackPrototypeAnalytics(
             PrototypeAnalyticsEvents.RoomRestored,
             PrototypeAnalyticsPayloadFactory.CreateRoomRestoredJson(

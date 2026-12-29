@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
@@ -366,6 +366,7 @@ public partial class BingoPrototype : MonoBehaviour
         TickInventoryPowerUps();
         TickAutoCaller();
         TickPhonePolish();
+        TickSound();
     }
 
     private void Awake()

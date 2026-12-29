@@ -434,6 +434,7 @@ public partial class BingoPrototype
         dailySpinAnimationSequence++;
         int animationSequence = dailySpinAnimationSequence;
         BuildDailySpinUi();
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.WheelSpin);
         StartCoroutine(AnimateDailySpinWheel(animationSequence, summary, lastDailySpinRewardIndex));
     }
 
@@ -466,6 +467,7 @@ public partial class BingoPrototype
         dailySpinWheelRotation = targetRotation;
         dailySpinAnimating = false;
         lastDailySpinSummary = $"Won: {summary}";
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.WheelWin);
         BuildDailySpinUi();
     }
 

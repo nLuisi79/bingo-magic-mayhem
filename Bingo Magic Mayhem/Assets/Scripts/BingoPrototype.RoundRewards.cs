@@ -157,6 +157,7 @@ public partial class BingoPrototype
         }
 
         EnsureRoundEndBlocker(root);
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.CardReveal);
         GameObject panel = CreateAnchoredPanel(root, "CardReveal", new Color(0.035f, 0.018f, 0.07f, 0.985f), 1320, 680, 0f, -84f);
         Color gold = new Color(1f, 0.9f, 0.32f);
         Text titleText = CreateAnchoredText(panel.transform, string.Empty, 44, FontStyle.Bold, gold, 980, 58, 0f, 286f);
@@ -415,6 +416,7 @@ public partial class BingoPrototype
                 PrototypeAnalyticsEvents.RoundRewardsCollected,
                 PrototypeAnalyticsPayloadFactory.CreateRoundRewardsCollectedJson(pendingRewardPreview));
             inventory.Redeem(pendingRewardPreview);
+            BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RewardCollect);
             pendingRewardPreview = null;
         }
 
