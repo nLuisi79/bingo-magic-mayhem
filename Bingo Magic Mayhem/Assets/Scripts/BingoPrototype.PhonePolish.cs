@@ -215,8 +215,27 @@ public partial class BingoPrototype
 
     // ---- First-time tips ----
 
+    // A tip left open through the whole round has been seen; take it away so it cannot cover Collect.
+    private void CloseFirstTimeTipForRoundEnd()
+    {
+        Transform tip = contentRoot != null ? contentRoot.Find(FirstTimeTipModalName) : null;
+        if (tip == null)
+        {
+            return;
+        }
+
+        FirstTimeTips.MarkSeen(FirstTimeTips.NextFor(currentScreen));
+        tip.gameObject.SetActive(false); // stops taking taps this frame; Destroy waits until the end of it
+        Destroy(tip.gameObject);
+    }
+
     private void ShowFirstTimeTipIfAny()
     {
+        if (currentScreen == PrototypeScreen.Gameplay && IsRoundEndScreenOpen())
+        {
+            return; // nothing may cover Collect
+        }
+
         if (contentRoot.Find(FirstTimeTipModalName) != null || FindTopModal() != null)
         {
             return; // never stack a tip on another pop-up; it shows next time the screen opens

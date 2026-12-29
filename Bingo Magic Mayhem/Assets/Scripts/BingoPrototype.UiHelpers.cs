@@ -317,6 +317,13 @@ public partial class BingoPrototype
         Image image = panel.AddComponent<Image>();
         image.color = color;
 
+        // The card screen keeps its stage layout group on, which would squash a pop-up to zero height and push its
+        // buttons off screen while its text still blocked taps. Anchored panels always keep their own size and place.
+        if (parent == contentRoot)
+        {
+            panel.AddComponent<LayoutElement>().ignoreLayout = true;
+        }
+
         return panel;
     }
 

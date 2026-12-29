@@ -95,7 +95,6 @@ public partial class BingoPrototype
 
         // Bigger than any screen, so nothing behind it can be tapped.
         GameObject modal = CreateAnchoredPanel(contentRoot, PotionRestoredModalName, new Color(0.05f, 0.02f, 0.12f, 0.985f), 12000f, 12000f, 0f, 0f);
-        modal.AddComponent<LayoutElement>().ignoreLayout = true;
         modal.transform.SetAsLastSibling();
         CanvasGroup modalGroup = modal.AddComponent<CanvasGroup>();
         UiSequence sequence = modal.AddComponent<UiSequence>();

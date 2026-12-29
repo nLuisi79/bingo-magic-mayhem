@@ -37,6 +37,7 @@ public partial class BingoPrototype
         }
 
         Transform root = statusText.transform.parent;
+        CloseFirstTimeTipForRoundEnd();
         EnsureRoundEndBlocker(root);
         GameObject panel = CreateAnchoredPanel(root, "RewardPreview", new Color(0.96f, 0.86f, 0.62f, 0.98f), 980, 500, 0f, -162f);
         Color ink = new Color(0.15f, 0.08f, 0.24f);
