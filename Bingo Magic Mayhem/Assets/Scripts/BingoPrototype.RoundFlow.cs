@@ -372,6 +372,10 @@ public partial class BingoPrototype
             return;
         }
 
+        int restoredRealmIndex = RealmContentCatalog.ActivePrototypeRealmIndex;
+        int nextRoomIndex = RealmContentCatalog.ActivePrototypeRoomIndex + 1;
+        bool nextRoomWasOpen = IsRoomUnlocked(nextRoomIndex);
+        bool nextRealmWasOpen = IsRealmUnlocked(restoredRealmIndex + 1);
         if (!inventory.TryRestoreActiveRoom())
         {
             return;
@@ -385,18 +389,28 @@ public partial class BingoPrototype
                 manaBetPerCard,
                 RealmContentCatalog.ActivePrototypeRoom.Progression.RestoreManaReward));
 
-        int restoredRealmIndex = RealmContentCatalog.ActivePrototypeRealmIndex;
         if (IsRealmComplete(restoredRealmIndex))
         {
             // A newly completed realm always begins at the restored-open state.
             DurablePrefs.DeleteKey(WorldMapRestoredClosedSavePrefix + restoredRealmIndex);
             DurablePrefs.Save();
-            worldMapRestoringRealmIndex = restoredRealmIndex;
-            BuildWorldMapUi();
+            bool opensRealm = !nextRealmWasOpen && IsRealmUnlocked(restoredRealmIndex + 1);
+            ShowPotionRestoredCelebration(
+                opensRealm ? $"{RealmContentCatalog.AllRealms[restoredRealmIndex + 1].Name} is now open!" : string.Empty,
+                true,
+                () =>
+                {
+                    worldMapRestoringRealmIndex = restoredRealmIndex;
+                    BuildWorldMapUi();
+                });
             return;
         }
 
-        BuildRealmMapUi();
+        bool opensRoom = !nextRoomWasOpen && IsRoomUnlocked(nextRoomIndex);
+        ShowPotionRestoredCelebration(
+            opensRoom ? $"{RealmContentCatalog.ActivePrototypeRealm.Rooms[nextRoomIndex].Name} is now open!" : string.Empty,
+            false,
+            BuildRealmMapUi);
     }
 
     private void MaybeSimulatedPlayersClaimBingo()

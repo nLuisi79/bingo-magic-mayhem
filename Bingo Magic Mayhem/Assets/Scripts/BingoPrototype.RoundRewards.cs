@@ -44,11 +44,11 @@ public partial class BingoPrototype
         string roundResultText = IsBlackoutRoom()
             ? $"{preview.JackpotCards} {(preview.JackpotCards == 1 ? "BLACKOUT" : "BLACKOUTS")}"
             : $"{preview.PlayerBingos} {(preview.PlayerBingos == 1 ? "BINGO" : "BINGOS")}";
-        Text roundResultLabel = CreateAnchoredText(panel.transform, string.Empty, 30, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 360, 46, 0f, 160f);
+        Text roundResultLabel = CreateAnchoredText(panel.transform, string.Empty, 28, FontStyle.Bold, new Color(0.35f, 0.12f, 0.62f), 360, 40, 0f, 168f);
 
-        CreateRoundSummaryStat(panel.transform, "MANA EARNED", preview.ManaReward.ToString("N0"), "*", -312f, 100f);
-        CreateRoundSummaryStat(panel.transform, "XP EARNED", preview.PlayerXp.ToString("N0"), "XP", 0f, 100f);
-        CreateRoundSummaryStat(panel.transform, preview.EndLevel > preview.StartLevel ? "LEVEL UP" : $"LEVEL {preview.EndLevel}", BuildRoundRankSummary(preview), "", 312f, 100f);
+        Text manaText = CreateRoundSummaryStat(panel.transform, "MANA EARNED", preview.ManaReward.ToString("N0"), "*", -312f, 100f);
+        Text xpText = CreateRoundSummaryStat(panel.transform, "XP EARNED", preview.PlayerXp.ToString("N0"), "XP", 0f, 100f);
+        Text levelText = CreateRoundSummaryStat(panel.transform, preview.EndLevel > preview.StartLevel ? "LEVEL UP" : $"LEVEL {preview.EndLevel}", BuildRoundRankSummary(preview), "", 312f, 100f);
 
         Text collectedRewardsTitle = CreateAnchoredText(panel.transform, string.Empty, 22, FontStyle.Bold, ink, 820, 30, 0f, 36f);
         RoundCollectedRewardsSectionView collectedRewardsSectionView = panel.GetComponent<RoundCollectedRewardsSectionView>();
@@ -85,6 +85,7 @@ public partial class BingoPrototype
             PotionProgressTitleText = string.Empty,
             ContinueButtonText = "Collect"
         });
+        PlayRewardPreviewIntro(panel, preview, roundResultLabel, manaText, xpText, levelText);
     }
 
     private const string RoundEndBlockerName = "RoundEndBlocker";
@@ -114,13 +115,13 @@ public partial class BingoPrototype
         return root != null && root.Find(RoundEndBlockerName) != null;
     }
 
-    private void CreateRoundSummaryStat(Transform parent, string label, string value, string icon, float x, float y)
+    private Text CreateRoundSummaryStat(Transform parent, string label, string value, string icon, float x, float y)
     {
         GameObject tile = CreateAnchoredPanel(parent, label, new Color(0.99f, 0.91f, 0.72f), 280, 94, x, y);
         Color ink = new Color(0.15f, 0.08f, 0.24f);
         Text labelText = CreateAnchoredText(tile.transform, label, 17, FontStyle.Bold, ink, 240, 24, 0f, 28f);
         string body = string.IsNullOrEmpty(icon) ? value : $"{icon}  {value}";
-        Text valueText = CreateAnchoredText(tile.transform, body, value.Length > 12 ? 21 : 34, FontStyle.Bold, ink, 250, 46, 0f, -12f);
+        Text valueText = CreateAnchoredText(tile.transform, body, value.Length > 12 ? 21 : 34, FontStyle.Bold, ink, 250, 56, 0f, -14f);
         RoundSummaryStatView view = tile.GetComponent<RoundSummaryStatView>();
         if (view == null)
         {
@@ -134,6 +135,7 @@ public partial class BingoPrototype
             LabelText = label,
             ValueText = body
         });
+        return valueText;
     }
 
     private string BuildRoundRankSummary(RewardPreview preview)
@@ -184,16 +186,18 @@ public partial class BingoPrototype
             ContinueButtonText = "Continue"
         });
 
+        UiSequence sequence = panel.AddComponent<UiSequence>();
         float startX = -(visibleCount - 1) * 126f;
         for (int index = 0; index < visibleCount; index++)
         {
             AwardedAlbumCardRecord card = cards[index];
             float x = startX + index * 252f;
-            CreateCardRevealTile(panel.transform, card, x, 38f);
+            GameObject tile = CreateCardRevealTile(panel.transform, card, x, 38f);
+            AddCardFlip(sequence, tile, 0.35f + index * 0.18f);
         }
     }
 
-    private void CreateCardRevealTile(Transform parent, AwardedAlbumCardRecord card, float x, float y)
+    private GameObject CreateCardRevealTile(Transform parent, AwardedAlbumCardRecord card, float x, float y)
     {
         Color cardColor = GetRevealCardColor(card.RarityLabel);
         GameObject tile = CreateAnchoredPanel(parent, $"CardReveal_{card.CardName}", cardColor, 210, 300, x, y);
@@ -225,6 +229,8 @@ public partial class BingoPrototype
         {
             CreateNewBadge(tile.transform, 58f, 132f, 82, 30, 14);
         }
+
+        return tile;
     }
 
     private Color GetRevealCardColor(string rarityLabel)
@@ -324,8 +330,9 @@ public partial class BingoPrototype
         {
             IngredientRequirement requirement = requirements[index];
             int earned = GetIngredientDropQuantity(preview, requirement.Name);
-            float x = -6f + index * 132f;
-            GameObject tile = CreateAnchoredPanel(parent, $"IngredientTile_{index}", earned > 0 ? new Color(1f, 0.9f, 0.58f) : new Color(0.91f, 0.82f, 0.62f), 112, 78, x, -154f);
+            // Five ingredients have to end inside the panel's right edge.
+            float x = -8f + index * 107f;
+            GameObject tile = CreateAnchoredPanel(parent, $"IngredientTile_{index}", earned > 0 ? new Color(1f, 0.9f, 0.58f) : new Color(0.91f, 0.82f, 0.62f), 102, 78, x, -154f);
             Text quantityText = CreateAnchoredText(tile.transform, earned > 0 ? $"+{earned}" : "-", 21, FontStyle.Bold, earned > 0 ? new Color(0.12f, 0.55f, 0.08f) : new Color(0.45f, 0.4f, 0.36f), 80, 28, 0f, 16f);
             Text nameText = CreateAnchoredText(tile.transform, GetShortRoundIngredientName(requirement.Name), 12, FontStyle.Bold, new Color(0.15f, 0.08f, 0.24f), 96, 36, 0f, -18f);
             RoundIngredientProgressTileView view = tile.GetComponent<RoundIngredientProgressTileView>();
