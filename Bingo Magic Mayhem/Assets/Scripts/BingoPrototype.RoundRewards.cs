@@ -326,15 +326,19 @@ public partial class BingoPrototype
             SummaryText = preview.IngredientDrops.Count == 0 ? "No ingredients added this round" : $"{preview.IngredientDrops.Count} ingredient types added this round"
         });
 
+        // Rooms need five or six ingredients; the tiles share the space between the text and the panel's right edge.
+        const float rowLeft = -59f;
+        const float rowWidth = 534f;
+        float slotWidth = Mathf.Min(107f, rowWidth / Mathf.Max(1, requirements.Count));
+        float tileWidth = slotWidth - 5f;
         for (int index = 0; index < requirements.Count; index++)
         {
             IngredientRequirement requirement = requirements[index];
             int earned = GetIngredientDropQuantity(preview, requirement.Name);
-            // Five ingredients have to end inside the panel's right edge.
-            float x = -8f + index * 107f;
-            GameObject tile = CreateAnchoredPanel(parent, $"IngredientTile_{index}", earned > 0 ? new Color(1f, 0.9f, 0.58f) : new Color(0.91f, 0.82f, 0.62f), 102, 78, x, -154f);
+            float x = rowLeft + (index + 0.5f) * slotWidth;
+            GameObject tile = CreateAnchoredPanel(parent, $"IngredientTile_{index}", earned > 0 ? new Color(1f, 0.9f, 0.58f) : new Color(0.91f, 0.82f, 0.62f), tileWidth, 78, x, -154f);
             Text quantityText = CreateAnchoredText(tile.transform, earned > 0 ? $"+{earned}" : "-", 21, FontStyle.Bold, earned > 0 ? new Color(0.12f, 0.55f, 0.08f) : new Color(0.45f, 0.4f, 0.36f), 80, 28, 0f, 16f);
-            Text nameText = CreateAnchoredText(tile.transform, GetShortRoundIngredientName(requirement.Name), 12, FontStyle.Bold, new Color(0.15f, 0.08f, 0.24f), 96, 36, 0f, -18f);
+            Text nameText = CreateAnchoredText(tile.transform, GetShortRoundIngredientName(requirement.Name), 12, FontStyle.Bold, new Color(0.15f, 0.08f, 0.24f), tileWidth - 6f, 36, 0f, -18f);
             RoundIngredientProgressTileView view = tile.GetComponent<RoundIngredientProgressTileView>();
             if (view == null)
             {
