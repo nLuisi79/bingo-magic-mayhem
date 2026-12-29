@@ -215,6 +215,14 @@ public partial class BingoPrototype
 
     // ---- First-time tips ----
 
+    // A new player reads the card screen's tip before any number is called. The pending check matters because the
+    // caller ticks before the tip opens, and the first call is due at once.
+    private bool AreCallsPausedForTip()
+    {
+        return currentScreen == PrototypeScreen.Gameplay
+            && (tipCheckPending || (contentRoot != null && contentRoot.Find(FirstTimeTipModalName) != null));
+    }
+
     // A tip left open through the whole round has been seen; take it away so it cannot cover Collect.
     private void CloseFirstTimeTipForRoundEnd()
     {

@@ -36,6 +36,16 @@ public partial class BingoPrototype
             return;
         }
 
+        if (roundFlow.IsActive && AreCallsPausedForTip())
+        {
+            if (timerText != null)
+            {
+                timerText.text = "Paused";
+            }
+
+            return;
+        }
+
         if (timerText != null)
         {
             timerText.text = roundFlow.IsActive ? $"{Mathf.Max(0f, roundFlow.NextCallTimer):0.0}s" : "Stopped";

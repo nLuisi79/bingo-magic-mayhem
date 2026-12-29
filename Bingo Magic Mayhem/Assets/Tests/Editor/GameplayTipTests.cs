@@ -79,6 +79,31 @@ public sealed class GameplayTipTests
         Assert.IsNull(host.transform.Find("Stage").Find(TipName));
     }
 
+    [Test]
+    public void NoNumberIsCalledUntilTheTipIsDismissed()
+    {
+        BingoMagicMayhem.Rounds.BingoRoundFlowController round = Field<BingoMagicMayhem.Rounds.BingoRoundFlowController>("roundFlow");
+        round.BeginRound();
+
+        Call("TickAutoCaller"); // same frame the screen opens, before the tip is up
+        Assert.AreEqual(0, round.CalledCount);
+
+        Call("ShowFirstTimeTipIfAny");
+        typeof(BingoPrototype).GetField("tipCheckPending", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(prototype, false);
+        Call("TickAutoCaller");
+        Assert.AreEqual(0, round.CalledCount);
+        Assert.AreEqual("Paused", Field<Text>("timerText").text);
+
+        UnityEngine.Object.DestroyImmediate(host.transform.Find("Stage").Find(TipName).gameObject);
+        MethodInfo paused = typeof(BingoPrototype).GetMethod("AreCallsPausedForTip", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsFalse((bool)paused.Invoke(prototype, null), "calls start once the tip is gone");
+    }
+
+    private T Field<T>(string name)
+    {
+        return (T)typeof(BingoPrototype).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(prototype);
+    }
+
     private void Call(string method)
     {
         typeof(BingoPrototype).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(prototype, null);
