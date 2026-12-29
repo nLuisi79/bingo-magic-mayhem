@@ -81,6 +81,28 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Whether potion restoration rewards should include cards, chests, power-ups, cosmetics, or currencies.
 - Whether restored rooms can continue contributing ingredients or only other reward types.
 
+## Wild Daubs (idea recorded 2026-12-29)
+
+Captured from the product owner so it is not lost. PROPOSED: not built, and not final until approved.
+
+The idea:
+
+- Regular wild daub: when the power-up cycles in, the player gets a few seconds to choose a number present on their board. That number is daubed for free.
+- Elevated wild daub: a purchase-only upgrade. The player chooses one number and it is daubed on every board they are playing, not just one.
+- It has to feel fair.
+
+Today: Wild Sigil drops onto a square, the player daubs that square, then taps any one open square on one card. There is no time limit.
+
+Still to decide:
+
+- How many seconds the player gets, and whether ball calls continue during the choice. Calls are shared in multiplayer, so pausing them would affect everyone.
+- What happens when time runs out: the game picks a number, or the wild is lost.
+- Whether the timed choice replaces the current drop-and-daub step.
+- Whether the regular wild stays as rare as LOCKED_DECISIONS.md says (about once every 10-20 rounds, 2+ cards only).
+- How the elevated version is bought (before the round, or as an upgrade when a wild appears), its price and its limit per round.
+- Whether the elevated version needs 2+ cards. On one card it does the same as a regular wild.
+- What happens when a wild lands on a square holding a dropped sigil. Today the sigil is removed without triggering.
+
 ## Album / Cards
 
 - Exact Grimoire completion rewards after spreadsheet updates.

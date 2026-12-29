@@ -91,6 +91,10 @@ public partial class BingoPrototype
         }
 
         RefreshCalledBallDisplays();
+        if (calledNumberText != null)
+        {
+            StartCoroutine(PopScale(calledNumberText.transform));
+        }
 
         if (!IsBlackoutRoom())
         {
@@ -230,6 +234,7 @@ public partial class BingoPrototype
         }
 
         activePrototypeRoundEndDecision = decision;
+        StopPowerUpBurst();
         finalBallCountdownRoutine = StartCoroutine(RoundEndCountdownRoutine(decision));
     }
 

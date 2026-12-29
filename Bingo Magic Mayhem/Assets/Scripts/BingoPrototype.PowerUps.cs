@@ -418,7 +418,7 @@ public partial class BingoPrototype
             {
                 for (int column = 0; column < BoardSize; column++)
                 {
-                    if (IsMarkablePowerUpSquare(cardIndex, row, column))
+                    if (CanFreeDaubLandOn(cardIndex, row, column))
                     {
                         candidates.Add(new Vector3Int(cardIndex, row, column));
                     }
@@ -444,7 +444,7 @@ public partial class BingoPrototype
         {
             for (int column = 0; column < BoardSize; column++)
             {
-                if (IsMarkablePowerUpSquare(cardIndex, row, column))
+                if (CanFreeDaubLandOn(cardIndex, row, column))
                 {
                     candidates.Add(new Vector2Int(row, column));
                 }
@@ -467,6 +467,15 @@ public partial class BingoPrototype
             && cardIndex < playerCards.Count
             && !(row == 2 && column == 2)
             && !playerCards.IsMarked(cardIndex, row, column);
+    }
+
+    private bool CanFreeDaubLandOn(int cardIndex, int row, int column)
+    {
+        return IsMarkablePowerUpSquare(cardIndex, row, column)
+            && FreeDaubRules.CanLandOn(
+                true,
+                roundFlow.IsNumberCalled(playerCards.GetNumber(cardIndex, row, column)),
+                placedPowerUpSigils.ContainsKey($"{cardIndex}:{row}:{column}"));
     }
 
     private void ApplyPrestoSigil()
@@ -605,7 +614,12 @@ public partial class BingoPrototype
             int newBingoCount = playerCards.GetBingoCount(target.x);
             int bingoDelta = Mathf.Max(0, newBingoCount - previousBingoCount);
             totalNewBingos += IsBlackoutRoom() && bingoDelta > 0 ? 1 : bingoDelta;
-            RefreshPowerUpMarkedCell(target.x, target.y, target.z);
+            // Several free daubs land one after another instead of all at once.
+            RefreshPowerUpMarkedCell(target.x, target.y, target.z, Mathf.Min((markedSquares - 1) * 0.06f, 0.6f));
+            if (bingoDelta > 0 && !IsBlackoutRoom())
+            {
+                PlayBingoSweep(target.x);
+            }
 
             if (newBingoCount >= BingoRoomRules.JackpotBingosPerCard)
             {
@@ -639,12 +653,12 @@ public partial class BingoPrototype
             statusText.text = $"{powerUpName} marked {markedSquares} square{(markedSquares == 1 ? "" : "s")}.{rewardText}";
         }
 
-        ShowPowerUpBurst($"{GetPowerUpBadge(powerUpName)} MARKED {markedSquares}");
+        ShowPowerUpBurst(totalNewBingos > 0 && !IsBlackoutRoom() ? GetBingoBurstText(totalNewBingos) : $"{GetPowerUpBadge(powerUpName)} MARKED {markedSquares}");
         RefreshPowerUpDisplays();
         CompleteRoundIfPowerUpEndedGame(powerUpName);
     }
 
-    private void RefreshPowerUpMarkedCell(int cardIndex, int row, int column)
+    private void RefreshPowerUpMarkedCell(int cardIndex, int row, int column, float pulseDelay)
     {
         string key = $"{cardIndex}:{row}:{column}";
         if (!visibleCardCells.TryGetValue(key, out Button button))
@@ -662,7 +676,7 @@ public partial class BingoPrototype
 
         RemoveRewardBadge(button.transform);
         RemovePlacedPowerUpBadge(button.transform);
-        StartCoroutine(PulseCell(button.transform));
+        StartCoroutine(PulseVisibleCell(button.transform, cardIndex, row, column, pulseDelay));
         RefreshVisibleCardWinningCells(cardIndex);
     }
 
@@ -726,7 +740,8 @@ public partial class BingoPrototype
         gameplayPowerUpBurstText.text = message;
         gameplayPowerUpBurstText.color = new Color(0.72f, 0.95f, 1f, 1f);
         gameplayPowerUpBurstText.gameObject.SetActive(true);
-        yield return new WaitForSeconds(1.25f);
+        yield return PopScale(gameplayPowerUpBurstText.transform);
+        yield return new WaitForSeconds(1.25f - PopDuration);
         if (gameplayPowerUpBurstText != null)
         {
             gameplayPowerUpBurstText.gameObject.SetActive(false);

@@ -80,6 +80,7 @@ These decisions should not be contradicted without explicit user approval.
 - Auto off: bank waits for player tap when charged.
 - If selected power-up stock is 0, prototype purchase cost is 10 crystals.
 - Wild Sigil must be extremely rare, roughly once every 10-20 rounds, and only appears for 2+ card play.
+- Free daubs from power-ups never land on a number that has already been called, so they are not wasted on a square the player can daub themselves (decided 2026-12-29).
 
 ## Power-Up Definitions
 

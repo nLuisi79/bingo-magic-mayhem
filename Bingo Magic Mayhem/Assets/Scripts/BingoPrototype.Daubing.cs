@@ -57,15 +57,11 @@ public partial class BingoPrototype
             return;
         }
 
-        if (wildSigilModeActive)
+        if (FreeDaubRules.SpendsWildDaub(wildSigilModeActive, roundFlow.IsNumberCalled(value)))
         {
             wildSigilModeActive = false;
             ApplyPowerUpMarks("Wild Sigil", new List<Vector3Int> { new Vector3Int(cardIndex, row, column) });
-            if (roundFlow.IsActive && !rewardPreviewShown)
-            {
-                SelectNextBankPowerUp("Next power-up charging");
-            }
-
+            // The next bank power-up was already chosen when the Wild Sigil dropped; choosing again would lose its charge.
             return;
         }
 
@@ -112,7 +108,7 @@ public partial class BingoPrototype
             RefreshVisibleCellLabel(button.transform, cardIndex, row, column);
             RemoveRewardBadge(button.transform);
             RemovePlacedPowerUpBadge(button.transform);
-            StartCoroutine(PulseCell(button.transform));
+            StartCoroutine(PulseVisibleCell(button.transform, cardIndex, row, column, 0f));
         }
 
         RefreshVisibleCardWinningCells(cardIndex);
@@ -139,6 +135,13 @@ public partial class BingoPrototype
                     "daub"));
             if (!IsBlackoutRoom())
             {
+                PlayBingoSweep(cardIndex);
+                // Do not cover a triggered sigil's message (such as the Wild Sigil instruction) or the countdown.
+                if (placedPowerUpText.Length == 0 && !roundEndCoordinator.CountdownActive)
+                {
+                    ShowPowerUpBurst(GetBingoBurstText(claimedCount));
+                }
+
                 ConsumeRoomBingos(claimedCount, false);
             }
             else
