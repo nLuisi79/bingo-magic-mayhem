@@ -44,7 +44,7 @@ public partial class BingoPrototype : MonoBehaviour
     private const float WorldMapWidth = 3835f;
     private const float WorldMapHeight = 1080f;
     private const float WorldMapSecondPageOriginX = 1917.5f;
-    private static float WildSigilBankOfferChance => EconomyTuning.Current.PowerUps.WildSigilOfferChance;
+    private static float WildDaubBankOfferChance => EconomyTuning.Current.PowerUps.WildDaubOfferChance;
     private const string PrototypeSocialFreebieCode = "social-spark";
     private const string PrototypeInstagramUrl = "https://www.instagram.com/bingomagicmayhem";
     private const string PrototypeFacebookUrl = "https://www.facebook.com/bingomagicmayhem";
@@ -746,6 +746,7 @@ public partial class BingoPrototype : MonoBehaviour
         bankPowerUpCharge = 0;
         fortuneDoublePrizeActive = false;
         EndWildPick();
+        wildSigilTapsReady = 0;
         placedSigilBonusBingos = 0;
         powerUpAssistedMarks = 0;
         powerUps.ClairvoyanceActive = inventory.HasActiveClairvoyance();

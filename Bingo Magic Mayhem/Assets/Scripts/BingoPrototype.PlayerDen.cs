@@ -558,6 +558,7 @@ public partial class BingoPrototype
             + inventory.GetInventoryRewardCount("Arcane Spark")
             + inventory.GetInventoryRewardCount("Fortune Sigil")
             + inventory.GetInventoryRewardCount("Wild Sigil")
+            + inventory.GetInventoryRewardCount(TelekineticSigilName)
             + inventory.GetInventoryRewardCount("Presto Sigil");
         int totalCards = inventory.GetInventoryRewardCount("Regular Card")
             + inventory.GetInventoryRewardCount("Gilded Card")
@@ -589,12 +590,13 @@ public partial class BingoPrototype
         clairvoyance.interactable = inventory.CanActivateClairvoyance();
         clairvoyance.onClick.AddListener(ActivatePrototypeClairvoyanceFromInventory);
 
-        CreateCabinetSection(panel.transform, "Playable Sigils", 68f, 48f, 560, 258, new Color(0.12f, 0.05f, 0.19f));
+        CreateCabinetSection(panel.transform, "Playable Sigils", 68f, 41f, 560, 272, new Color(0.12f, 0.05f, 0.19f));
         CreateCabinetInventoryRow(panel.transform, "Single Sigil", "Random daub on each active card", inventory.GetInventoryRewardCount("Single Sigil"), -118f, 118f);
         CreateCabinetInventoryRow(panel.transform, "Multi Sigil", "Two random daubs on each active card", inventory.GetInventoryRewardCount("Multi Sigil"), 254f, 118f);
         CreateCabinetInventoryRow(panel.transform, "Arcane Spark", "Lightning daubs across active cards", inventory.GetInventoryRewardCount("Arcane Spark"), -118f, 58f);
         CreateCabinetInventoryRow(panel.transform, "Fortune Sigil", "Doubles active card winnings", inventory.GetInventoryRewardCount("Fortune Sigil"), 254f, 58f);
-        CreateCabinetInventoryRow(panel.transform, "Wild Sigil", "Premium choose-any-square sigil", inventory.GetInventoryRewardCount("Wild Sigil"), -118f, -2f);
+        CreateCabinetInventoryRow(panel.transform, "Wild Sigil", "Daub it, then tap any open square", inventory.GetInventoryRewardCount("Wild Sigil"), -118f, -2f);
+        CreateCabinetInventoryRow(panel.transform, TelekineticSigilName, "Rare: pick any number, against the clock", inventory.GetInventoryRewardCount(TelekineticSigilName), -118f, -62f);
         CreateCabinetInventoryRow(panel.transform, "Presto Sigil", "Turns its daub into an extra bingo", inventory.GetInventoryRewardCount("Presto Sigil"), 254f, -2f);
 
         CreateCabinetSection(panel.transform, "Curiosities", -398f, -196f, 320, 164, new Color(0.17f, 0.08f, 0.07f));

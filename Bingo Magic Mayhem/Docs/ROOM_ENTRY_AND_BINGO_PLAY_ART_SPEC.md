@@ -146,7 +146,7 @@ Letter colours, matching the current game:
 |---|---|---|---|---|
 | Red `#C71F1A` | Orange `#F08A0F` | Green `#2EA31F` | Blue `#0D59C7` | Purple `#801FBD` |
 
-**Power-up icons** (7, at 256 x 256), named `powerup-<name>.png`. They appear on the power-up button and inside squares, so each needs its own silhouette. The motifs are suggestions.
+**Power-up icons** (8, at 256 x 256), named `powerup-<name>.png`. They appear on the power-up button and inside squares, so each needs its own silhouette. The motifs are suggestions.
 
 | Power-up | What it does now | Suggested motif |
 |---|---|---|
@@ -154,7 +154,8 @@ Letter colours, matching the current game:
 | Multi Sigil | Marks 2 squares per card | Linked runes |
 | Arcane Spark | Drops on a square; spreads when daubed | Branching lightning |
 | Fortune Sigil | Doubles winnings | Two crossed clovers |
-| Wild Sigil | Timed pick: open numbers glow and the player taps one | Prismatic star |
+| Wild Sigil | Drops on a square; when daubed, the player taps any open square | Prismatic star |
+| Telekinetic Sigil (rare) | Timed pick: open numbers glow and the player taps one | Prismatic dauber or wand with a star tip |
 | Presto Sigil | Counts as an extra bingo | Top hat with a star |
 | Pandora Sigil | Drops a mystery box | Glowing box |
 

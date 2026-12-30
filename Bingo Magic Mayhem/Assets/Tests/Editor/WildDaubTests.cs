@@ -171,6 +171,53 @@ public sealed class WildDaubTests
         Assert.IsFalse(cells["2:0:0"].transform.Find("WildPickHighlight").gameObject.activeSelf);
     }
 
+    [Test]
+    public void TheWildSigilDropsAndIsUsedByTappingAnyOpenSquare()
+    {
+        Dictionary<string, string> dropped = Field<Dictionary<string, string>>("placedPowerUpSigils");
+        Call("ApplyPowerUpEffect", "Wild Sigil");
+        Assert.AreEqual(4, dropped.Count, "one on each card");
+        Assert.IsFalse(Field<bool>("wildPickActive"), "no timed pick");
+
+        dropped.Clear();
+        dropped["0:0:0"] = "Wild Sigil";
+        dropped["1:3:0"] = "Wild Sigil";
+        Assert.IsTrue(round.RegisterAuthoritativeCall(1, 0f));
+        Call("DaubVisibleCardCell", 0, 0, 0);
+        Call("DaubVisibleCardCell", 1, 3, 0);
+
+        Call("DaubVisibleCardCell", 2, 0, 0);
+        Call("DaubVisibleCardCell", 3, 0, 0);
+        Assert.IsTrue(cards.IsMarked(2, 0, 0));
+        Assert.IsTrue(cards.IsMarked(3, 0, 0), "triggering a second wild must not waste the first");
+
+        Call("DaubVisibleCardCell", 3, 1, 0);
+        Assert.IsFalse(cards.IsMarked(3, 1, 0), "both wilds are spent");
+    }
+
+    [Test]
+    public void ThePickIsUsedBeforeAWaitingWildSigil()
+    {
+        Set("wildSigilTapsReady", 1);
+        Call("BeginWildPick");
+        Call("DaubVisibleCardCell", 2, 0, 0);
+        Assert.IsFalse(Field<bool>("wildPickActive"));
+        Assert.AreEqual(1, Field<int>("wildSigilTapsReady"));
+    }
+
+    [Test]
+    public void TheWildSigilIsStandardAndTheWildDaubIsNot()
+    {
+        List<string> standard = inventory.GetEligibleGameplayPowerUps(4, 10, 1);
+        CollectionAssert.Contains(standard, "Wild Sigil");
+        CollectionAssert.DoesNotContain(standard, PlayerInventoryState.TelekineticSigilName);
+
+        foreach (var powerUp in PlayerInventoryState.GameplayPowerUps)
+        {
+            Assert.IsFalse(powerUp.Name == PlayerInventoryState.TelekineticSigilName && powerUp.CanDropFromPandora);
+        }
+    }
+
     private int CountMarked()
     {
         int total = 0;

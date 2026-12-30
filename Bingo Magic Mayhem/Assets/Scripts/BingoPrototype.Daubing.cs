@@ -63,6 +63,12 @@ public partial class BingoPrototype
             return;
         }
 
+        if (FreeDaubRules.SpendsWildDaub(wildSigilTapsReady > 0, roundFlow.IsNumberCalled(value)))
+        {
+            UseWildSigilTap(cardIndex, row, column);
+            return;
+        }
+
         string key = $"{cardIndex}:{row}:{column}";
         if (!roundFlow.IsNumberCalled(value))
         {
@@ -236,6 +242,14 @@ public partial class BingoPrototype
             SetGameplayPowerUpEventText("Fortune x2 triggered");
             RefreshPowerUpDisplays();
             return " Fortune Sigil triggered: round mana winnings are x2.";
+        }
+
+        if (powerUpName == "Wild Sigil")
+        {
+            wildSigilTapsReady++; // one drops on every card, so a second can trigger before the first is used
+            ShowPowerUpBurst(wildSigilTapsReady > 1 ? $"WILD x{wildSigilTapsReady}: TAP ANY SQUARES" : "WILD MODE: TAP 1 SQUARE");
+            RefreshPowerUpDisplays();
+            return " Wild Sigil triggered: tap any open square.";
         }
 
         if (powerUpName == "Arcane Spark")

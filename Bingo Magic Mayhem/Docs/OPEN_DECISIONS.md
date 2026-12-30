@@ -93,17 +93,20 @@ The idea:
 
 Draft rules as built (values in `economy_tuning.json`, `PowerUps`):
 
-- Using the Wild Sigil from the bank opens the pick at once. This replaces dropping it on a square and daubing that square first.
+- The pick is its own power-up, Telekinetic Sigil, separate from the Wild Sigil. The product owner decided on 2026-12-29 that the drop-and-daub Wild Sigil stays as a standard power-up and the pick is the rare one.
+- Using the Telekinetic Sigil from the bank opens the pick at once.
 - The player has 8 seconds (`WildDaubPickSeconds`). Ball calls continue, because calls are shared in multiplayer.
 - Only uncalled numbers can be chosen. If a number is called during the pick, tapping it is a normal daub and the wild is kept.
 - If time runs out, or the round ends first, the game picks a random uncalled number. The wild is never lost.
 - All Boards upgrade: offered during the pick with 2+ cards, for 25 crystals (`WildDaubAllBoardsCrystalCost`). The number is daubed on every board that has it.
 - The upgrade is charged only when the player chooses a number that reaches more than one board. It is never charged on a timeout.
 - A chosen square holding a dropped sigil triggers that sigil.
-- The wild stays as rare as LOCKED_DECISIONS.md says.
+- The Telekinetic Sigil is offered about once every 15 bank refills (`WildDaubOfferChance`), with 2+ cards. It never comes from Pandora or power-up bundles. It has a draft board-reward chance equal to the Wild Sigil's. With none in stock it costs 10 crystals, like any power-up.
 
 Still to decide:
 
+- How players earn the Telekinetic Sigil. The name is one of two the product owner suggested; they have not confirmed it yet. Transmutation Sigil is left free for a future power-up.
+- Whether the Wild Sigil, now standard, should also appear with 1 card. It still needs 2+.
 - Final pick time and final All Boards price.
 - What "purchase only" means for All Boards: crystals (built, but crystals can also be earned) or real money.
 - Whether All Boards needs a limit per round.

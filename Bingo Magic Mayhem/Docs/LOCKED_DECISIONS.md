@@ -79,7 +79,7 @@ These decisions should not be contradicted without explicit user approval.
 - Auto on: bank fires when charged.
 - Auto off: bank waits for player tap when charged.
 - If selected power-up stock is 0, prototype purchase cost is 10 crystals.
-- Wild Sigil must be extremely rare, roughly once every 10-20 rounds, and only appears for 2+ card play.
+- Telekinetic Sigil (the timed pick) must be extremely rare, roughly once every 10-20 rounds, and only appears for 2+ card play. Wild Sigil is a standard power-up (decided 2026-12-29; the rarity rule used to be on the Wild Sigil).
 - Free daubs from power-ups never land on a number that has already been called, so they are not wasted on a square the player can daub themselves (decided 2026-12-29).
 
 ## Power-Up Definitions
@@ -88,7 +88,8 @@ These decisions should not be contradicted without explicit user approval.
 - Multi Sigil: two random squares on each active card.
 - Arcane Spark: drops and must be daubed; later should feel like lightning across active cards.
 - Fortune Sigil: drops and must be daubed; applies x2 winnings to active cards.
-- Wild Sigil: premium/rare choose-any-square behavior. Built as a timed pick; the draft rules are in OPEN_DECISIONS.md, Wild Daubs.
+- Wild Sigil: standard; drops and must be daubed; the player then taps any one open square.
+- Telekinetic Sigil: rare; a timed pick of any uncalled number. The draft rules are in OPEN_DECISIONS.md, Wild Daubs.
 - Presto Sigil: drops and must be daubed; counts that cell as an extra bingo without changing other squares.
 - Pandora Sigil is the only chest-style gameplay sigil.
 - Board-earned Pandora Sigil goes to inventory for later.

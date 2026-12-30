@@ -30,6 +30,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     private static PrototypeRewardGrant[] DailySpinPrototypeRewards => BuildDailySpinRewards();
     private static readonly DateTime PrototypeGlobalAlbumSeasonStartUtc = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc);
     public static int GameplayPowerUpCrystalCost => EconomyTuning.Current.PowerUps.CrystalCost;
+    // The rare timed pick. Unlike the standard sigils it is never in the normal bank, Pandora or bundle pools.
+    public const string TelekineticSigilName = "Telekinetic Sigil";
     public static readonly GameplayPowerUpTuning[] GameplayPowerUps =
     {
         new GameplayPowerUpTuning("Single Sigil", 1, 0, 1, 16, true),
@@ -38,7 +40,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         new GameplayPowerUpTuning("Fortune Sigil", 1, 0, 1, 9, true),
         new GameplayPowerUpTuning("Wild Sigil", 2, 0, 1, 1, true),
         new GameplayPowerUpTuning("Presto Sigil", 1, 0, 1, 2, true),
-        new GameplayPowerUpTuning("Pandora Sigil", 1, 0, 1, 5, false)
+        new GameplayPowerUpTuning("Pandora Sigil", 1, 0, 1, 5, false),
+        new GameplayPowerUpTuning(TelekineticSigilName, 2, 0, 1, 1, false)
     };
 
     private readonly Dictionary<string, int> ingredients = new Dictionary<string, int>
@@ -861,6 +864,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             + $"Arcane Spark: {GetInventoryRewardCount("Arcane Spark")}\n"
             + $"Fortune Sigil: {GetInventoryRewardCount("Fortune Sigil")}\n"
             + $"Wild Sigil: {GetInventoryRewardCount("Wild Sigil")}\n"
+            + $"{TelekineticSigilName}: {GetInventoryRewardCount(TelekineticSigilName)}\n"
             + $"Presto Sigil: {GetInventoryRewardCount("Presto Sigil")}";
     }
 
@@ -1138,7 +1142,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
         int cardCount = GetCellRewardCount("Regular Card") + GetCellRewardCount("Gilded Card") + GetCellRewardCount("Ancient Card");
         int powerUpCount = GetCellRewardCount("Single Sigil") + GetCellRewardCount("Multi Sigil") + GetCellRewardCount("Arcane Spark")
-            + GetCellRewardCount("Fortune Sigil") + GetCellRewardCount("Wild Sigil") + GetCellRewardCount("Presto Sigil") + GetCellRewardCount("Pandora Sigil");
+            + GetCellRewardCount("Fortune Sigil") + GetCellRewardCount("Wild Sigil") + GetCellRewardCount(TelekineticSigilName) + GetCellRewardCount("Presto Sigil") + GetCellRewardCount("Pandora Sigil");
         return $"Cards {cardCount}\nPandora {GetCellRewardCount("Pandora Sigil")}\nPower-Ups {powerUpCount}";
     }
 
@@ -1616,7 +1620,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         for (int index = 0; index < GameplayPowerUps.Length; index++)
         {
             GameplayPowerUpTuning powerUp = GameplayPowerUps[index];
-            if (powerUp.Name == "Wild Sigil")
+            if (powerUp.Name == TelekineticSigilName)
             {
                 continue;
             }
@@ -1714,6 +1718,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             + GetCellRewardCount("Arcane Spark")
             + GetCellRewardCount("Fortune Sigil")
             + GetCellRewardCount("Wild Sigil")
+            + GetCellRewardCount(TelekineticSigilName)
             + GetCellRewardCount("Presto Sigil");
     }
 
@@ -1844,7 +1849,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         List<string> pool = new List<string>();
         for (int index = 0; index < GameplayPowerUps.Length; index++)
         {
-            if (GameplayPowerUps[index].Name == "Wild Sigil")
+            if (GameplayPowerUps[index].Name == TelekineticSigilName)
             {
                 continue;
             }

@@ -66,6 +66,7 @@ public sealed class PlayerProfileState
             new ProfileInventoryLine("Arcane Spark", inventory.GetInventoryRewardCount("Arcane Spark").ToString()),
             new ProfileInventoryLine("Fortune Sigil", inventory.GetInventoryRewardCount("Fortune Sigil").ToString()),
             new ProfileInventoryLine("Wild Sigil", inventory.GetInventoryRewardCount("Wild Sigil").ToString()),
+            new ProfileInventoryLine(PlayerInventoryState.TelekineticSigilName, inventory.GetInventoryRewardCount(PlayerInventoryState.TelekineticSigilName).ToString()),
             new ProfileInventoryLine("Presto Sigil", inventory.GetInventoryRewardCount("Presto Sigil").ToString())
         };
 

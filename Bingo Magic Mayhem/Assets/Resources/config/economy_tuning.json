@@ -94,7 +94,7 @@
     },
     "PowerUps": {
         "CrystalCost": 10,
-        "WildSigilOfferChance": 0.06666667,
+        "WildDaubOfferChance": 0.06666667,
         "WildDaubPickSeconds": 8.0,
         "WildDaubAllBoardsCrystalCost": 25,
         "ClairvoyanceActivationMinutes": 15

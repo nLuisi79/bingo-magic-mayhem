@@ -263,13 +263,14 @@ public partial class BingoPrototype
         rect.offsetMax = new Vector2(-boardCellSize * 0.08f, -boardCellSize * 0.08f);
 
         Image image = badge.AddComponent<Image>();
-        image.color = new Color(0.28f, 0.05f, 0.58f, 0.24f);
+        image.color = new Color(0.45f, 0.12f, 0.85f, 0.45f);
 
         Text text = CreateChildText(badge.transform);
         text.text = label;
-        text.color = new Color(0.52f, 0.92f, 1f, 0.82f);
-        text.fontSize = Mathf.Max(14, Mathf.RoundToInt(boardCellSize * 0.28f));
+        text.color = new Color(0.25f, 0.02f, 0.5f);
+        text.fontSize = Mathf.Max(12, Mathf.RoundToInt(boardCellSize * 0.28f));
         text.fontStyle = FontStyle.Bold;
+        text.alignment = TextAnchor.UpperLeft; // clear of the number in the middle of the square
         badge.transform.SetAsFirstSibling();
     }
 

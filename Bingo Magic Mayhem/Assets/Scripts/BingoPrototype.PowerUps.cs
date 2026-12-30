@@ -114,8 +114,8 @@ public partial class BingoPrototype
 
     private void SelectNextBankPowerUp(string message)
     {
-        bankPowerUpName = testerWildQueued ? WildDaubName : DrawNextBankPowerUp();
-        testerWildQueued = false;
+        bankPowerUpName = string.IsNullOrEmpty(testerQueuedPowerUp) ? DrawNextBankPowerUp() : testerQueuedPowerUp;
+        testerQueuedPowerUp = "";
         bankPowerUpCharge = 0;
         SetGameplayPowerUpEventText(string.IsNullOrEmpty(bankPowerUpName) ? "No eligible bank power-up" : $"{message}: {GetShortPowerUpName(bankPowerUpName)}");
         RefreshPowerUpDisplays();
@@ -142,9 +142,9 @@ public partial class BingoPrototype
     {
         bankPowerUpBag.Clear();
         List<string> eligible = inventory.GetEligibleGameplayPowerUps(selectedCardCount, manaBetPerCard, GetActiveProgression().Level);
-        if (selectedCardCount >= 2 && Random.value < WildSigilBankOfferChance)
+        if (selectedCardCount >= 2 && Random.value < WildDaubBankOfferChance)
         {
-            eligible.Add("Wild Sigil");
+            eligible.Add(TelekineticSigilName);
         }
 
         while (eligible.Count > 0)
@@ -201,7 +201,7 @@ public partial class BingoPrototype
         return inventory.AutoDropPowerUps
             && IsPowerUpBankReady()
             && !string.IsNullOrEmpty(bankPowerUpName)
-            && !(wildPickActive && bankPowerUpName == WildDaubName)
+            && !(wildPickActive && bankPowerUpName == TelekineticSigilName)
             && inventory.GetInventoryRewardCount(bankPowerUpName) > 0;
     }
 
@@ -228,9 +228,9 @@ public partial class BingoPrototype
         }
 
         string powerUpName = bankPowerUpName;
-        if (wildPickActive && powerUpName == WildDaubName)
+        if (wildPickActive && powerUpName == TelekineticSigilName)
         {
-            SetGameplayPowerUpEventText("Finish this wild first");
+            SetGameplayPowerUpEventText("Finish this pick first");
             return;
         }
 
@@ -297,7 +297,13 @@ public partial class BingoPrototype
             return true;
         }
 
-        if (powerUpName == WildDaubName)
+        if (powerUpName == "Wild Sigil")
+        {
+            PlacePowerUpSigilOnCards(powerUpName);
+            return true;
+        }
+
+        if (powerUpName == TelekineticSigilName)
         {
             BeginWildPick();
             return true;
@@ -774,6 +780,7 @@ public partial class BingoPrototype
         if (powerUpName == "Arcane Spark") return "SPRK";
         if (powerUpName == "Fortune Sigil") return "x2";
         if (powerUpName == "Wild Sigil") return "WILD";
+        if (powerUpName == TelekineticSigilName) return "TELE";
         if (powerUpName == "Presto Sigil") return "BINGO";
         if (powerUpName == "Pandora Sigil") return "BOX";
         return "PU";
@@ -786,6 +793,7 @@ public partial class BingoPrototype
         if (powerUpName == "Arcane Spark") return "SP";
         if (powerUpName == "Fortune Sigil") return "x2";
         if (powerUpName == "Wild Sigil") return "W";
+        if (powerUpName == TelekineticSigilName) return "TK";
         if (powerUpName == "Presto Sigil") return "P";
         if (powerUpName == "Pandora Sigil") return "BX";
         return "PU";
@@ -816,6 +824,7 @@ public partial class BingoPrototype
         if (powerUpName == "Arcane Spark") return "Spark";
         if (powerUpName == "Fortune Sigil") return "Fortune";
         if (powerUpName == "Wild Sigil") return "Wild";
+        if (powerUpName == TelekineticSigilName) return "Telekinetic";
         if (powerUpName == "Presto Sigil") return "Presto";
         if (powerUpName == "Pandora Sigil") return "Pandora";
         return powerUpName;

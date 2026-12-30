@@ -118,6 +118,7 @@ public sealed class CellReward
         "Arcane Spark",
         "Fortune Sigil",
         "Wild Sigil",
+        PlayerInventoryState.TelekineticSigilName,
         "Presto Sigil",
         "Club Orbs"
     };
@@ -136,6 +137,8 @@ public sealed class CellReward
         new CellReward("Gilded Card", "GILD", CellRewardKind.Inventory, 1, 100, 3, 3, 3f),
         new CellReward("Ancient Card", "ANCT", CellRewardKind.Inventory, 1, 150, 3, 4, 1.4f),
         new CellReward("Wild Sigil", "WILD", CellRewardKind.Inventory, 1, 200, 4, 4, 0.55f),
+        // TODO(product): draft; same rare odds the Wild Sigil has.
+        new CellReward(PlayerInventoryState.TelekineticSigilName, "TELE", CellRewardKind.Inventory, 1, 200, 4, 4, 0.55f),
         new CellReward("Presto Sigil", "BINGO", CellRewardKind.Inventory, 1, 250, 4, 4, 0.4f)
     };
 

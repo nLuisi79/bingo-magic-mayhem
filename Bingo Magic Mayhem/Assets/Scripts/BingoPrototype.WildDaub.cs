@@ -3,11 +3,13 @@ using BingoMagicMayhem.Rounds;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Wild daub: a timed choice of one uncalled number, with an optional paid upgrade that daubs it on every board.
+// Two different power-ups live here:
+// - Wild Sigil (standard): drops on a square; daubing that square lets the player tap any one open square, untimed.
+// - Telekinetic Sigil (rare): a timed choice of one uncalled number, with an optional paid upgrade that daubs it on every board.
 // Rules and open questions: Docs/OPEN_DECISIONS.md, Wild Daubs.
 public partial class BingoPrototype
 {
-    private const string WildDaubName = "Wild Sigil";
+    private const string TelekineticSigilName = PlayerInventoryState.TelekineticSigilName;
     private const string WildPickHighlightName = "WildPickHighlight";
     private const float WildPickRoundEndSeconds = 4.5f;
 
@@ -18,7 +20,8 @@ public partial class BingoPrototype
     private bool wildPickAllBoards;
     private float wildPickSecondsLeft;
     private int wildPickLastTick;
-    private bool testerWildQueued;
+    private int wildSigilTapsReady;
+    private string testerQueuedPowerUp = "";
     private GameObject wildPickBar;
     private Text wildPickText;
     private Button wildPickAllBoardsButton;
@@ -102,7 +105,7 @@ public partial class BingoPrototype
             targets.Add(open[Random.Range(0, open.Count)]);
         }
 
-        ApplyWildDaub(targets);
+        FinishWildPick(targets);
     }
 
     private void ChooseWildDaub(int cardIndex, int row, int column)
@@ -116,17 +119,31 @@ public partial class BingoPrototype
             return;
         }
 
-        ApplyWildDaub(targets);
+        FinishWildPick(targets);
         if (cost > 0 && statusText != null && !roundEndCoordinator.CountdownActive)
         {
             statusText.text += $" Spent {cost} crystals.";
         }
     }
 
-    private void ApplyWildDaub(List<Vector3Int> targets)
+    private void FinishWildPick(List<Vector3Int> targets)
     {
         EndWildPick();
+        ApplyWildMarks(TelekineticSigilName, targets);
+        if (CanAutoReleasePowerUpBank())
+        {
+            StartCoroutine(UsePowerUpBankAfterDaub());
+        }
+    }
 
+    private void UseWildSigilTap(int cardIndex, int row, int column)
+    {
+        wildSigilTapsReady--;
+        ApplyWildMarks("Wild Sigil", new List<Vector3Int> { new Vector3Int(cardIndex, row, column) });
+    }
+
+    private void ApplyWildMarks(string powerUpName, List<Vector3Int> targets)
+    {
         // A dropped sigil under a chosen square still triggers. It waits until the wild has landed, so an
         // Arcane Spark cannot take one of the wild's own squares first.
         Dictionary<string, string> coveredSigils = new Dictionary<string, string>();
@@ -139,7 +156,7 @@ public partial class BingoPrototype
             }
         }
 
-        ApplyPowerUpMarks(WildDaubName, targets);
+        ApplyPowerUpMarks(powerUpName, targets);
 
         foreach (KeyValuePair<string, string> covered in coveredSigils)
         {
@@ -149,11 +166,6 @@ public partial class BingoPrototype
             {
                 statusText.text += triggeredText;
             }
-        }
-
-        if (CanAutoReleasePowerUpBank())
-        {
-            StartCoroutine(UsePowerUpBankAfterDaub());
         }
     }
 
@@ -200,8 +212,8 @@ public partial class BingoPrototype
         bool canAfford = inventory.Crystals >= cost;
         int seconds = Mathf.Max(0, Mathf.CeilToInt(wildPickSecondsLeft));
         wildPickText.text = wildPickAllBoards
-            ? $"WILD DAUB  {seconds}s   Tap a number. Pink ones are on 2+ boards."
-            : $"WILD DAUB  {seconds}s   Tap any glowing number to daub it free.";
+            ? $"TELEKINETIC  {seconds}s   Tap a number. Pink ones are on 2+ boards."
+            : $"TELEKINETIC  {seconds}s   Tap any glowing number to daub it free.";
 
         wildPickAllBoardsButton.gameObject.SetActive(selectedCardCount > 1);
         wildPickAllBoardsButton.interactable = canAfford;
@@ -280,10 +292,10 @@ public partial class BingoPrototype
         }
     }
 
-    // Tester tool: wilds are too rare to wait for.
-    private void QueueWildDaubForTesting()
+    // Tester tool: the next bank power-up is this one, with one in stock.
+    private void QueuePowerUpForTesting(string powerUpName)
     {
-        testerWildQueued = true;
-        inventory.AddInventoryReward(WildDaubName, 1);
+        testerQueuedPowerUp = powerUpName;
+        inventory.AddInventoryReward(powerUpName, 1);
     }
 }
