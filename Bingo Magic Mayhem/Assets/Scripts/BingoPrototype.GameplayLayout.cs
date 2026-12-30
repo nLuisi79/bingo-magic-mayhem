@@ -52,6 +52,7 @@ public partial class BingoPrototype
         statusText = CreateAnchoredText(root.transform, "Auto-calls are live. Daub called numbers on any visible card.", 20, FontStyle.Bold, new Color(0.9f, 0.94f, 1f), 1120, 34, 0f, -404f);
         gameplayPowerUpBurstText = CreateAnchoredText(root.transform, "", 42, FontStyle.Bold, new Color(0.72f, 0.95f, 1f), 930, 78, 0f, 276f);
         gameplayPowerUpBurstText.gameObject.SetActive(false);
+        BuildWildPickBar(root.transform);
     }
 
     private void BuildFixedHeader(Transform parent)

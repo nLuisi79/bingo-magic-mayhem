@@ -88,7 +88,7 @@ These decisions should not be contradicted without explicit user approval.
 - Multi Sigil: two random squares on each active card.
 - Arcane Spark: drops and must be daubed; later should feel like lightning across active cards.
 - Fortune Sigil: drops and must be daubed; applies x2 winnings to active cards.
-- Wild Sigil: premium/rare choose-any-square behavior.
+- Wild Sigil: premium/rare choose-any-square behavior. Built as a timed pick; the draft rules are in OPEN_DECISIONS.md, Wild Daubs.
 - Presto Sigil: drops and must be daubed; counts that cell as an extra bingo without changing other squares.
 - Pandora Sigil is the only chest-style gameplay sigil.
 - Board-earned Pandora Sigil goes to inventory for later.

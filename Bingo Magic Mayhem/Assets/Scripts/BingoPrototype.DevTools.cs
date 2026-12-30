@@ -695,6 +695,12 @@ public partial class BingoPrototype
             return $"{RealmContentCatalog.ActivePrototypeRoom.Name} ingredients filled to its potion requirement.";
         });
 
+        AddBetaQaButton(panel.transform, "Next Power-Up: Wild", 180f, -84f, returnToMap, () =>
+        {
+            QueueWildDaubForTesting();
+            return "Your next round starts with a Wild in the power-up bank. Daub to charge it.";
+        });
+
         Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), 0f, -252f);
         back.onClick.AddListener(() => BuildDevSettingsUi(returnToMap, devSettingsReturnToDen));
     }

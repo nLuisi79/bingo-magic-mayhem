@@ -114,7 +114,8 @@ public partial class BingoPrototype
 
     private void SelectNextBankPowerUp(string message)
     {
-        bankPowerUpName = DrawNextBankPowerUp();
+        bankPowerUpName = testerWildQueued ? WildDaubName : DrawNextBankPowerUp();
+        testerWildQueued = false;
         bankPowerUpCharge = 0;
         SetGameplayPowerUpEventText(string.IsNullOrEmpty(bankPowerUpName) ? "No eligible bank power-up" : $"{message}: {GetShortPowerUpName(bankPowerUpName)}");
         RefreshPowerUpDisplays();
@@ -200,6 +201,7 @@ public partial class BingoPrototype
         return inventory.AutoDropPowerUps
             && IsPowerUpBankReady()
             && !string.IsNullOrEmpty(bankPowerUpName)
+            && !(wildPickActive && bankPowerUpName == WildDaubName)
             && inventory.GetInventoryRewardCount(bankPowerUpName) > 0;
     }
 
@@ -226,6 +228,12 @@ public partial class BingoPrototype
         }
 
         string powerUpName = bankPowerUpName;
+        if (wildPickActive && powerUpName == WildDaubName)
+        {
+            SetGameplayPowerUpEventText("Finish this wild first");
+            return;
+        }
+
         bool usedInventory = inventory.GetInventoryRewardCount(powerUpName) > 0;
         if (usedInventory)
         {
@@ -289,9 +297,9 @@ public partial class BingoPrototype
             return true;
         }
 
-        if (powerUpName == "Wild Sigil")
+        if (powerUpName == WildDaubName)
         {
-            PlacePowerUpSigilOnCards(powerUpName);
+            BeginWildPick();
             return true;
         }
 
@@ -658,7 +666,10 @@ public partial class BingoPrototype
             statusText.text = $"{powerUpName} marked {markedSquares} square{(markedSquares == 1 ? "" : "s")}.{rewardText}";
         }
 
-        ShowPowerUpBurst(totalNewBingos > 0 && !IsBlackoutRoom() ? GetBingoBurstText(totalNewBingos) : $"{GetPowerUpBadge(powerUpName)} MARKED {markedSquares}");
+        if (!roundEndCoordinator.CountdownActive)
+        {
+            ShowPowerUpBurst(totalNewBingos > 0 && !IsBlackoutRoom() ? GetBingoBurstText(totalNewBingos) : $"{GetPowerUpBadge(powerUpName)} MARKED {markedSquares}");
+        }
         RefreshPowerUpDisplays();
         CompleteRoundIfPowerUpEndedGame(powerUpName);
     }
@@ -681,6 +692,7 @@ public partial class BingoPrototype
 
         RemoveRewardBadge(button.transform);
         RemovePlacedPowerUpBadge(button.transform);
+        HideWildPickHighlight(button.transform);
         StartCoroutine(PulseVisibleCell(button.transform, cardIndex, row, column, pulseDelay));
         RefreshVisibleCardWinningCells(cardIndex);
     }

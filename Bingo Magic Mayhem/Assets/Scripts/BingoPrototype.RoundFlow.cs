@@ -101,6 +101,11 @@ public partial class BingoPrototype
         }
 
         RefreshCalledBallDisplays();
+        if (wildPickActive)
+        {
+            RefreshWildPickHighlights(); // a called number is daubed normally, not with the wild
+        }
+
         BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.BallCalled);
         if (calledNumberText != null)
         {
@@ -298,6 +303,7 @@ public partial class BingoPrototype
             yield return new WaitForSeconds(1f);
         }
 
+        ResolveUnusedWildPick(); // while the countdown is still active, so it cannot start another one
         finalBallCountdownRoutine = null;
         roundEndCoordinator.CompleteCountdown();
         if (gameplayPowerUpBurstText != null)

@@ -57,11 +57,9 @@ public partial class BingoPrototype
             return;
         }
 
-        if (FreeDaubRules.SpendsWildDaub(wildSigilModeActive, roundFlow.IsNumberCalled(value)))
+        if (FreeDaubRules.SpendsWildDaub(wildPickActive, roundFlow.IsNumberCalled(value)))
         {
-            wildSigilModeActive = false;
-            ApplyPowerUpMarks("Wild Sigil", new List<Vector3Int> { new Vector3Int(cardIndex, row, column) });
-            // The next bank power-up was already chosen when the Wild Sigil dropped; choosing again would lose its charge.
+            ChooseWildDaub(cardIndex, row, column);
             return;
         }
 
@@ -110,6 +108,7 @@ public partial class BingoPrototype
             RefreshVisibleCellLabel(button.transform, cardIndex, row, column);
             RemoveRewardBadge(button.transform);
             RemovePlacedPowerUpBadge(button.transform);
+            HideWildPickHighlight(button.transform);
             StartCoroutine(PulseVisibleCell(button.transform, cardIndex, row, column, 0f));
         }
 
@@ -139,7 +138,7 @@ public partial class BingoPrototype
             if (!IsBlackoutRoom())
             {
                 PlayBingoSweep(cardIndex);
-                // Do not cover a triggered sigil's message (such as the Wild Sigil instruction) or the countdown.
+                // Do not cover a triggered sigil's message or the countdown.
                 if (placedPowerUpText.Length == 0 && !roundEndCoordinator.CountdownActive)
                 {
                     ShowPowerUpBurst(GetBingoBurstText(claimedCount));
@@ -237,15 +236,6 @@ public partial class BingoPrototype
             SetGameplayPowerUpEventText("Fortune x2 triggered");
             RefreshPowerUpDisplays();
             return " Fortune Sigil triggered: round mana winnings are x2.";
-        }
-
-        if (powerUpName == "Wild Sigil")
-        {
-            wildSigilModeActive = true;
-            ShowPowerUpBurst("WILD MODE: TAP 1 CELL");
-            SetGameplayPowerUpEventText("Wild triggered");
-            RefreshPowerUpDisplays();
-            return " Wild Sigil triggered: tap any open square.";
         }
 
         if (powerUpName == "Arcane Spark")

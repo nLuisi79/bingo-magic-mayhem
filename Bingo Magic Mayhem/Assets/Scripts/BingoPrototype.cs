@@ -254,7 +254,6 @@ public partial class BingoPrototype : MonoBehaviour
     private readonly List<string> bankPowerUpBag = new List<string>();
     private int bankPowerUpCharge;
     private bool fortuneDoublePrizeActive;
-    private bool wildSigilModeActive;
     private int placedSigilBonusBingos;
     private int powerUpAssistedMarks;
     private int selectedCardCount = 4;
@@ -366,6 +365,7 @@ public partial class BingoPrototype : MonoBehaviour
         ApplyStageScale();
         TickInventoryPowerUps();
         TickAutoCaller();
+        TickWildPick(Time.deltaTime);
         TickPhonePolish();
         TickSound();
     }
@@ -745,7 +745,7 @@ public partial class BingoPrototype : MonoBehaviour
         bankPowerUpBag.Clear();
         bankPowerUpCharge = 0;
         fortuneDoublePrizeActive = false;
-        wildSigilModeActive = false;
+        EndWildPick();
         placedSigilBonusBingos = 0;
         powerUpAssistedMarks = 0;
         powerUps.ClairvoyanceActive = inventory.HasActiveClairvoyance();

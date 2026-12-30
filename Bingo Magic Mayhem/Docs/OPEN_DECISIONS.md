@@ -83,7 +83,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 
 ## Wild Daubs (idea recorded 2026-12-29)
 
-Captured from the product owner so it is not lost. PROPOSED: not built, and not final until approved.
+Captured from the product owner. A first playable version was built 2026-12-29 at their request. The draft rules below are not final.
 
 The idea:
 
@@ -91,18 +91,22 @@ The idea:
 - Elevated wild daub: a purchase-only upgrade. The player chooses one number and it is daubed on every board they are playing, not just one.
 - It has to feel fair.
 
-Today: Wild Sigil drops onto a square, the player daubs that square, then taps any one open square on one card. There is no time limit.
+Draft rules as built (values in `economy_tuning.json`, `PowerUps`):
+
+- Using the Wild Sigil from the bank opens the pick at once. This replaces dropping it on a square and daubing that square first.
+- The player has 8 seconds (`WildDaubPickSeconds`). Ball calls continue, because calls are shared in multiplayer.
+- Only uncalled numbers can be chosen. If a number is called during the pick, tapping it is a normal daub and the wild is kept.
+- If time runs out, or the round ends first, the game picks a random uncalled number. The wild is never lost.
+- All Boards upgrade: offered during the pick with 2+ cards, for 25 crystals (`WildDaubAllBoardsCrystalCost`). The number is daubed on every board that has it.
+- The upgrade is charged only when the player chooses a number that reaches more than one board. It is never charged on a timeout.
+- A chosen square holding a dropped sigil triggers that sigil.
+- The wild stays as rare as LOCKED_DECISIONS.md says.
 
 Still to decide:
 
-- How many seconds the player gets, and whether ball calls continue during the choice. Calls are shared in multiplayer, so pausing them would affect everyone.
-- What happens when time runs out: the game picks a number, or the wild is lost.
-- Whether the timed choice replaces the current drop-and-daub step.
-- Whether the regular wild stays as rare as LOCKED_DECISIONS.md says (about once every 10-20 rounds, 2+ cards only).
-- How the elevated version is bought (before the round, or as an upgrade when a wild appears), its price and its limit per round.
-- Whether the elevated version needs 2+ cards. On one card it does the same as a regular wild.
-- What happens when a wild lands on a square holding a dropped sigil. Today the sigil is removed without triggering.
-
+- Final pick time and final All Boards price.
+- What "purchase only" means for All Boards: crystals (built, but crystals can also be earned) or real money.
+- Whether All Boards needs a limit per round.
 ## Album / Cards
 
 - Exact Grimoire completion rewards after spreadsheet updates.

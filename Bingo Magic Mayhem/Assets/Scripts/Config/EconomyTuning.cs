@@ -244,6 +244,9 @@ public sealed class EconomyTuning
     {
         public int CrystalCost = 10;
         public float WildSigilOfferChance = 1f / 15f;
+        // TODO(product): draft values; the final pick time and all-boards price are open (Docs/OPEN_DECISIONS.md).
+        public float WildDaubPickSeconds = 8f;
+        public int WildDaubAllBoardsCrystalCost = 25;
         public int ClairvoyanceActivationMinutes = 15;
     }
 }

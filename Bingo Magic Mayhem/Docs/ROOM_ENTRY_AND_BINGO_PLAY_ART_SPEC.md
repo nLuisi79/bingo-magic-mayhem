@@ -154,7 +154,7 @@ Letter colours, matching the current game:
 | Multi Sigil | Marks 2 squares per card | Linked runes |
 | Arcane Spark | Drops on a square; spreads when daubed | Branching lightning |
 | Fortune Sigil | Doubles winnings | Two crossed clovers |
-| Wild Sigil | Drops on a square | Prismatic star |
+| Wild Sigil | Timed pick: open numbers glow and the player taps one | Prismatic star |
 | Presto Sigil | Counts as an extra bingo | Top hat with a star |
 | Pandora Sigil | Drops a mystery box | Glowing box |
 
