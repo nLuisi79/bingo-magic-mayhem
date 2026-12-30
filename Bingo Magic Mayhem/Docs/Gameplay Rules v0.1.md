@@ -310,7 +310,7 @@ Prototype level direction:
 
 - Level starts at 1.
 - Level 2 requires 100 total XP.
-- Each next level requires 50 more XP than the previous level.
+- Each next level requires 100 more XP than the previous level (raised from 50 on 2026-12-30 because levels came too fast; `PlayerLevels` in `economy_tuning.json`).
 - Reward preview should call out a level-up when a round crosses a level threshold.
 
 ## Economy Baseline

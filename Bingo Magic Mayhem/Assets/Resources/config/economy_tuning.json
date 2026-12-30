@@ -98,5 +98,9 @@
         "WildDaubPickSeconds": 8.0,
         "WildDaubAllBoardsCrystalCost": 25,
         "ClairvoyanceActivationMinutes": 15
+    },
+    "PlayerLevels": {
+        "FirstLevelXp": 100,
+        "XpStepPerLevel": 100
     }
 }

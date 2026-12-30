@@ -8,7 +8,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 
 - Final mana economy scale.
 - Final crystal economy scale.
-- Final XP curve and level rewards.
+- Final XP curve and level rewards. Draft: level 2 needs 100 XP and each later level needs 100 more than the one before (`PlayerLevels` in `economy_tuning.json`). Changing the curve keeps every player's level.
 - Final promotion of `11_RANK_REWARDS_V0.1.md` from working draft to locked rank reward data.
 - Final rank-up chest power-up quantities, Clairvoyance durations, star frequency, cosmetic unlocks, card gift/trade eligibility, rounding rules, and implementation timing.
 - Final jackpot odds by card count and bet size.

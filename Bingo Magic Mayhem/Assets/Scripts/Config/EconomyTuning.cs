@@ -29,6 +29,7 @@ public sealed class EconomyTuning
     public RoomProgressionSettings RoomProgression = new RoomProgressionSettings();
     public SocialSettings Social = new SocialSettings();
     public PowerUpSettings PowerUps = new PowerUpSettings();
+    public PlayerLevelSettings PlayerLevels = new PlayerLevelSettings();
 
     private static EconomyTuning current;
 
@@ -248,5 +249,15 @@ public sealed class EconomyTuning
         public float WildDaubPickSeconds = 8f;
         public int WildDaubAllBoardsCrystalCost = 25;
         public int ClairvoyanceActivationMinutes = 15;
+    }
+
+    [Serializable]
+    public sealed class PlayerLevelSettings
+    {
+        // Level 2 needs FirstLevelXp; each level after that needs XpStepPerLevel more than the one before.
+        // Changing these is safe for saves: BingoRewardTracker keeps every player's level.
+        // TODO(product): draft values; the final XP curve is open (Docs/OPEN_DECISIONS.md).
+        public int FirstLevelXp = 100;
+        public int XpStepPerLevel = 100;
     }
 }
