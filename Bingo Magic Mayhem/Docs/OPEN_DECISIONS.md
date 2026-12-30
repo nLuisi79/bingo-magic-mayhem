@@ -97,7 +97,7 @@ Draft rules as built (values in `economy_tuning.json`, `PowerUps`):
 - Using the Telekinetic Sigil from the bank opens the pick at once.
 - The player has 8 seconds (`WildDaubPickSeconds`). Ball calls continue, because calls are shared in multiplayer.
 - Only uncalled numbers can be chosen. If a number is called during the pick, tapping it is a normal daub and the wild is kept.
-- If time runs out, or the round ends first, the game picks a random uncalled number. The wild is never lost.
+- If time runs out, or the round ends first, the game picks a random uncalled number (confirmed by the product owner 2026-12-30). The sigil is never lost.
 - All Boards upgrade: offered during the pick with 2+ cards, for 25 crystals (`WildDaubAllBoardsCrystalCost`). The number is daubed on every board that has it.
 - The upgrade is charged only when the player chooses a number that reaches more than one board. It is never charged on a timeout.
 - A chosen square holding a dropped sigil triggers that sigil.
