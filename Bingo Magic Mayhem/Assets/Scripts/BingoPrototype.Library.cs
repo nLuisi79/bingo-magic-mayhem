@@ -32,7 +32,7 @@ public partial class BingoPrototype
     private void BuildLibraryGrimoireUi()
     {
         RemoveLibraryGrimoireModal();
-        GameObject panel = CreateAnchoredPanel(contentRoot, "LibraryGrimoireModal", new Color(0.055f, 0.025f, 0.095f, 0.985f), 1220, 690, 0f, -18f);
+        GameObject panel = CreateAnchoredPanel(contentRoot, "LibraryGrimoireModal", new Color(0.055f, 0.025f, 0.095f), 1220, 690, 0f, -18f);
         Color gold = new Color(1f, 0.9f, 0.32f);
         Color cream = new Color(0.96f, 0.9f, 0.72f);
         Color muted = new Color(0.84f, 0.82f, 0.94f);
@@ -66,6 +66,8 @@ public partial class BingoPrototype
             landingView = panel.AddComponent<LibraryBooksLandingView>();
         }
 
+        string seasonNotice = inventory.AlbumSeasonNotice;
+        inventory.ClearAlbumSeasonNotice();
         landingView.ResetRuntimeBindings();
         landingView.Initialize(titleText, subtitleText, gifts, back);
         landingView.GiftsRequested += BuildLibraryCardGiftingUi;
@@ -73,7 +75,7 @@ public partial class BingoPrototype
         landingView.Apply(new LibraryBooksLandingDisplayModel
         {
             TitleText = "COLLECTION BOOKS",
-            SubtitleText = "Choose a book, then browse potion sets and ingredient cards.",
+            SubtitleText = seasonNotice.Length > 0 ? seasonNotice : "Choose a book, then browse potion sets and ingredient cards.",
             GiftsButtonText = "Card Gifts",
             BackButtonText = "Back to Den"
         });
@@ -821,9 +823,9 @@ public partial class BingoPrototype
         Color cover = active ? new Color(0.18f, 0.08f, 0.34f) : new Color(0.09f, 0.075f, 0.1f);
         GameObject book = CreateAnchoredPanel(parent, $"CollectionBook_{title}", cover, 440, 330, x, y);
         CreateAnchoredText(book.transform, badge.ToUpperInvariant(), 18, FontStyle.Bold, active ? new Color(0.8f, 1f, 0.55f) : new Color(0.82f, 0.78f, 0.88f), 360, 28, 0f, 126f);
-        CreateAnchoredText(book.transform, title, 38, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 380, 82, 0f, 64f);
+        CreateAnchoredText(book.transform, title, 32, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 320, 60, 56f, 60f);
         CreateAnchoredPanel(book.transform, "BookMark", new Color(0.35f, 0.12f, 0.62f), 78, 190, -150f, -12f);
-        CreateAnchoredText(book.transform, body, 16, FontStyle.Bold, Color.white, 340, 108, 34f, -34f);
+        CreateAnchoredText(book.transform, body, 15, FontStyle.Bold, Color.white, 318, 112, 56f, -34f);
         Button open = CreateAnchoredButton(book.transform, active ? "Open Book" : "Purchase Book", 19, 220, 48, active ? new Color(0.35f, 0.12f, 0.62f) : new Color(0.12f, 0.55f, 0.08f), 0f, -132f);
         open.onClick.AddListener(() => onClick());
     }

@@ -73,7 +73,14 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     public int ManaCauldronAmount { get; private set; } = DefaultManaCauldronAmount;
     public int ManaCauldronCapacity { get; private set; } = DefaultManaCauldronCapacity;
     public long ManaCauldronNextFillAtTicks { get; private set; }
-    public long AlbumSeasonStartedAtTicks { get; private set; } = PrototypeGlobalAlbumSeasonStartUtc.Ticks;
+    // Seasons run back to back for everyone from the global start date, reusing the same sets.
+    // TODO(product): swap in new sets per season once they exist (Docs/OPEN_DECISIONS.md, Album / Cards).
+    public static Func<DateTime> AlbumClock = () => DateTime.UtcNow;
+    private static int CurrentAlbumSeasonIndex => Math.Max(0, (int)Math.Floor((AlbumClock() - PrototypeGlobalAlbumSeasonStartUtc).TotalDays / AlbumSeasonDays));
+    private static DateTime AlbumSeasonStartUtc => PrototypeGlobalAlbumSeasonStartUtc.AddDays(CurrentAlbumSeasonIndex * AlbumSeasonDays);
+    // The season the saved cards belong to. When the clock moves past it, the albums start over.
+    private int albumSeasonIndex;
+    public string AlbumSeasonNotice { get; private set; } = "";
     public bool BookOfShadowsPurchased { get; private set; } = true;
     public int JokerWildCards { get; private set; }
     // Daily Bonus / Daily Spin rules and dates live in DailyRewardsState; the inventory pays and grants rewards.
@@ -226,7 +233,6 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
         ManaCauldronNextFillAtTicks = cauldronTicks;
         SyncManaCauldronFromClock();
-        AlbumSeasonStartedAtTicks = PrototypeGlobalAlbumSeasonStartUtc.Ticks;
         BookOfShadowsPurchased = DurablePrefs.GetInt(SavePrefix + "BookOfShadowsPurchased", BookOfShadowsPurchased ? 1 : 0) == 1;
         JokerWildCards = DurablePrefs.GetInt(SavePrefix + "JokerWildCards", JokerWildCards);
         daily.Load();
@@ -241,6 +247,12 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
         LoadCellRewards();
         LoadAlbumCards();
+
+        // Saves from before seasons restarted have no season key; any cards in them came from the first season.
+        bool hasCards = grimoireCardCopies.Count > 0 || bookOfShadowsCardCopies.Count > 0;
+        albumSeasonIndex = DurablePrefs.GetInt(SavePrefix + "AlbumSeasonIndex", hasCards ? 0 : CurrentAlbumSeasonIndex);
+        AlbumSeasonNotice = DurablePrefs.GetString(SavePrefix + "AlbumSeasonNotice", "");
+        StartNewAlbumSeasonIfDue();
     }
 
     public void RefreshActiveRoomState()
@@ -270,6 +282,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.SetString(SavePrefix + "ManaCauldronNextFillAtTicks", ManaCauldronNextFillAtTicks.ToString());
         DurablePrefs.SetInt(SavePrefix + "BookOfShadowsPurchased", BookOfShadowsPurchased ? 1 : 0);
         DurablePrefs.SetInt(SavePrefix + "JokerWildCards", JokerWildCards);
+        DurablePrefs.SetInt(SavePrefix + "AlbumSeasonIndex", albumSeasonIndex);
+        DurablePrefs.SetString(SavePrefix + "AlbumSeasonNotice", AlbumSeasonNotice);
         daily.Write();
         DurablePrefs.SetString(SavePrefix + "LastSocialHelpRequestDate", LastSocialHelpRequestDate);
         DurablePrefs.SetInt(SavePrefix + "SocialHelpRequestsUsedToday", SocialHelpRequestsUsedToday);
@@ -296,7 +310,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         ManaCauldronAmount = DefaultManaCauldronAmount;
         ManaCauldronCapacity = DefaultManaCauldronCapacity;
         ManaCauldronNextFillAtTicks = 0L;
-        AlbumSeasonStartedAtTicks = PrototypeGlobalAlbumSeasonStartUtc.Ticks;
+        albumSeasonIndex = CurrentAlbumSeasonIndex;
+        AlbumSeasonNotice = "";
         BookOfShadowsPurchased = true;
         JokerWildCards = 0;
         daily.Reset();
@@ -720,15 +735,86 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return previousAmount != ManaCauldronAmount || previousTicks != ManaCauldronNextFillAtTicks;
     }
 
+    // Only ever moves forward, so setting a device clock back does not wipe cards.
+    public bool StartNewAlbumSeasonIfDue()
+    {
+        if (CurrentAlbumSeasonIndex <= albumSeasonIndex)
+        {
+            return false;
+        }
+
+        StartNewAlbumSeason();
+        return true;
+    }
+
+    // Pays anything earned but unclaimed, turns extra Grimoire copies into Joker Wilds (LOCKED), then empties both albums.
+    // TODO(product): Book of Shadows stays purchased across seasons until its purchase rules are decided.
+    public void StartNewAlbumSeason()
+    {
+        int rewardsCollected = 0;
+        foreach (GrimoireEntryDefinition entry in CardAlbumCatalog.GrimoireOneEntries)
+        {
+            rewardsCollected += TryClaimGrimoireEntryReward(entry) ? 1 : 0;
+        }
+
+        foreach (BookOfShadowsSetDefinition set in CardAlbumCatalog.BookOfShadowsSets)
+        {
+            foreach (BookOfShadowsEntryDefinition entry in set.Entries)
+            {
+                rewardsCollected += TryClaimBookOfShadowsEntryReward(entry) ? 1 : 0;
+            }
+        }
+
+        int cardsCleared = GetOwnedGrimoireCardCount() + GetOwnedBookOfShadowsCardCount();
+        int wildsBefore = JokerWildCards;
+        rewardsCollected += TryClaimGrimoireCompletionReward() ? 1 : 0;
+        rewardsCollected += TryClaimBookOfShadowsCompletionReward() ? 1 : 0;
+        ConvertGrimoireDuplicatesToJokerWilds();
+        int wildsGained = JokerWildCards - wildsBefore;
+
+        grimoireCardCopies.Clear();
+        bookOfShadowsCardCopies.Clear();
+        ClearAlbumCardKeys();
+        ClearAlbumRewardClaimKeys();
+        albumSeasonIndex = Math.Max(albumSeasonIndex, CurrentAlbumSeasonIndex);
+        AlbumSeasonNotice = cardsCleared > 0 ? BuildAlbumSeasonNotice(wildsGained, rewardsCollected) : "";
+        Save();
+    }
+
+    public void ClearAlbumSeasonNotice()
+    {
+        if (AlbumSeasonNotice.Length > 0)
+        {
+            AlbumSeasonNotice = "";
+            Save();
+        }
+    }
+
+    private static string BuildAlbumSeasonNotice(int wildsGained, int rewardsCollected)
+    {
+        string notice = "A new season has begun! Both books start fresh.";
+        if (wildsGained > 0)
+        {
+            notice += $" Extra cards became Joker Wilds: {wildsGained}.";
+        }
+
+        if (rewardsCollected > 0)
+        {
+            notice += $" Unclaimed rewards collected: {rewardsCollected}.";
+        }
+
+        return notice;
+    }
+
     public int GetAlbumSeasonDay()
     {
-        double elapsedDays = (DateTime.UtcNow - new DateTime(AlbumSeasonStartedAtTicks, DateTimeKind.Utc)).TotalDays;
+        double elapsedDays = (AlbumClock() - AlbumSeasonStartUtc).TotalDays;
         return Mathf.Clamp(Mathf.FloorToInt((float)elapsedDays) + 1, 1, AlbumSeasonDays);
     }
 
     public int GetAlbumSeasonDaysRemaining()
     {
-        double elapsedDays = (DateTime.UtcNow - new DateTime(AlbumSeasonStartedAtTicks, DateTimeKind.Utc)).TotalDays;
+        double elapsedDays = (AlbumClock() - AlbumSeasonStartUtc).TotalDays;
         return Mathf.Clamp(Mathf.CeilToInt((float)(AlbumSeasonDays - elapsedDays)), 0, AlbumSeasonDays);
     }
 
@@ -741,8 +827,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     public int GetBookOfShadowsSetDaysRemaining()
     {
         int activeSet = GetActiveBookOfShadowsSetNumber();
-        DateTime setEnd = new DateTime(AlbumSeasonStartedAtTicks, DateTimeKind.Utc).AddDays(activeSet * BookOfShadowsSetDays);
-        TimeSpan remaining = setEnd - DateTime.UtcNow;
+        DateTime setEnd = AlbumSeasonStartUtc.AddDays(activeSet * BookOfShadowsSetDays);
+        TimeSpan remaining = setEnd - AlbumClock();
         return Mathf.Clamp(Mathf.CeilToInt((float)remaining.TotalDays), 0, BookOfShadowsSetDays);
     }
 
@@ -897,6 +983,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         float previousSeconds = ActiveClairvoyanceSeconds;
         SyncTimedPowerUpsFromClock();
         bool cauldronChanged = TickManaCauldron();
+        StartNewAlbumSeasonIfDue();
         return previousSeconds > 0f || ActiveClairvoyanceSeconds > 0f || cauldronChanged;
     }
 
@@ -2270,6 +2357,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.DeleteKey(SavePrefix + "ManaCauldronNextFillAtTicks");
         DurablePrefs.DeleteKey(SavePrefix + "BookOfShadowsPurchased");
         DurablePrefs.DeleteKey(SavePrefix + "JokerWildCards");
+        DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonIndex");
+        DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonNotice");
         DurablePrefs.DeleteKey(SavePrefix + "DailyBonusStreak");
         DurablePrefs.DeleteKey(SavePrefix + "LastDailyBonusClaimDate");
         DurablePrefs.DeleteKey(SavePrefix + "DailyBonusStreakSaveUses");

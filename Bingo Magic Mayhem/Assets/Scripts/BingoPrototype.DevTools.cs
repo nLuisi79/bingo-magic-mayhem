@@ -447,6 +447,12 @@ public partial class BingoPrototype
         CreateAnchoredText(panel.transform, $"Active set owned: {inventory.GetOwnedBookOfShadowsSetCardCount(activeShadowSet)}/{CardAlbumCatalog.CountBookOfShadowsInSet(activeShadowSet)} | Total: {inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}", 15, FontStyle.Bold, gold, 820, 24, 0f, -204f);
         CreateAnchoredText(panel.transform, inventory.GetAlbumCompletionHookText(), 13, FontStyle.Bold, Color.white, 820, 48, 0f, -246f);
 
+        Button newSeason = CreateAnchoredButton(panel.transform, "New Season (clears cards)", 15, 230, 46, new Color(0.5f, 0.16f, 0.12f), -390f, -310f);
+        newSeason.onClick.AddListener(() =>
+        {
+            inventory.StartNewAlbumSeason();
+            BuildAlbumDebugUi(returnToMap);
+        });
         Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), -140f, -310f);
         back.onClick.AddListener(() => BuildDevSettingsUi(returnToMap, devSettingsReturnToDen));
         Button close = CreateAnchoredButton(panel.transform, "Close", 20, 170, 46, new Color(0.18f, 0.16f, 0.22f), 130f, -310f);

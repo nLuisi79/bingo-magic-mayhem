@@ -117,6 +117,9 @@ Still to decide:
 - Per-potion reward values.
 - Whether duplicate cards have uses before full Grimoire completion.
 - Joker Wild card rules.
+- What later seasons contain. For now every season reuses the current sets (product owner, 2026-12-30).
+- Whether Book of Shadows must be bought again each season. For now it stays unlocked.
+- Whether completed potions with an unclaimed reward should pay out by themselves at season end. For now they do.
 - Card pack opening quantities and rarities.
 - Card gifting/trading limits, eligibility, cooldowns, recipient model, and restrictions.
 - Whether special cards/purchased systems are represented in the same Library UI.

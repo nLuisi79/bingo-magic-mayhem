@@ -147,6 +147,7 @@ These decisions should not be contradicted without explicit user approval.
 - Book of Shadows contains only regular cards.
 - Book of Shadows has three 30-day sets inside the same 90-day Grimoire event.
 - Timers for Grimoire and Book of Shadows begin simultaneously.
+- When the 90 days end, a new season starts right away. Until new sets exist, it reuses the current sets and both books start empty.
 - Potion completions reward mana, crystals, and power-ups.
 - Full album completion rewards much larger mana, crystals, and power-ups.
 - Grimoire duplicate cards convert into Joker Wild cards at completion/reset.
