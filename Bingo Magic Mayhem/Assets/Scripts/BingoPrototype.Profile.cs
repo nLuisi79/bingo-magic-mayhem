@@ -35,7 +35,7 @@ public partial class BingoPrototype
         RemovePlayerProfileModal();
 
         PlayerProfileState profile = PlayerProfileState.FromPrototype(inventory, rewards);
-        GameObject panel = CreateAnchoredPanel(contentRoot, "PlayerProfileModal", new Color(0.055f, 0.025f, 0.095f, 0.985f), 1080, 660, 0f, -18f);
+        GameObject panel = CreateAnchoredPanel(contentRoot, "PlayerProfileModal", new Color(0.055f, 0.025f, 0.095f), 1080, 660, 0f, -18f);
         Color gold = new Color(1f, 0.9f, 0.32f);
         Color muted = new Color(0.84f, 0.82f, 0.94f);
 
@@ -121,21 +121,21 @@ public partial class BingoPrototype
             CreateAnchoredText(summaryAvatar.transform, GetPrototypeAvatarIcon(), 46, FontStyle.Bold, Color.white, 130, 80, 0f, 14f);
         }
         TryCreateCosmeticSprite(summaryAvatar.transform, PrototypeAvatarFrames[selectedPrototypeFrameIndex].PrimaryAssetKey, "FrameSprite", 150f, 150f);
-        CreateAnchoredText(identity.transform, "Player Name", 16, FontStyle.Bold, purple, 260, 24, 0f, -8f);
-        Text displayNameText = CreateAnchoredText(identity.transform, profileSettingsState.DisplayName, 30, FontStyle.Bold, purple, 280, 40, 0f, -42f);
-        Text levelAndRankText = CreateAnchoredText(identity.transform, $"Level {profile.Level}\nRank: Aura TBD", 18, FontStyle.Bold, new Color(0.04f, 0.32f, 0.1f), 260, 58, 0f, -102f);
+        CreateAnchoredText(identity.transform, "Player Name", 16, FontStyle.Bold, purple, 260, 24, 0f, -20f);
+        Text displayNameText = CreateAnchoredText(identity.transform, profileSettingsState.DisplayName, 30, FontStyle.Bold, purple, 280, 40, 0f, -48f);
+        Text levelAndRankText = CreateAnchoredText(identity.transform, $"Level {profile.Level}\nRank: {profile.RankTitle}", 18, FontStyle.Bold, new Color(0.04f, 0.32f, 0.1f), 260, 58, 0f, -102f);
 
         GameObject progress = CreateProfileSectionPanel(parent, "ProfileProgress", new Color(0.12f, 0.06f, 0.18f), 640, 334, 190f, -26f);
         CreateProfileSectionTitle(progress.transform, "ACCOUNT SUMMARY", 24, gold, 560f, 132f);
-        Text manaValueText = CreateProfileSummaryRow(progress.transform, "Mana", profile.Mana.ToString("N0"), -188f, 82f);
-        Text crystalsValueText = CreateProfileSummaryRow(progress.transform, "Crystals", profile.Crystals.ToString("N0"), 188f, 82f);
-        Text albumValueText = CreateProfileSummaryRow(progress.transform, "Album", $"{inventory.GetOwnedGrimoireCardCount()}/{CardAlbumCatalog.TotalCards} Grimoire", -188f, 18f);
-        Text bookValueText = CreateProfileSummaryRow(progress.transform, "Book", inventory.BookOfShadowsPurchased ? $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked", 188f, 18f);
-        Text roomsValueText = CreateProfileSummaryRow(progress.transform, "Rooms", $"{inventory.GetRestoredRoomCount()} restored", -188f, -46f);
-        Text auraValueText = CreateProfileSummaryRow(progress.transform, "Aura", "Strength formula TBD", 188f, -46f);
-        Text auraRankNoteText = CreateAnchoredText(progress.transform, profile.AuraRankNoteText, 15, FontStyle.Bold, muted, 560, 42, 0f, -116f);
+        Text manaValueText = CreateProfileSummaryRow(progress.transform, "Mana", profile.Mana.ToString("N0"), -160f, 82f);
+        Text crystalsValueText = CreateProfileSummaryRow(progress.transform, "Crystals", profile.Crystals.ToString("N0"), 160f, 82f);
+        Text albumValueText = CreateProfileSummaryRow(progress.transform, "Album", $"{inventory.GetOwnedGrimoireCardCount()}/{CardAlbumCatalog.TotalCards} Grimoire", -160f, 18f);
+        Text bookValueText = CreateProfileSummaryRow(progress.transform, "Book", inventory.BookOfShadowsPurchased ? $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked", 160f, 18f);
+        Text roomsValueText = CreateProfileSummaryRow(progress.transform, "Rooms", $"{inventory.GetRestoredRoomCount()} restored", -160f, -46f);
+        Text auraValueText = CreateProfileSummaryRow(progress.transform, "Rank", profile.RankTitle, 160f, -46f);
+        Text auraRankNoteText = CreateAnchoredText(progress.transform, profile.NextRankHintText, 15, FontStyle.Bold, muted, 560, 42, 0f, -116f);
 
-        Button rank = CreateAnchoredButton(parent, "Aura Ranks", 18, 210, 42, new Color(0.35f, 0.12f, 0.62f), -330f, -218f);
+        Button rank = CreateAnchoredButton(parent, "All Ranks", 18, 210, 42, new Color(0.35f, 0.12f, 0.62f), -330f, -218f);
         PlayerProfileSummaryTabView summaryView = parent.gameObject.AddComponent<PlayerProfileSummaryTabView>();
         summaryView.ResetRuntimeBindings();
         summaryView.Initialize(
@@ -493,21 +493,21 @@ public partial class BingoPrototype
     {
         return new PlayerProfileSummaryDisplayModel(
             profileSettingsState.DisplayName,
-            $"Level {profile.Level}\nRank: Aura TBD",
-            profile.AuraRankNoteText,
+            $"Level {profile.Level}\nRank: {profile.RankTitle}",
+            profile.NextRankHintText,
             profile.Mana.ToString("N0"),
             profile.Crystals.ToString("N0"),
             $"{inventory.GetOwnedGrimoireCardCount()}/{CardAlbumCatalog.TotalCards} Grimoire",
             inventory.BookOfShadowsPurchased ? $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked",
             $"{inventory.GetRestoredRoomCount()} restored",
-            "Strength formula TBD");
+            profile.RankTitle);
     }
 
     private PlayerProfileModalDisplayModel BuildPlayerProfileModalDisplayModel(PlayerProfileState profile)
     {
         return new PlayerProfileModalDisplayModel(
             "PLAYER PROFILE",
-            $"Level {profile.Level}  |  {profile.LevelProgressText}  |  {profile.AuraStrengthText}",
+            $"Level {profile.Level}  |  {profile.LevelProgressText}  |  {profile.RankTitle}",
             "Back to Den");
     }
 

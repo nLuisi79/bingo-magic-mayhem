@@ -202,8 +202,8 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 
 - Open Player Profile.
 - Confirm player name/avatar/rank/level/mana/crystals/album/room/basic stat placeholders appear.
-- Confirm Rank display labels Aura-derived Rank as TBD.
-- Confirm Level and Aura/Rank are not presented as the same thing.
+- Confirm Rank matches the level table in `LOCKED_DECISIONS.md` in the Den, profile and rank list.
+- Confirm the rank list says the rank bonus is not active yet.
 - Confirm sound/notification/login/avatar/frame/dauber controls are placeholder-safe.
 - Change avatar, frame, dauber, Sound, and Notifications selections; restart Play Mode and confirm they persist.
 - Use Fresh New Player and confirm avatar/frame/dauber return to defaults while Sound/Notifications remain unchanged.

@@ -30,6 +30,25 @@ public sealed class EconomyTuning
     public SocialSettings Social = new SocialSettings();
     public PowerUpSettings PowerUps = new PowerUpSettings();
     public PlayerLevelSettings PlayerLevels = new PlayerLevelSettings();
+    // Rank comes from Level (LOCKED, Docs/LOCKED_DECISIONS.md). Lowest rank first.
+    // TODO(product): BonusPercent is shown but not applied until it is decided which rewards it boosts.
+    public PlayerRankEntry[] PlayerRanks =
+    {
+        new PlayerRankEntry { StartLevel = 1, Title = "Novice", BonusPercent = 0 },
+        new PlayerRankEntry { StartLevel = 20, Title = "Apprentice", BonusPercent = 2 },
+        new PlayerRankEntry { StartLevel = 50, Title = "Spellbinder", BonusPercent = 4 },
+        new PlayerRankEntry { StartLevel = 90, Title = "Mage", BonusPercent = 5 },
+        new PlayerRankEntry { StartLevel = 140, Title = "Thaumaturge", BonusPercent = 10 },
+        new PlayerRankEntry { StartLevel = 200, Title = "Mystic", BonusPercent = 12 },
+        new PlayerRankEntry { StartLevel = 275, Title = "Enchanter", BonusPercent = 15 },
+        new PlayerRankEntry { StartLevel = 350, Title = "Wizard", BonusPercent = 20 },
+        new PlayerRankEntry { StartLevel = 425, Title = "Spellmaster", BonusPercent = 25 },
+        new PlayerRankEntry { StartLevel = 500, Title = "Archmage", BonusPercent = 30 },
+        new PlayerRankEntry { StartLevel = 625, Title = "Grand Archmage", BonusPercent = 35 },
+        new PlayerRankEntry { StartLevel = 775, Title = "Paragon", BonusPercent = 40 },
+        new PlayerRankEntry { StartLevel = 950, Title = "Ascendant", BonusPercent = 45 },
+        new PlayerRankEntry { StartLevel = 1000, Title = "Sorcerer Supreme", BonusPercent = 50 },
+    };
 
     private static EconomyTuning current;
 
@@ -249,6 +268,14 @@ public sealed class EconomyTuning
         public float WildDaubPickSeconds = 8f;
         public int WildDaubAllBoardsCrystalCost = 25;
         public int ClairvoyanceActivationMinutes = 15;
+    }
+
+    [Serializable]
+    public sealed class PlayerRankEntry
+    {
+        public int StartLevel;
+        public string Title;
+        public int BonusPercent;
     }
 
     [Serializable]

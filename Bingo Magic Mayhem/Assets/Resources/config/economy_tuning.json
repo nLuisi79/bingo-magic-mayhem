@@ -102,5 +102,21 @@
     "PlayerLevels": {
         "FirstLevelXp": 100,
         "XpStepPerLevel": 100
-    }
+    },
+    "PlayerRanks": [
+        { "StartLevel": 1, "Title": "Novice", "BonusPercent": 0 },
+        { "StartLevel": 20, "Title": "Apprentice", "BonusPercent": 2 },
+        { "StartLevel": 50, "Title": "Spellbinder", "BonusPercent": 4 },
+        { "StartLevel": 90, "Title": "Mage", "BonusPercent": 5 },
+        { "StartLevel": 140, "Title": "Thaumaturge", "BonusPercent": 10 },
+        { "StartLevel": 200, "Title": "Mystic", "BonusPercent": 12 },
+        { "StartLevel": 275, "Title": "Enchanter", "BonusPercent": 15 },
+        { "StartLevel": 350, "Title": "Wizard", "BonusPercent": 20 },
+        { "StartLevel": 425, "Title": "Spellmaster", "BonusPercent": 25 },
+        { "StartLevel": 500, "Title": "Archmage", "BonusPercent": 30 },
+        { "StartLevel": 625, "Title": "Grand Archmage", "BonusPercent": 35 },
+        { "StartLevel": 775, "Title": "Paragon", "BonusPercent": 40 },
+        { "StartLevel": 950, "Title": "Ascendant", "BonusPercent": 45 },
+        { "StartLevel": 1000, "Title": "Sorcerer Supreme", "BonusPercent": 50 }
+    ]
 }

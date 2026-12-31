@@ -55,24 +55,6 @@ public partial class BingoPrototype : MonoBehaviour
     private const char PrototypeFriendSaveSeparator = '|';
     private const string PrototypeCovenDiscoverySaveKey = "BMM.Prototype.CovenDiscovery.Requests";
     private const string PrototypeLocalHostPlayerId = "prototype_local_host";
-    private static readonly string[] LockedRankLadder =
-    {
-        "Aura TBD: Novice",
-        "Aura TBD: Apprentice",
-        "Aura TBD: Spellbinder",
-        "Aura TBD: Mage",
-        "Aura TBD: Thaumaturge",
-        "Aura TBD: Mystic",
-        "Aura TBD: Enchanter",
-        "Aura TBD: Wizard",
-        "Aura TBD: Spellmaster",
-        "Aura TBD: Archmage",
-        "Aura TBD: Grand Archmage",
-        "Aura TBD: Paragon",
-        "Aura TBD: Ascendant",
-        "Aura TBD: Sorcerer Supreme"
-    };
-
     private const string RealmBannerTextResource = "prototype/ui/nav/realm_banner_text_v001";
     private const string NavArrowLeftResource = "prototype/ui/nav/nav_arrow_left_v001";
     private const string NavArrowRightResource = "prototype/ui/nav/nav_arrow_right_v001";

@@ -154,8 +154,9 @@ public sealed class BingoRewardTracker
 
     public string GetNextRankHintText()
     {
-        int nextThreshold = GetNextRankThreshold(CurrentLevel);
-        return nextThreshold > CurrentLevel ? $"Next rank at Level {nextThreshold}" : "Top rank reached";
+        EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
+        int next = GetRankIndexForLevel(CurrentLevel) + 1;
+        return next < ranks.Length ? $"Next rank: {ranks[next].Title} at Level {ranks[next].StartLevel}" : "Top rank reached";
     }
 
     private static int GetLevelForXp(int xp)
@@ -197,39 +198,20 @@ public sealed class BingoRewardTracker
         return total;
     }
 
-    private static string GetRankTitleForLevel(int level)
+    public static string GetRankTitleForLevel(int level)
     {
-        if (level >= 1000) return "Sorcerer Supreme";
-        if (level >= 950) return "Ascendant";
-        if (level >= 775) return "Paragon";
-        if (level >= 625) return "Grand Archmage";
-        if (level >= 500) return "Archmage";
-        if (level >= 425) return "Spellmaster";
-        if (level >= 350) return "Wizard";
-        if (level >= 275) return "Enchanter";
-        if (level >= 200) return "Mystic";
-        if (level >= 140) return "Thaumaturge";
-        if (level >= 90) return "Mage";
-        if (level >= 50) return "Spellbinder";
-        if (level >= 20) return "Apprentice";
-        return "Novice";
+        return EconomyTuning.Current.PlayerRanks[GetRankIndexForLevel(level)].Title;
     }
 
-    private static int GetNextRankThreshold(int level)
+    public static int GetRankIndexForLevel(int level)
     {
-        if (level < 20) return 20;
-        if (level < 50) return 50;
-        if (level < 90) return 90;
-        if (level < 140) return 140;
-        if (level < 200) return 200;
-        if (level < 275) return 275;
-        if (level < 350) return 350;
-        if (level < 425) return 425;
-        if (level < 500) return 500;
-        if (level < 625) return 625;
-        if (level < 775) return 775;
-        if (level < 950) return 950;
-        if (level < 1000) return 1000;
-        return level;
+        EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
+        int index = 0;
+        while (index + 1 < ranks.Length && level >= ranks[index + 1].StartLevel)
+        {
+            index++;
+        }
+
+        return index;
     }
 }

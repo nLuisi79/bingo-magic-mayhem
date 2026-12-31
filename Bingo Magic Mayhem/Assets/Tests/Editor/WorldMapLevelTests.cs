@@ -75,6 +75,39 @@ public sealed class WorldMapLevelTests
         Assert.AreEqual(rewards.PlayerXp, reloaded.PlayerXp);
     }
 
+    [TestCase(1, "Novice")]
+    [TestCase(19, "Novice")]
+    [TestCase(20, "Apprentice")]
+    [TestCase(49, "Apprentice")]
+    [TestCase(50, "Spellbinder")]
+    [TestCase(90, "Mage")]
+    [TestCase(140, "Thaumaturge")]
+    [TestCase(200, "Mystic")]
+    [TestCase(275, "Enchanter")]
+    [TestCase(350, "Wizard")]
+    [TestCase(425, "Spellmaster")]
+    [TestCase(500, "Archmage")]
+    [TestCase(625, "Grand Archmage")]
+    [TestCase(775, "Paragon")]
+    [TestCase(999, "Ascendant")]
+    [TestCase(1000, "Sorcerer Supreme")]
+    [TestCase(1500, "Sorcerer Supreme")]
+    public void RankFollowsTheProductOwnersLevelTable(int level, string rank)
+    {
+        Assert.AreEqual(rank, BingoRewardTracker.GetRankTitleForLevel(level));
+    }
+
+    [Test]
+    public void TheProfileShowsTheRankAndTheNextOne()
+    {
+        BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
+        rewards.AddXp(19000 + 1363);
+        Assert.AreEqual(20, rewards.CurrentLevel);
+        PlayerProfileState profile = PlayerProfileState.FromPrototype(new PlayerInventoryState(), rewards);
+        Assert.AreEqual("Apprentice", profile.RankTitle);
+        Assert.AreEqual("Next rank: Spellbinder at Level 50", profile.NextRankHintText);
+    }
+
     [Test]
     public void ANewPlayersXpIsNeverConverted()
     {

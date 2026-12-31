@@ -79,8 +79,7 @@ Authority rule: locked docs and current handoffs win over older v0.1 docs and ar
 
 ## Aura, Rank, And Level Systems
 
-- Rank is now Aura-derived, not Level-derived. XP fills Level; Level is one input into Aura Strength; Aura Strength lifts Rank.
-- Long account rank titles are locked in `LOCKED_DECISIONS.md` from Novice through Sorcerer Supreme.
+- Updated 2026-12-31: Rank comes from Level again, using the table and bonus percentages in `LOCKED_DECISIONS.md`. Aura notes and the older percentages below are superseded.
 - `11_RANK_REWARDS_V0.1.md` is the current single review surface for the rank benefit working draft.
 - Final Aura formula and source weights remain open.
 - Final Aura thresholds per rank remain open.

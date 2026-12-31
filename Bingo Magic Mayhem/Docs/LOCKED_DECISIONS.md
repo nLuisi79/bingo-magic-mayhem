@@ -205,40 +205,36 @@ These decisions should not be contradicted without explicit user approval.
 - Oracle Alley should preserve scarcity around rare cards, gilded cards, ancient cards, wild assets, and special assets.
 - Oracle Alley should not become permanently open with unlimited rare access unless explicitly approved.
 
-## Aura And Rank Bands
+## Player Ranks
 
-Aura Strength is the account-strength measure that lifts Rank. Level and XP are inputs into Aura, but Rank is not directly derived from Level alone.
+Rank comes from player Level (product owner's table, 2026-12-31). This replaces the earlier rule that Rank comes from an Aura Strength score, which was never defined.
 
-Confirmed progression model:
+- XP fills Level. Level sets Rank.
+- Ranks are separate from realm difficulty.
+- Players cannot buy a rank.
 
-- XP supports gameplay Level progression.
-- Aura Strength combines approved account progression sources, including Level/XP history, gameplay/account progress, collection/restoration progress, social contribution, and a small capped purchase contribution.
-- Rank is derived from Aura Strength.
-- Rank bands are broad account progression eras and are separate from realm difficulty.
-- Purchases may contribute to Aura, but only as a small capped support signal. Purchases cannot independently cause rank advancement or bypass gameplay, collection, or restoration progress.
+| Level | Rank | Bonus |
+|---|---|---:|
+| 1-19 | Novice | 0% |
+| 20-49 | Apprentice | 2% |
+| 50-89 | Spellbinder | 4% |
+| 90-139 | Mage | 5% |
+| 140-199 | Thaumaturge | 10% |
+| 200-274 | Mystic | 12% |
+| 275-349 | Enchanter | 15% |
+| 350-424 | Wizard | 20% |
+| 425-499 | Spellmaster | 25% |
+| 500-624 | Archmage | 30% |
+| 625-774 | Grand Archmage | 35% |
+| 775-949 | Paragon | 40% |
+| 950-999 | Ascendant | 45% |
+| 1000+ | Sorcerer Supreme | 50% |
 
-Current rank titles are locked as:
-
-- Novice
-- Apprentice
-- Spellbinder
-- Mage
-- Thaumaturge
-- Mystic
-- Enchanter
-- Wizard
-- Spellmaster
-- Archmage
-- Grand Archmage
-- Paragon
-- Ascendant
-- Sorcerer Supreme
-
-Previous numeric level ranges for these rank titles are superseded by the Aura model. Final Aura thresholds remain open and should be configured after the Aura formula is approved.
+The table lives in `PlayerRanks` in `economy_tuning.json`. The bonus is shown but not applied until it is decided which rewards it boosts.
 
 ## Rank Benefit Principles
 
-- Rank progression rewards long-term Aura growth through four benefit lanes:
+- Rank progression rewards long-term growth through four benefit lanes:
   - Identity: avatars, frames, daubs, badges, and titles.
   - Daily Comfort: small capped boosts to safe daily/account rewards.
   - Social Help Capacity: more ingredient help capacity and later card gift/trade capacity.

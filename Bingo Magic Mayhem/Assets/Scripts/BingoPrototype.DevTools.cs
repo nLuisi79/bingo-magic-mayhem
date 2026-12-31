@@ -469,7 +469,7 @@ public partial class BingoPrototype
     {
         StringBuilder builder = new StringBuilder();
         builder.AppendLine($"Currency: {inventory.GetManaText()} mana | {inventory.GetCrystalText()} crystals | {inventory.GetPowerUpText()} power-ups");
-        builder.AppendLine($"Account: Level {rewards.CurrentLevel} | {rewards.GetLevelProgressText()} | Aura Strength TBD | Rank thresholds TBD");
+        builder.AppendLine($"Account: Level {rewards.CurrentLevel} | {rewards.GetLevelProgressText()} | {rewards.GetRankTitle()} | {rewards.GetNextRankHintText()}");
         builder.AppendLine($"Clairvoyance: stock {inventory.ClairvoyanceMinutes}m | active {(inventory.HasActiveClairvoyance() ? inventory.GetActiveClairvoyanceTimeText() : "OFF")}");
         builder.AppendLine($"Wheelspins: {inventory.PendingJackpotSpins} pending | Cauldron {inventory.ManaCauldronAmount}/{inventory.ManaCauldronCapacity} | {inventory.GetManaCauldronCountdownText()} | +{inventory.GetManaCauldronHourlyRefillAmount()}/hr");
         builder.AppendLine($"Active: Realm {RealmContentCatalog.ActivePrototypeRealmIndex + 1} - {RealmContentCatalog.ActivePrototypeRealm.Name} | Room {RealmContentCatalog.ActivePrototypeRoomIndex + 1} - {RealmContentCatalog.ActivePrototypeRoom.Name}");

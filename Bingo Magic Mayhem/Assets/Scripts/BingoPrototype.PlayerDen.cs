@@ -73,7 +73,7 @@ public partial class BingoPrototype
             BrandText = "BINGO\nMAGIC MAYHEM",
             ManaText = profile.Mana.ToString("N0"),
             CrystalsText = profile.Crystals.ToString("N0"),
-            RankButtonText = $"Profile\nL{profile.Level} | Aura TBD",
+            RankButtonText = $"Profile | L{profile.Level}\n{profile.RankTitle}",
             MapButtonText = "Map",
             RoomButtonText = "Room",
             SettingsButtonText = "SET"
@@ -93,7 +93,7 @@ public partial class BingoPrototype
         denTitleView.Apply(new PlayerDenTitleDisplayModel
         {
             TitleText = "PLAYER'S DEN",
-            SubtitleText = "Inventory, claims, and account hub | Rank now derives from Aura Strength"
+            SubtitleText = "Inventory, claims, and account hub"
         });
 
         GameObject library = CreateDenDoorTile("Library\nGrimoire", "Albums and cards", -530f, 150f, 280, 150, new Color(0.18f, 0.1f, 0.16f));
@@ -281,29 +281,35 @@ public partial class BingoPrototype
         RemoveRankInfoModal();
 
         PlayerProfileState profile = PlayerProfileState.FromPrototype(inventory, rewards);
-        GameObject panel = CreateModalShell("RankInfoModal", 960, 660, new Color(0.055f, 0.025f, 0.095f, 0.985f));
+        GameObject panel = CreateModalShell("RankInfoModal", 960, 660, new Color(0.055f, 0.025f, 0.095f));
         Color gold = new Color(1f, 0.9f, 0.32f);
         Color muted = new Color(0.86f, 0.82f, 0.95f);
         Color cream = new Color(0.96f, 0.86f, 0.62f);
         Color ink = new Color(0.18f, 0.08f, 0.32f);
 
-        CreateModalTitle(panel.transform, "AURA RANKS", gold, 760f);
-        CreateAnchoredText(panel.transform, $"Level {profile.Level}  |  {profile.LevelProgressText}", 30, FontStyle.Bold, Color.white, 760, 46, 0f, 218f);
-        CreateAnchoredText(panel.transform, $"{profile.AuraStrengthText}  |  Rank thresholds TBD", 20, FontStyle.Bold, muted, 760, 34, 0f, 178f);
+        CreateModalTitle(panel.transform, "PLAYER RANKS", gold, 760f);
+        CreateAnchoredText(panel.transform, $"{profile.RankTitle}  |  Level {profile.Level}", 30, FontStyle.Bold, Color.white, 760, 46, 0f, 218f);
+        CreateAnchoredText(panel.transform, $"{profile.LevelProgressText}  |  {profile.NextRankHintText}", 20, FontStyle.Bold, muted, 860, 34, 0f, 178f);
 
-        GameObject note = CreateAnchoredPanel(panel.transform, "RankBenefitsNote", new Color(0.12f, 0.06f, 0.2f), 820, 60, 0f, 126f);
-        CreateAnchoredText(note.transform, "Rank is now Aura-derived. Level is only one Aura input.", 18, FontStyle.Bold, muted, 780, 24, 0f, 10f);
-        CreateAnchoredText(note.transform, "Purchases may contribute only as a small capped support signal.", 14, FontStyle.Bold, muted, 780, 22, 0f, -14f);
+        GameObject note = CreateAnchoredPanel(panel.transform, "RankBenefitsNote", new Color(0.12f, 0.06f, 0.2f), 820, 60, 0f, 118f);
+        CreateAnchoredText(note.transform, "Your rank goes up as you level up.", 18, FontStyle.Bold, muted, 780, 24, 0f, 10f);
+        CreateAnchoredText(note.transform, "The bonus for each rank is coming soon and is not active yet.", 14, FontStyle.Bold, muted, 780, 22, 0f, -14f);
 
-        CreateAnchoredText(panel.transform, "RANK TITLES - AURA THRESHOLDS TBD", 22, FontStyle.Bold, gold, 760, 30, 0f, 76f);
-        for (int index = 0; index < LockedRankLadder.Length; index++)
+        EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
+        int currentRank = BingoRewardTracker.GetRankIndexForLevel(profile.Level);
+        int rowsPerColumn = (ranks.Length + 1) / 2;
+        for (int index = 0; index < ranks.Length; index++)
         {
-            int col = index < 7 ? 0 : 1;
-            int row = col == 0 ? index : index - 7;
-            float x = col == 0 ? -220f : 220f;
-            float y = 32f - row * 42f;
-            GameObject rankRow = CreateAnchoredPanel(panel.transform, $"RankInfo_{index}", cream, 360, 36, x, y);
-            CreateAnchoredText(rankRow.transform, LockedRankLadder[index], 16, FontStyle.Bold, ink, 330, 24, 0f, 0f);
+            bool isCurrent = index == currentRank;
+            float x = index < rowsPerColumn ? -220f : 220f;
+            float y = 56f - index % rowsPerColumn * 44f;
+            string levels = index + 1 < ranks.Length ? $"Level {ranks[index].StartLevel}-{ranks[index + 1].StartLevel - 1}" : $"Level {ranks[index].StartLevel}+";
+            string bonus = ranks[index].BonusPercent > 0 ? $"+{ranks[index].BonusPercent}%" : "-";
+            Color rowInk = isCurrent ? Color.white : ink;
+            GameObject rankRow = CreateAnchoredPanel(panel.transform, $"RankInfo_{index}", isCurrent ? new Color(0.12f, 0.55f, 0.08f) : cream, 420, 38, x, y);
+            CreateAnchoredText(rankRow.transform, levels, 15, FontStyle.Bold, rowInk, 140, 24, -132f, 0f);
+            CreateAnchoredText(rankRow.transform, ranks[index].Title, 17, FontStyle.Bold, rowInk, 190, 24, 32f, 0f);
+            CreateAnchoredText(rankRow.transform, bonus, 15, FontStyle.Bold, rowInk, 70, 24, 168f, 0f);
         }
 
         CreateDenReturnFooter(panel.transform, 0f, -286f, RemoveRankInfoModal);
