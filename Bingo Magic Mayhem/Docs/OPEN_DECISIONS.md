@@ -8,9 +8,9 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 
 - Final mana economy scale.
 - Final crystal economy scale.
-- Final XP curve and level rewards. Draft: level 2 needs 100 XP and each later level needs 100 more than the one before (`PlayerLevels` in `economy_tuning.json`). Changing the curve keeps every player's level.
+- Final XP curve and level rewards. Direction set by the product owner (2026-12-31): the first levels go quickly, then each takes longer. Draft: 100 XP plus 25 x (levels already finished) squared (`PlayerLevels` in `economy_tuning.json`). At about 10,000 XP a day, a level takes about 1 day at level 20, 6 days at 50 and 3 weeks at 90. Changing the curve keeps every player's level.
 - Which rewards the rank bonus (2% to 50%, `LOCKED_DECISIONS.md`) boosts. The older draft suggested Daily Bonus mana, Daily Spin mana, the Mana Cauldron and level-up rewards, and never odds, jackpots, cards or ingredients. Not applied yet.
-- Whether Level 1000 should be reachable. With the draft XP curve it needs about 50 million XP.
+- Whether the rank table should start ranks at lower levels. With the draft XP curve, daily players need about 6 years for Level 140 (Thaumaturge), and Level 1000 is out of reach.
 - Final promotion of `11_RANK_REWARDS_V0.1.md` from working draft to locked rank reward data.
 - Final rank-up chest power-up quantities, Clairvoyance durations, star frequency, cosmetic unlocks, card gift/trade eligibility, rounding rules, and implementation timing.
 - Final jackpot odds by card count and bet size.

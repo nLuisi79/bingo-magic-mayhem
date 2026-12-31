@@ -6,12 +6,14 @@ public sealed class BingoRewardTracker
     private const string PlayerXpKey = "BMM.Rewards.PlayerXp";
     private const string LevelCurveBaseKey = "BMM.Rewards.LevelCurveBase";
     private const string LevelCurveStepKey = "BMM.Rewards.LevelCurveStep";
+    private const string LevelCurveGrowthKey = "BMM.Rewards.LevelCurveGrowth";
     // The curve used before it was saved with the player's XP (up to tester 0.1.20).
     private const int OriginalBaseLevelXp = 100;
     private const int OriginalLevelXpStep = 50;
 
     private static int BaseLevelXp => EconomyTuning.Current.PlayerLevels.FirstLevelXp;
     private static int LevelXpStep => EconomyTuning.Current.PlayerLevels.XpStepPerLevel;
+    private static int LevelXpGrowth => EconomyTuning.Current.PlayerLevels.XpGrowthPerLevelSquared;
 
     public int PlayerXp { get; private set; }
     public int RoundXp { get; private set; }
@@ -40,16 +42,17 @@ public sealed class BingoRewardTracker
     {
         int savedBase = DurablePrefs.GetInt(LevelCurveBaseKey, OriginalBaseLevelXp);
         int savedStep = DurablePrefs.GetInt(LevelCurveStepKey, OriginalLevelXpStep);
-        if (PlayerXp <= 0 || (savedBase == BaseLevelXp && savedStep == LevelXpStep))
+        int savedGrowth = DurablePrefs.GetInt(LevelCurveGrowthKey, 0);
+        if (PlayerXp <= 0 || (savedBase == BaseLevelXp && savedStep == LevelXpStep && savedGrowth == LevelXpGrowth))
         {
             return;
         }
 
-        int level = GetLevelForXp(PlayerXp, savedBase, savedStep);
-        int intoLevel = PlayerXp - GetTotalXpForLevel(level, savedBase, savedStep);
-        long savedNeeded = savedBase + ((level - 1) * savedStep);
-        long newNeeded = BaseLevelXp + ((level - 1) * LevelXpStep);
-        PlayerXp = GetTotalXpForLevel(level) + (int)(intoLevel * newNeeded / savedNeeded);
+        int level = GetLevelForXp(PlayerXp, savedBase, savedStep, savedGrowth);
+        long intoLevel = PlayerXp - GetTotalXpForLevel(level, savedBase, savedStep, savedGrowth);
+        long savedNeeded = GetXpToFinishLevel(level, savedBase, savedStep, savedGrowth);
+        long newNeeded = GetXpToFinishLevel(level, BaseLevelXp, LevelXpStep, LevelXpGrowth);
+        PlayerXp = ClampXp(GetTotalXpForLevel(level, BaseLevelXp, LevelXpStep, LevelXpGrowth) + intoLevel * newNeeded / savedNeeded);
         Save();
     }
 
@@ -58,6 +61,7 @@ public sealed class BingoRewardTracker
         DurablePrefs.SetInt(PlayerXpKey, PlayerXp);
         DurablePrefs.SetInt(LevelCurveBaseKey, BaseLevelXp);
         DurablePrefs.SetInt(LevelCurveStepKey, LevelXpStep);
+        DurablePrefs.SetInt(LevelCurveGrowthKey, LevelXpGrowth);
         DurablePrefs.Save();
     }
 
@@ -86,7 +90,7 @@ public sealed class BingoRewardTracker
             return;
         }
 
-        PlayerXp += amount;
+        PlayerXp = ClampXp((long)PlayerXp + amount);
         RoundXp += amount;
         Save();
     }
@@ -149,7 +153,7 @@ public sealed class BingoRewardTracker
 
     public string GetLevelProgressText()
     {
-        return $"{XpIntoCurrentLevel}/{XpForCurrentLevel} XP";
+        return $"{XpIntoCurrentLevel:N0}/{XpForCurrentLevel:N0} XP";
     }
 
     public string GetNextRankHintText()
@@ -161,20 +165,19 @@ public sealed class BingoRewardTracker
 
     private static int GetLevelForXp(int xp)
     {
-        return GetLevelForXp(xp, BaseLevelXp, LevelXpStep);
+        return GetLevelForXp(xp, BaseLevelXp, LevelXpStep, LevelXpGrowth);
     }
 
-    private static int GetLevelForXp(int xp, int baseXp, int step)
+    private static int GetLevelForXp(int xp, int baseXp, int step, int growth)
     {
         int level = 1;
-        int required = baseXp;
-        int remaining = Mathf.Max(0, xp);
-
+        long remaining = Mathf.Max(0, xp);
+        long required = GetXpToFinishLevel(level, baseXp, step, growth);
         while (remaining >= required)
         {
             remaining -= required;
             level++;
-            required += step;
+            required = GetXpToFinishLevel(level, baseXp, step, growth);
         }
 
         return level;
@@ -182,22 +185,30 @@ public sealed class BingoRewardTracker
 
     private static int GetTotalXpForLevel(int level)
     {
-        return GetTotalXpForLevel(level, BaseLevelXp, LevelXpStep);
+        return ClampXp(GetTotalXpForLevel(level, BaseLevelXp, LevelXpStep, LevelXpGrowth));
     }
 
-    private static int GetTotalXpForLevel(int level, int baseXp, int step)
+    private static long GetTotalXpForLevel(int level, int baseXp, int step, int growth)
     {
-        int total = 0;
-        int required = baseXp;
+        long total = 0;
         for (int currentLevel = 1; currentLevel < level; currentLevel++)
         {
-            total += required;
-            required += step;
+            total += GetXpToFinishLevel(currentLevel, baseXp, step, growth);
         }
 
         return total;
     }
 
+    private static long GetXpToFinishLevel(int level, int baseXp, int step, int growth)
+    {
+        long finished = level - 1;
+        return System.Math.Max(1L, baseXp + finished * step + finished * finished * growth);
+    }
+
+    private static int ClampXp(long xp)
+    {
+        return (int)System.Math.Min(int.MaxValue, xp);
+    }
     public static string GetRankTitleForLevel(int level)
     {
         return EconomyTuning.Current.PlayerRanks[GetRankIndexForLevel(level)].Title;

@@ -281,7 +281,7 @@ public partial class BingoPrototype
         RemoveRankInfoModal();
 
         PlayerProfileState profile = PlayerProfileState.FromPrototype(inventory, rewards);
-        GameObject panel = CreateModalShell("RankInfoModal", 960, 660, new Color(0.055f, 0.025f, 0.095f));
+        GameObject panel = CreateModalShell("RankInfoModal", 1080, 660, new Color(0.055f, 0.025f, 0.095f));
         Color gold = new Color(1f, 0.9f, 0.32f);
         Color muted = new Color(0.86f, 0.82f, 0.95f);
         Color cream = new Color(0.96f, 0.86f, 0.62f);

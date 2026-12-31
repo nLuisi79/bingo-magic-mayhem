@@ -101,7 +101,8 @@
     },
     "PlayerLevels": {
         "FirstLevelXp": 100,
-        "XpStepPerLevel": 100
+        "XpStepPerLevel": 0,
+        "XpGrowthPerLevelSquared": 25
     },
     "PlayerRanks": [
         { "StartLevel": 1, "Title": "Novice", "BonusPercent": 0 },

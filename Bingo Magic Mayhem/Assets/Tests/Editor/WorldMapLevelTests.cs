@@ -40,21 +40,55 @@ public sealed class WorldMapLevelTests
         BingoPrototype prototype = host.AddComponent<BingoPrototype>();
         typeof(BingoPrototype).GetMethod("Awake", Hidden).Invoke(prototype, null);
         BingoRewardTracker rewards = (BingoRewardTracker)typeof(BingoPrototype).GetField("rewards", Hidden).GetValue(prototype);
-        rewards.AddXp(130); // level 2 starts at 100 and needs 200
+        rewards.AddXp(130); // level 2 starts at 100 and needs 125
 
         typeof(BingoPrototype).GetMethod("CreateWorldMapHud", Hidden).Invoke(prototype, new object[] { host.transform });
 
         Assert.AreEqual("2", host.transform.Find("Level number").GetComponent<Text>().text);
-        Assert.AreEqual("30 / 200", host.transform.Find("XP progress").GetComponent<Text>().text);
+        Assert.AreEqual("30 / 125", host.transform.Find("XP progress").GetComponent<Text>().text);
     }
 
     [Test]
-    public void EachLevelNeedsAHundredMoreXpThanTheLast()
+    public void LevelsStartQuickAndGetMuchSlower()
+    {
+        Assert.AreEqual(325, XpNeededAt(4, 100 + 125 + 200));
+        Assert.AreEqual(9125, XpNeededAt(20, 54625));
+        Assert.AreEqual(60125, XpNeededAt(50, 955500));
+        Assert.AreEqual(198125, XpNeededAt(90, 5785000));
+    }
+
+    private static int XpNeededAt(int level, int totalXp)
     {
         BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
-        rewards.AddXp(100 + 200 + 300);
-        Assert.AreEqual(4, rewards.CurrentLevel);
-        Assert.AreEqual(400, rewards.XpForCurrentLevel);
+        rewards.AddXp(totalXp - 1);
+        Assert.AreEqual(level - 1, rewards.CurrentLevel);
+        rewards.AddXp(1);
+        Assert.AreEqual(level, rewards.CurrentLevel);
+        return rewards.XpForCurrentLevel;
+    }
+
+    [Test]
+    public void AHugeXpTotalDoesNotOverflow()
+    {
+        BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
+        rewards.AddXp(int.MaxValue);
+        rewards.AddXp(1000);
+        Assert.AreEqual(int.MaxValue, rewards.PlayerXp);
+        Assert.Greater(rewards.CurrentLevel, 500);
+        Assert.Greater(rewards.XpForCurrentLevel, 0);
+    }
+
+    [Test]
+    public void ASaveFromTheHundredStepCurveKeepsItsLevelAndProgress()
+    {
+        // 0.1.21 to 0.1.23: level 20 started at 19,000 XP and needed 2,000.
+        DurablePrefs.SetInt("BMM.Rewards.PlayerXp", 19000 + 1000);
+        DurablePrefs.SetInt("BMM.Rewards.LevelCurveBase", 100);
+        DurablePrefs.SetInt("BMM.Rewards.LevelCurveStep", 100);
+        BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
+        rewards.Load();
+        Assert.AreEqual(20, rewards.CurrentLevel);
+        Assert.AreEqual(9125 / 2, rewards.XpIntoCurrentLevel);
     }
 
     [Test]
@@ -65,8 +99,8 @@ public sealed class WorldMapLevelTests
         BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
         rewards.Load();
         Assert.AreEqual(20, rewards.CurrentLevel);
-        Assert.AreEqual(2000, rewards.XpForCurrentLevel);
-        Assert.AreEqual(1000, rewards.XpIntoCurrentLevel);
+        Assert.AreEqual(9125, rewards.XpForCurrentLevel);
+        Assert.AreEqual(9125 / 2, rewards.XpIntoCurrentLevel);
         Assert.IsFalse(rewards.LeveledUpThisRound);
 
         // Loading again must not convert a second time.
@@ -101,7 +135,7 @@ public sealed class WorldMapLevelTests
     public void TheProfileShowsTheRankAndTheNextOne()
     {
         BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
-        rewards.AddXp(19000 + 1363);
+        rewards.AddXp(54625);
         Assert.AreEqual(20, rewards.CurrentLevel);
         PlayerProfileState profile = PlayerProfileState.FromPrototype(new PlayerInventoryState(), rewards);
         Assert.AreEqual("Apprentice", profile.RankTitle);

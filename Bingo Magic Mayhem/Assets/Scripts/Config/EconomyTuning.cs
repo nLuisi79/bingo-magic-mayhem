@@ -281,10 +281,12 @@ public sealed class EconomyTuning
     [Serializable]
     public sealed class PlayerLevelSettings
     {
-        // Level 2 needs FirstLevelXp; each level after that needs XpStepPerLevel more than the one before.
+        // XP to finish a level = FirstLevelXp + XpStepPerLevel * n + XpGrowthPerLevelSquared * n * n, where n is levels
+        // already finished. Quick at first, about a day per level at 20 and weeks per level by 90 (10 rounds a day).
         // Changing these is safe for saves: BingoRewardTracker keeps every player's level.
         // TODO(product): draft values; the final XP curve is open (Docs/OPEN_DECISIONS.md).
         public int FirstLevelXp = 100;
-        public int XpStepPerLevel = 100;
+        public int XpStepPerLevel = 0;
+        public int XpGrowthPerLevelSquared = 25;
     }
 }
