@@ -179,6 +179,16 @@ public sealed class WildDaubTests
         Assert.AreEqual(4, dropped.Count, "one on each card");
         Assert.IsFalse(Field<bool>("wildPickActive"), "no timed pick");
 
+        // The drops land on random squares. Clear their badges here: the game removes them with Destroy, which edit mode
+        // does not allow, so a drop on a square tapped below used to fail this test now and then.
+        foreach (Transform badge in host.GetComponentsInChildren<Transform>(true))
+        {
+            if (badge != null && badge.name.StartsWith("PowerUpDrop_"))
+            {
+                UnityEngine.Object.DestroyImmediate(badge.gameObject);
+            }
+        }
+
         dropped.Clear();
         dropped["0:0:0"] = "Wild Sigil";
         dropped["1:3:0"] = "Wild Sigil";

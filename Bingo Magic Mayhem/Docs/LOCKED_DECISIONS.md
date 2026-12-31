@@ -210,6 +210,8 @@ These decisions should not be contradicted without explicit user approval.
 Rank comes from player Level (product owner's table, 2026-12-31). This replaces the earlier rule that Rank comes from an Aura Strength score, which was never defined.
 
 - XP fills Level. Level sets Rank.
+- Every level takes more than one typical game, and one game never raises a player by more than one level. The first levels are the quickest, and each level takes longer than the last.
+- The top ranks are meant to take many years.
 - Ranks are separate from realm difficulty.
 - Players cannot buy a rank.
 

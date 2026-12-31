@@ -100,9 +100,9 @@
         "ClairvoyanceActivationMinutes": 15
     },
     "PlayerLevels": {
-        "FirstLevelXp": 100,
-        "XpStepPerLevel": 0,
-        "XpGrowthPerLevelSquared": 25
+        "FirstLevelXp": 2000,
+        "XpStepPerLevel": 250,
+        "XpGrowthPerLevelSquared": 0
     },
     "PlayerRanks": [
         { "StartLevel": 1, "Title": "Novice", "BonusPercent": 0 },

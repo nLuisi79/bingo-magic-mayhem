@@ -90,8 +90,16 @@ public sealed class BingoRewardTracker
             return;
         }
 
-        PlayerXp = ClampXp((long)PlayerXp + amount);
-        RoundXp += amount;
+        // One round can raise the player by one level at most (LOCKED). XP past that stops just short of the next level.
+        long roundLimit = GetTotalXpForLevel(RoundStartLevel + 2, BaseLevelXp, LevelXpStep, LevelXpGrowth) - 1;
+        int newXp = ClampXp(System.Math.Min(roundLimit, (long)PlayerXp + amount));
+        if (newXp <= PlayerXp)
+        {
+            return;
+        }
+
+        RoundXp += newXp - PlayerXp;
+        PlayerXp = newXp;
         Save();
     }
 
