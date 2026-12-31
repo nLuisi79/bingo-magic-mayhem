@@ -48,7 +48,7 @@ public partial class BingoPrototype
         Text roundResultLabel = CreateAnchoredText(panel.transform, string.Empty, 28, FontStyle.Bold, new Color(0.35f, 0.12f, 0.62f), 360, 40, 0f, 168f);
 
         Text manaText = CreateRoundSummaryStat(panel.transform, "MANA EARNED", preview.ManaReward.ToString("N0"), "*", -312f, 100f);
-        Text xpText = CreateRoundSummaryStat(panel.transform, "XP EARNED", preview.PlayerXp.ToString("N0"), "XP", 0f, 100f);
+        Text xpText = CreateRoundSummaryStat(panel.transform, rewards.RoundHasReducedXp ? "XP EARNED (REDUCED)" : "XP EARNED", preview.PlayerXp.ToString("N0"), "XP", 0f, 100f);
         Text levelText = CreateRoundSummaryStat(panel.transform, IsRoundRankUp(preview) ? "RANK UP" : preview.EndLevel > preview.StartLevel ? "LEVEL UP" : $"LEVEL {preview.EndLevel}", BuildRoundRankSummary(preview), "", 312f, 100f);
 
         Text collectedRewardsTitle = CreateAnchoredText(panel.transform, string.Empty, 22, FontStyle.Bold, ink, 820, 30, 0f, 36f);

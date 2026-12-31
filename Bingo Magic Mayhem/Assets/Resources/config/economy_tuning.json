@@ -102,7 +102,9 @@
     "PlayerLevels": {
         "FirstLevelXp": 2000,
         "XpStepPerLevel": 370,
-        "XpGrowthPerLevelSquared": 0
+        "XpGrowthPerLevelSquared": 0,
+        "DailyFullXpRounds": 40,
+        "XpPercentAfterDailyRounds": 50
     },
     "PlayerRanks": [
         { "StartLevel": 1, "Title": "Novice", "BonusPercent": 0 },

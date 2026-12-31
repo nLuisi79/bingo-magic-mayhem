@@ -304,7 +304,7 @@ public partial class BingoPrototype
 
     private int GetScaledXp(int baseAmount)
     {
-        return Mathf.Max(1, Mathf.RoundToInt(baseAmount * GetActiveProgression().XpMultiplier));
+        return Mathf.Max(1, Mathf.RoundToInt(baseAmount * GetActiveProgression().XpMultiplier * rewards.RoundXpShare));
     }
 
     private void AddXp(int amount, string reason)

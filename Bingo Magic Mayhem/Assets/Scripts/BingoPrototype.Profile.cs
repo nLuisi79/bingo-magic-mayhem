@@ -133,7 +133,7 @@ public partial class BingoPrototype
         Text bookValueText = CreateProfileSummaryRow(progress.transform, "Book", inventory.BookOfShadowsPurchased ? $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked", 160f, 18f);
         Text roomsValueText = CreateProfileSummaryRow(progress.transform, "Rooms", $"{inventory.GetRestoredRoomCount()} restored", -160f, -46f);
         Text auraValueText = CreateProfileSummaryRow(progress.transform, "Rank", profile.RankTitle, 160f, -46f);
-        Text auraRankNoteText = CreateAnchoredText(progress.transform, profile.NextRankHintText, 15, FontStyle.Bold, muted, 560, 42, 0f, -116f);
+        Text auraRankNoteText = CreateAnchoredText(progress.transform, string.Empty, 15, FontStyle.Bold, muted, 600, 66, 0f, -118f);
 
         Button rank = CreateAnchoredButton(parent, "All Ranks", 18, 210, 42, new Color(0.35f, 0.12f, 0.62f), -330f, -218f);
         PlayerProfileSummaryTabView summaryView = parent.gameObject.AddComponent<PlayerProfileSummaryTabView>();
@@ -494,7 +494,7 @@ public partial class BingoPrototype
         return new PlayerProfileSummaryDisplayModel(
             profileSettingsState.DisplayName,
             $"Level {profile.Level}\nRank: {profile.RankTitle}",
-            profile.NextRankHintText,
+            $"{profile.NextRankHintText}\n{profile.DailyXpText}",
             profile.Mana.ToString("N0"),
             profile.Crystals.ToString("N0"),
             $"{inventory.GetOwnedGrimoireCardCount()}/{CardAlbumCatalog.TotalCards} Grimoire",

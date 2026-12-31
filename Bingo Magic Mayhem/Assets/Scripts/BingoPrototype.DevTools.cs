@@ -706,6 +706,13 @@ public partial class BingoPrototype
             QueuePowerUpForTesting(TelekineticSigilName);
             return "Your next round starts with a Telekinetic Sigil in the power-up bank. Daub to charge it.";
         });
+        AddBetaQaButton(panel.transform, "Daily XP: Switch Full / Reduced", -180f, -144f, returnToMap, () =>
+        {
+            int fullRounds = EconomyTuning.Current.PlayerLevels.DailyFullXpRounds;
+            bool useUp = rewards.RoundsToday < fullRounds;
+            rewards.SetRoundsToday(useUp ? fullRounds : 0);
+            return useUp ? "Today's full-XP rounds are used up. Your next round earns reduced XP." : "Full-XP rounds reset for today.";
+        });
         AddBetaQaButton(panel.transform, "Next Power-Up: Wild Sigil", 180f, -144f, returnToMap, () =>
         {
             QueuePowerUpForTesting("Wild Sigil");

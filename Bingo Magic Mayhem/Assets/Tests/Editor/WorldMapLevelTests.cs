@@ -26,6 +26,7 @@ public sealed class WorldMapLevelTests
     [TearDown]
     public void TearDown()
     {
+        BingoRewardTracker.DayClock = () => DateTime.UtcNow;
         UnityEngine.Object.DestroyImmediate(host);
         DurablePrefs.ResetForTests(Path.Combine(Path.GetTempPath(), "BingoMagicMayhemTests", Guid.NewGuid().ToString("N")));
         if (Directory.Exists(root))
@@ -92,6 +93,30 @@ public sealed class WorldMapLevelTests
         rewards.ResetRound();
         rewards.AddXp(100000);
         Assert.AreEqual(3, rewards.CurrentLevel, "the next round may give the next level, and only that one");
+    }
+
+    [Test]
+    public void RoundsAfterTheDailyLimitEarnHalfXpUntilTheNextDay()
+    {
+        BingoRewardTracker.DayClock = () => new DateTime(2026, 12, 31, 20, 0, 0, DateTimeKind.Utc);
+        BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
+        for (int round = 1; round <= 40; round++)
+        {
+            rewards.BeginRound();
+            Assert.AreEqual(1f, rewards.RoundXpShare, $"round {round}"); Assert.AreEqual(round == 40, rewards.NextRoundHasReducedXp, "the lobby warns before round 41");
+        }
+
+        BingoRewardTracker reloaded = new BingoRewardTracker(new BingoRoomRules());
+        reloaded.Load();
+        reloaded.BeginRound();
+        Assert.AreEqual(0.5f, reloaded.RoundXpShare, "the count survives a restart");
+        StringAssert.Contains("back in 4h", reloaded.GetReducedXpNoteText());
+
+        BingoRewardTracker.DayClock = () => new DateTime(2027, 1, 1, 0, 5, 0, DateTimeKind.Utc);
+        Assert.AreEqual(0.5f, reloaded.RoundXpShare, "a round keeps its share to the end");
+        reloaded.BeginRound();
+        Assert.AreEqual(1f, reloaded.RoundXpShare);
+        Assert.AreEqual(1, reloaded.RoundsToday);
     }
 
     [Test]

@@ -289,5 +289,9 @@ public sealed class EconomyTuning
         public int FirstLevelXp = 2000;
         public int XpStepPerLevel = 370;
         public int XpGrowthPerLevelSquared = 0;
+        // Rounds each day that pay full XP (about 2.5 hours of play); later rounds that day pay the lower percentage.
+        // Only XP changes. The day rolls over at midnight UTC, like the other daily limits.
+        public int DailyFullXpRounds = 40;
+        public int XpPercentAfterDailyRounds = 50;
     }
 }

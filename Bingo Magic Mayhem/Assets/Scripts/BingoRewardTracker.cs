@@ -7,6 +7,8 @@ public sealed class BingoRewardTracker
     private const string LevelCurveBaseKey = "BMM.Rewards.LevelCurveBase";
     private const string LevelCurveStepKey = "BMM.Rewards.LevelCurveStep";
     private const string LevelCurveGrowthKey = "BMM.Rewards.LevelCurveGrowth";
+    private const string DailyRoundsKey = "BMM.Rewards.DailyRounds";
+    private const string DailyRoundsDateKey = "BMM.Rewards.DailyRoundsDate";
     // The curve used before it was saved with the player's XP (up to tester 0.1.20).
     private const int OriginalBaseLevelXp = 100;
     private const int OriginalLevelXpStep = 50;
@@ -21,6 +23,17 @@ public sealed class BingoRewardTracker
     public int RoomBingosClaimed { get; private set; }
     public int SimulatedBingosClaimed { get; private set; }
     public int NextSimulatedBingoCall { get; private set; } = 14;
+
+    // Test hook for the daily round count.
+    public static System.Func<System.DateTime> DayClock = () => System.DateTime.UtcNow;
+    private static string Today => DayClock().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    private static int DailyFullXpRounds => EconomyTuning.Current.PlayerLevels.DailyFullXpRounds;
+
+    // Rounds started today, and whether the current round is past the daily full-XP rounds.
+    public int RoundsToday => DurablePrefs.GetString(DailyRoundsDateKey, "") == Today ? DurablePrefs.GetInt(DailyRoundsKey, 0) : 0;
+    public bool RoundHasReducedXp { get; private set; }
+    public bool NextRoundHasReducedXp => RoundsToday >= DailyFullXpRounds;
+    public float RoundXpShare => RoundHasReducedXp ? EconomyTuning.Current.PlayerLevels.XpPercentAfterDailyRounds / 100f : 1f;
 
     private readonly BingoRoomRules rules;
 
@@ -71,6 +84,9 @@ public sealed class BingoRewardTracker
         RoundXp = 0;
         RoundStartLevel = 1;
         DurablePrefs.DeleteKey(PlayerXpKey);
+        DurablePrefs.DeleteKey(DailyRoundsKey);
+        DurablePrefs.DeleteKey(DailyRoundsDateKey);
+        RoundHasReducedXp = false;
         DurablePrefs.Save();
     }
 
@@ -81,6 +97,32 @@ public sealed class BingoRewardTracker
         RoomBingosClaimed = 0;
         SimulatedBingosClaimed = 0;
         NextSimulatedBingoCall = 14;
+    }
+
+    // Called once when a paid round starts. A round keeps its XP share to the end, even past midnight.
+    public void BeginRound()
+    {
+        ResetRound();
+        SetRoundsToday(RoundsToday + 1);
+        RoundHasReducedXp = RoundsToday > DailyFullXpRounds;
+    }
+
+    public void SetRoundsToday(int rounds)
+    {
+        DurablePrefs.SetString(DailyRoundsDateKey, Today);
+        DurablePrefs.SetInt(DailyRoundsKey, Mathf.Max(0, rounds));
+        DurablePrefs.Save();
+    }
+
+    public string GetReducedXpNoteText()
+    {
+        int hours = Mathf.Max(1, Mathf.CeilToInt((float)(DayClock().Date.AddDays(1) - DayClock()).TotalHours));
+        return $"Today's {DailyFullXpRounds} full-XP rounds are used. Rounds now earn {EconomyTuning.Current.PlayerLevels.XpPercentAfterDailyRounds}% XP. Full XP is back in {hours}h.";
+    }
+
+    public string GetDailyXpText()
+    {
+        return NextRoundHasReducedXp ? GetReducedXpNoteText() : $"Full-XP rounds today: {RoundsToday}/{DailyFullXpRounds}";
     }
 
     public void AddXp(int amount)

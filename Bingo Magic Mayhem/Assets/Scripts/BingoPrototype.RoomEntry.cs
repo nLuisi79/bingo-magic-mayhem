@@ -64,9 +64,16 @@ public partial class BingoPrototype
 
         string pickTitle = IsBlackoutRoom() ? "Pick Cards for Blackout" : "Pick Cards to Play";
         CreateAnchoredText(contentRoot, pickTitle, 44, FontStyle.Bold, new Color(1f, 0.94f, 0.72f), 1180, 58, 0f, -78f);
-        if (IsBlackoutRoom())
+        string pickNote = IsBlackoutRoom() ? "Daub every playable square on a card to earn one wheelspin." : string.Empty;
+        if (rewards.NextRoundHasReducedXp)
         {
-            CreateAnchoredText(contentRoot, "Daub every playable square on a card to earn one wheelspin.", 22, FontStyle.Bold, new Color(0.86f, 0.9f, 1f), 980, 32, 0f, -120f);
+            // Shown before the player spends mana on a round that pays less XP.
+            pickNote = $"{pickNote} {rewards.GetReducedXpNoteText()}".Trim();
+        }
+
+        if (pickNote.Length > 0)
+        {
+            CreateAnchoredText(contentRoot, pickNote, pickNote.Length > 110 ? 17 : 22, FontStyle.Bold, new Color(0.86f, 0.9f, 1f), 1500, 32, 0f, -120f);
         }
 
         CreateCardOptionAnchored(1, -570f, -252f);

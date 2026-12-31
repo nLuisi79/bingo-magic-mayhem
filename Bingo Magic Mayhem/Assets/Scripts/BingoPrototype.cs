@@ -733,7 +733,7 @@ public partial class BingoPrototype : MonoBehaviour
         powerUpAssistedMarks = 0;
         powerUps.ClairvoyanceActive = inventory.HasActiveClairvoyance();
         powerUps.ResetRound();
-        rewards.ResetRound();
+        rewards.BeginRound();
         GenerateCards(selectedCardCount);
         cellRewards.GenerateForCards(playerCards, selectedCardCount, manaBetPerCard, GetActiveProgression());
         BeginPrototypeAuthoritativeRoundMirror();

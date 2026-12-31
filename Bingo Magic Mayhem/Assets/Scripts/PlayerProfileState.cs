@@ -15,6 +15,7 @@ public sealed class PlayerProfileState
         string rankTitle,
         string levelProgressText,
         string nextRankHintText,
+        string dailyXpText,
         IReadOnlyList<ProfileInventoryLine> inventoryLines)
     {
         Mana = mana;
@@ -29,6 +30,7 @@ public sealed class PlayerProfileState
         RankTitle = rankTitle;
         LevelProgressText = levelProgressText;
         NextRankHintText = nextRankHintText;
+        DailyXpText = dailyXpText;
         InventoryLines = inventoryLines;
     }
 
@@ -44,6 +46,7 @@ public sealed class PlayerProfileState
     public string RankTitle { get; private set; }
     public string LevelProgressText { get; private set; }
     public string NextRankHintText { get; private set; }
+    public string DailyXpText { get; private set; }
     public IReadOnlyList<ProfileInventoryLine> InventoryLines { get; private set; }
 
     public static PlayerProfileState FromPrototype(PlayerInventoryState inventory, BingoRewardTracker rewards)
@@ -77,6 +80,7 @@ public sealed class PlayerProfileState
             rewards.GetRankTitle(),
             rewards.GetLevelProgressText(),
             rewards.GetNextRankHintText(),
+            rewards.GetDailyXpText(),
             lines);
     }
 }
