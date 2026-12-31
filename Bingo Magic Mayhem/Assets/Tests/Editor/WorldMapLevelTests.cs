@@ -51,11 +51,11 @@ public sealed class WorldMapLevelTests
     [Test]
     public void LevelsStartQuickAndGetMuchSlower()
     {
-        Assert.AreEqual(2500, XpNeededAt(3, 2000 + 2250));
-        Assert.AreEqual(6750, XpNeededAt(20, 80750));
-        Assert.AreEqual(14250, XpNeededAt(50, 392000));
-        // Benchmark: 6 years of daily play (about 10,000 XP a day) reaches Level 417.
-        Assert.AreEqual(106000, XpNeededAt(417, 22412000));
+        Assert.AreEqual(2740, XpNeededAt(3, 2000 + 2370));
+        Assert.AreEqual(9030, XpNeededAt(20, 101270));
+        Assert.AreEqual(20130, XpNeededAt(50, 533120));
+        // Benchmark: 6 years of daily play (about 15,000 XP a day) reaches Level 417.
+        Assert.AreEqual(155920, XpNeededAt(417, 32770400));
     }
 
     private static int XpNeededAt(int level, int totalXp)
@@ -86,8 +86,8 @@ public sealed class WorldMapLevelTests
         }
 
         Assert.AreEqual(2, rewards.CurrentLevel);
-        Assert.AreEqual(4249, rewards.PlayerXp, "held just short of level 3");
-        Assert.AreEqual(4249 - 1990, rewards.RoundXp, "the summary shows the XP really earned");
+        Assert.AreEqual(4369, rewards.PlayerXp, "held just short of level 3");
+        Assert.AreEqual(4369 - 1990, rewards.RoundXp, "the summary shows the XP really earned");
 
         rewards.ResetRound();
         rewards.AddXp(100000);
@@ -113,7 +113,7 @@ public sealed class WorldMapLevelTests
         BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
         rewards.Load();
         Assert.AreEqual(20, rewards.CurrentLevel);
-        Assert.AreEqual(6750 / 2, rewards.XpIntoCurrentLevel);
+        Assert.AreEqual(9030 / 2, rewards.XpIntoCurrentLevel);
     }
 
     [Test]
@@ -124,8 +124,8 @@ public sealed class WorldMapLevelTests
         BingoRewardTracker rewards = new BingoRewardTracker(new BingoRoomRules());
         rewards.Load();
         Assert.AreEqual(20, rewards.CurrentLevel);
-        Assert.AreEqual(6750, rewards.XpForCurrentLevel);
-        Assert.AreEqual(6750 / 2, rewards.XpIntoCurrentLevel);
+        Assert.AreEqual(9030, rewards.XpForCurrentLevel);
+        Assert.AreEqual(9030 / 2, rewards.XpIntoCurrentLevel);
         Assert.IsFalse(rewards.LeveledUpThisRound);
 
         // Loading again must not convert a second time.
@@ -159,7 +159,7 @@ public sealed class WorldMapLevelTests
     [Test]
     public void TheProfileShowsTheRankAndTheNextOne()
     {
-        BingoRewardTracker rewards = TrackerWithXp(80750);
+        BingoRewardTracker rewards = TrackerWithXp(101270);
         Assert.AreEqual(20, rewards.CurrentLevel);
         PlayerProfileState profile = PlayerProfileState.FromPrototype(new PlayerInventoryState(), rewards);
         Assert.AreEqual("Apprentice", profile.RankTitle);

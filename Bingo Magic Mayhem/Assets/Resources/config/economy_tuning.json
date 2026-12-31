@@ -101,7 +101,7 @@
     },
     "PlayerLevels": {
         "FirstLevelXp": 2000,
-        "XpStepPerLevel": 250,
+        "XpStepPerLevel": 370,
         "XpGrowthPerLevelSquared": 0
     },
     "PlayerRanks": [

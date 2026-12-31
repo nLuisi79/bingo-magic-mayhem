@@ -283,11 +283,11 @@ public sealed class EconomyTuning
     {
         // XP to finish a level = FirstLevelXp + XpStepPerLevel * n + XpGrowthPerLevelSquared * n * n, where n is levels
         // already finished. Tuned to the product owner's benchmark: about 6 years of daily play to reach Level 417, and
-        // even the first level takes more than one game (assumes 10 rounds a day at about 1,000 XP each).
+        // even the first level takes more than one game (assumes 15 rounds, about an hour, a day at about 1,000 XP each).
         // Changing these is safe for saves: BingoRewardTracker keeps every player's level.
         // TODO(product): draft values; the final XP curve is open (Docs/OPEN_DECISIONS.md).
         public int FirstLevelXp = 2000;
-        public int XpStepPerLevel = 250;
+        public int XpStepPerLevel = 370;
         public int XpGrowthPerLevelSquared = 0;
     }
 }

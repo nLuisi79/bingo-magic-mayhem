@@ -8,7 +8,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 
 - Final mana economy scale.
 - Final crystal economy scale.
-- Final XP curve and level rewards. Direction set by the product owner (2026-12-31): the first levels go quickly, then each takes longer. Benchmark: about 6 years of daily play to reach Level 417. Draft: 2,000 XP plus 250 for each level already finished (`PlayerLevels` in `economy_tuning.json`), assuming about 10,000 XP a day. A level then takes 2 to 3 games at the start, about 1.5 days at 50 and about 11 days at 417. Changing the curve keeps every player's level.
+- Final XP curve and level rewards. Direction set by the product owner (2026-12-31): the first levels go quickly, then each takes longer. Benchmark: about 6 years of daily play to reach Level 417. Draft: 2,000 XP plus 370 for each level already finished (`PlayerLevels` in `economy_tuning.json`), assuming 15 rounds (about an hour) a day at about 1,000 XP each. A level then takes 2 to 3 games at the start, about 1.3 days at 50 and about 10 days at 417. Some players play 8 to 10 hours a day and would reach 417 in about 7 months; whether XP should slow down after many rounds in a day is open. Changing the curve keeps every player's level.
 - Which rewards the rank bonus (2% to 50%, `LOCKED_DECISIONS.md`) boosts. The older draft suggested Daily Bonus mana, Daily Spin mana, the Mana Cauldron and level-up rewards, and never odds, jackpots, cards or ingredients. Not applied yet.
 - Final promotion of `11_RANK_REWARDS_V0.1.md` from working draft to locked rank reward data.
 - Final rank-up chest power-up quantities, Clairvoyance durations, star frequency, cosmetic unlocks, card gift/trade eligibility, rounding rules, and implementation timing.
