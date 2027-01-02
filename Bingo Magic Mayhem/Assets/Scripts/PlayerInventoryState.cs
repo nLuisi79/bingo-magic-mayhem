@@ -1369,6 +1369,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return false;
         }
 
+        lastAwardedAlbumCards.Clear(); // the reveal shows only this restore's card pack
         SpendActiveRoomIngredientSet();
         ActiveRoomRestored = true;
         DurablePrefs.SetInt(GetRoomRestoreKey(RealmContentCatalog.ActivePrototypeRoom), 1);

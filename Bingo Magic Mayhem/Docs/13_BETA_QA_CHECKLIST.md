@@ -72,6 +72,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 
 - Complete enough progress to restore a room using test controls if needed.
 - Confirm restoring Room 1 unlocks Room 2.
+- After the potion celebration, confirm Continue opens the card pack and shows the card, then returns to the map.
 - Confirm restored rooms remain replayable.
 - Confirm final room completion unlocks the next realm's first room only.
 

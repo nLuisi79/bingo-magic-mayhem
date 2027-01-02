@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public partial class BingoPrototype
 {
     private const string PotionRestoredModalName = "PotionRestoredModal"; // "Modal" lets the back button press Continue
+    private const string PotionCardPackModalName = "PotionCardPackModal";
     private Sprite softGlowSprite;
 
     // ---- Round summary ----
@@ -137,10 +138,24 @@ public partial class BingoPrototype
         next.onClick.AddListener(() =>
         {
             next.interactable = false;
+            if (givesCardPack && inventory.LastAwardedAlbumCards.Count > 0)
+            {
+                ShowPotionCardPack(onContinue);
+                return;
+            }
+
             onContinue();
         });
         AddPopIn(sequence, next.gameObject, 1f);
         sequence.AddCue(1f, () => next.interactable = true);
+    }
+
+    // Opens the restore's card pack. Covers the whole screen; the next screen clears it away.
+    private void ShowPotionCardPack(System.Action onContinue)
+    {
+        GameObject modal = CreateAnchoredPanel(contentRoot, PotionCardPackModalName, new Color(0.05f, 0.02f, 0.12f, 1f), 12000f, 12000f, 0f, 0f);
+        modal.transform.SetAsLastSibling();
+        BuildCardRevealPanel(modal.transform, 0f, inventory.LastAwardedAlbumCards, onContinue);
     }
 
     private Text CreatePotionRewardTile(Transform parent, string label, string value, float x)

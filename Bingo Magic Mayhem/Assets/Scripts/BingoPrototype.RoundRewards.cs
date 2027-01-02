@@ -170,8 +170,13 @@ public partial class BingoPrototype
         }
 
         EnsureRoundEndBlocker(root);
+        BuildCardRevealPanel(root, -84f, cards, ContinueAfterCardReveal);
+    }
+
+    private void BuildCardRevealPanel(Transform root, float y, IReadOnlyList<AwardedAlbumCardRecord> cards, System.Action onContinue)
+    {
         BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.CardReveal);
-        GameObject panel = CreateAnchoredPanel(root, "CardReveal", new Color(0.035f, 0.018f, 0.07f, 0.985f), 1320, 680, 0f, -84f);
+        GameObject panel = CreateAnchoredPanel(root, "CardReveal", new Color(0.035f, 0.018f, 0.07f, 0.985f), 1320, 680, 0f, y);
         Color gold = new Color(1f, 0.9f, 0.32f);
         Text titleText = CreateAnchoredText(panel.transform, string.Empty, 44, FontStyle.Bold, gold, 980, 58, 0f, 286f);
         Text subtitleText = CreateAnchoredText(panel.transform, string.Empty, 19, FontStyle.Bold, new Color(0.86f, 0.84f, 0.94f), 920, 30, 0f, 238f);
@@ -186,7 +191,7 @@ public partial class BingoPrototype
 
         panelView.ResetRuntimeBindings();
         panelView.Initialize(titleText, subtitleText, overflowText, continueButton);
-        panelView.ContinueRequested += ContinueAfterCardReveal;
+        panelView.ContinueRequested += onContinue;
 
         int visibleCount = Mathf.Min(cards.Count, 5);
         panelView.Apply(new CardRevealPanelDisplayModel

@@ -68,6 +68,17 @@ public sealed class BetaQaResetTests
     }
 
     [Test]
+    public void RestoringAPotionHandsOverOnlyItsOwnCardPackToReveal()
+    {
+        inventory.AddInventoryReward("Regular Card", 2); // left over from something earlier
+        inventory.DevFillActiveRoomIngredients();
+
+        Assert.IsTrue(inventory.TryRestoreActiveRoom());
+
+        Assert.AreEqual(1, inventory.LastAwardedAlbumCards.Count);
+    }
+
+    [Test]
     public void ARestoredRoomBrewsAgainForASmallerReward()
     {
         inventory.DevFillActiveRoomIngredients();
