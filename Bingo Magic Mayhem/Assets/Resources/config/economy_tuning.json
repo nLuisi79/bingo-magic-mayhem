@@ -104,7 +104,13 @@
         "XpStepPerLevel": 370,
         "XpGrowthPerLevelSquared": 0,
         "DailyFullXpRounds": 40,
-        "XpPercentAfterDailyRounds": 50
+        "XpPercentAfterDailyRounds": 50,
+        "PrizeManaBase": 100,
+        "PrizeManaPerLevel": 10,
+        "PrizeCrystals": 5,
+        "PrizeLevelsPerExtraCrystal": 30,
+        "PrizePowerUps": 1,
+        "PrizeLevelsPerExtraPowerUp": 200
     },
     "PlayerRanks": [
         { "StartLevel": 1, "Title": "Novice", "BonusPercent": 0, "DailyMana": 0, "FriendManaPerDay": 3, "CardGiftsPerDay": 0, "GiftMana": 0, "GiftCrystals": 0, "GiftPowerUps": 0, "Look": "Starter avatar" },

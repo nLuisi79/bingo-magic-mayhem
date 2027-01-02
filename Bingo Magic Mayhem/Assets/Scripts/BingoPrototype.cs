@@ -316,6 +316,7 @@ public partial class BingoPrototype : MonoBehaviour
         EnsureUiHost();
         BuildWorldMapUi();
         prototypeStateLoaded = true;
+        ShowWaitingLevelUpsOnWorldMap();
     }
 
     private async Task InitializeInfrastructureAsync()

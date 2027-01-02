@@ -241,6 +241,7 @@ The table lives in `PlayerRanks` in `economy_tuning.json`. The bonus boosts Dail
   - Daily Comfort: small capped boosts to safe daily/account rewards.
   - Social Help Capacity: more ingredient help capacity and later card gift/trade capacity.
   - Rank-Up Chest: a one-time celebration reward when entering a new rank band.
+- Every level-up and rank-up gets its own celebration: the new level in large numbers, the prize, and one Collect button (product owner, 2027-01-01, from a reference game). The prize is mana, crystals and power-ups, with no card pack; a rank-up adds the rank gift. Amounts are drafts in `PlayerLevels` in `economy_tuning.json`.
 - Perks requested by the product owner (2027-01-01): new avatars and frames, a one-time rank-up gift of mana, power-ups and crystals, daily mana, bigger daily spin and trail rewards, more friend mana a day, more card gifts a day, bigger album rewards, and extra on purchases. Amounts are drafts in `11_RANK_REWARDS_V0.1.md`.
 - Rank benefits should stay readable and limited; not every rank needs to touch every system.
 - Rank must not improve core gameplay odds, jackpot odds, jackpot values, rare-card odds, ingredient drop odds, trade value, Coven/event competitive scoring, or room/realm progression requirements.

@@ -142,7 +142,7 @@ public partial class BingoPrototype
     private string BuildRoundRankSummary(RewardPreview preview)
     {
         return IsRoundRankUp(preview)
-            ? $"{BingoRewardTracker.GetRankTitleForLevel(preview.EndLevel)}\nGift in your profile"
+            ? $"{BingoRewardTracker.GetRankTitleForLevel(preview.EndLevel)}\nLevel {preview.EndLevel}"
             : $"Level {preview.EndLevel}\n{preview.LevelProgressText}";
     }
 
@@ -439,21 +439,19 @@ public partial class BingoPrototype
             pendingRewardPreview = null;
         }
 
-        rewardPreviewShown = false;
-        if (inventory.LastAwardedAlbumCards.Count > 0)
+        // rewardPreviewShown stays on through the celebration: the round is over until the player leaves this screen.
+        cardRevealShouldShowJackpotSpins = shouldShowJackpotSpins;
+        ShowWaitingLevelUps(() =>
         {
-            cardRevealShouldShowJackpotSpins = shouldShowJackpotSpins;
-            ShowCardReveal(inventory.LastAwardedAlbumCards);
-            return;
-        }
+            rewardPreviewShown = false;
+            if (inventory.LastAwardedAlbumCards.Count > 0)
+            {
+                ShowCardReveal(inventory.LastAwardedAlbumCards);
+                return;
+            }
 
-        if (shouldShowJackpotSpins && inventory.PendingJackpotSpins > 0)
-        {
-            BuildJackpotSpinUi();
-            return;
-        }
-
-        BuildLobbyUi();
+            ContinueAfterCardReveal();
+        });
     }
 
     private void ContinueAfterCardReveal()

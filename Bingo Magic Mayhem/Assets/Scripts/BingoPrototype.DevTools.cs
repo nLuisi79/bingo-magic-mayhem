@@ -719,7 +719,13 @@ public partial class BingoPrototype
             return "Your next round starts with a Wild Sigil in the power-up bank. Daub to charge it.";
         });
 
-        AddBetaQaButton(panel.transform, "Jump to Next Rank", 0f, -198f, returnToMap, () =>
+        AddBetaQaButton(panel.transform, "Level Up Now", -180f, -198f, returnToMap, () =>
+        {
+            JumpToLevelForTesting(rewards.CurrentLevel + 1);
+            return "Level up shown on the world map.";
+        });
+
+        AddBetaQaButton(panel.transform, "Jump to Next Rank", 180f, -198f, returnToMap, () =>
         {
             EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
             int next = BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel) + 1;
@@ -728,8 +734,8 @@ public partial class BingoPrototype
                 return "Already at the top rank.";
             }
 
-            rewards.SetLevelForTesting(ranks[next].StartLevel);
-            return $"Now {ranks[next].Title}, level {ranks[next].StartLevel}. The rank gift is in your profile.";
+            JumpToLevelForTesting(ranks[next].StartLevel);
+            return "Rank up shown on the world map.";
         });
 
         Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), 0f, -252f);
@@ -739,7 +745,23 @@ public partial class BingoPrototype
     private void AddBetaQaButton(Transform parent, string label, float x, float y, bool returnToMap, System.Func<string> action)
     {
         Button button = CreateAnchoredButton(parent, label, 17, 320, 46, new Color(0.2f, 0.16f, 0.42f), x, y);
-        button.onClick.AddListener(() => BuildBetaQaResetsUi(returnToMap, action()));
+        button.onClick.AddListener(() =>
+        {
+            string result = action();
+            if (inventory.GetWaitingLevelPrize() == 0) // a level jump goes straight to its celebration
+            {
+                BuildBetaQaResetsUi(returnToMap, result);
+            }
+        });
+    }
+
+    // Pays only the level jumped to, not every level skipped on the way.
+    private void JumpToLevelForTesting(int level)
+    {
+        rewards.SetLevelForTesting(level);
+        inventory.SetLevelPrizePaid(level - 1);
+        BuildWorldMapUi();
+        ShowWaitingLevelUpsOnWorldMap();
     }
 
     private void ResetSocialDailyLimitsForTesting()

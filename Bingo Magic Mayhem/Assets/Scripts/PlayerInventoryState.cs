@@ -212,6 +212,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     {
         IsLoaded = true;
         MigrateRoomKeysToIds();
+        StartLevelPrizesIfNew();
         Mana =DurablePrefs.GetInt(SavePrefix + "Mana", Mana);
         Crystals = DurablePrefs.GetInt(SavePrefix + "Crystals", Crystals);
         ClairvoyanceMinutes = DurablePrefs.GetInt(SavePrefix + "ClairvoyanceMinutes", ClairvoyanceMinutes);
@@ -582,6 +583,78 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         AddMana(rank.GiftMana);
         AddCrystals(rank.GiftCrystals);
         AwardPowerUpBundle(rank.GiftPowerUps);
+        Save();
+        return true;
+    }
+
+    // ---- Level-up prizes ----
+
+    private const string LevelPrizePaidKey = SavePrefix + "LevelPrizePaid"; // the last level whose prize was collected
+
+    // The level whose prize is waiting, or 0. Saved, so closing the game before collecting does not lose it.
+    public int GetWaitingLevelPrize()
+    {
+        int next = DurablePrefs.GetInt(LevelPrizePaidKey, LevelSource()) + 1;
+        return next <= LevelSource() ? next : 0;
+    }
+
+    // Prizes start with the next level gained: levels reached before prizes existed are not paid back.
+    private void StartLevelPrizesIfNew()
+    {
+        if (!DurablePrefs.HasKey(LevelPrizePaidKey))
+        {
+            SetLevelPrizePaid(LevelSource());
+        }
+    }
+
+    public void SetLevelPrizePaid(int level)
+    {
+        DurablePrefs.SetInt(LevelPrizePaidKey, level);
+        DurablePrefs.Save();
+    }
+
+    // What collecting the waiting level gives. A level that starts a new rank also brings the rank gift.
+    public LevelPrize GetLevelPrize(int level)
+    {
+        EconomyTuning.PlayerLevelSettings tuning = EconomyTuning.Current.PlayerLevels;
+        LevelPrize prize = new LevelPrize
+        {
+            Level = level,
+            RankIndex = BingoRewardTracker.GetRankIndexForLevel(level),
+            Mana = tuning.PrizeManaBase + tuning.PrizeManaPerLevel * level,
+            Crystals = tuning.PrizeCrystals + level / Math.Max(1, tuning.PrizeLevelsPerExtraCrystal),
+            PowerUps = tuning.PrizePowerUps + level / Math.Max(1, tuning.PrizeLevelsPerExtraPowerUp)
+        };
+        prize.IsRankUp = prize.RankIndex > BingoRewardTracker.GetRankIndexForLevel(level - 1);
+        if (prize.IsRankUp && CanClaimRankGift(prize.RankIndex))
+        {
+            EconomyTuning.PlayerRankEntry rank = EconomyTuning.Current.PlayerRanks[prize.RankIndex];
+            prize.Mana += rank.GiftMana;
+            prize.Crystals += rank.GiftCrystals;
+            prize.PowerUps += rank.GiftPowerUps;
+        }
+
+        return prize;
+    }
+
+    public bool TryClaimLevelPrize()
+    {
+        int level = GetWaitingLevelPrize();
+        if (level == 0)
+        {
+            return false;
+        }
+
+        LevelPrize prize = GetLevelPrize(level);
+        DurablePrefs.SetInt(LevelPrizePaidKey, level);
+        if (prize.IsRankUp && CanClaimRankGift(prize.RankIndex))
+        {
+            DurablePrefs.SetInt(RankGiftsClaimedKey, DurablePrefs.GetInt(RankGiftsClaimedKey, 0) | (1 << prize.RankIndex));
+        }
+
+        AddMana(prize.Mana);
+        AddCrystals(prize.Crystals);
+        AwardPowerUpBundle(prize.PowerUps);
         Save();
         return true;
     }
@@ -2417,6 +2490,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.DeleteKey(SavePrefix + "BookOfShadowsPurchased");
         DurablePrefs.DeleteKey(SavePrefix + "JokerWildCards");
         DurablePrefs.DeleteKey(RankGiftsClaimedKey);
+        DurablePrefs.DeleteKey(LevelPrizePaidKey);
+        StartLevelPrizesIfNew();
         DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonIndex");
         DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonNotice");
         DurablePrefs.DeleteKey(SavePrefix + "DailyBonusStreak");

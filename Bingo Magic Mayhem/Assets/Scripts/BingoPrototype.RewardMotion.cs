@@ -198,7 +198,7 @@ public partial class BingoPrototype
         sequence.Add(delay, 0.75f, progress => holder.transform.localScale = Vector3.one * Mathf.Lerp(0.75f, 1f, UiMotion.Pop(progress)));
     }
 
-    private void AddPotionSparkles(UiSequence sequence, Transform parent, float delay)
+    private void AddPotionSparkles(UiSequence sequence, Transform parent, float delay, float y = 70f)
     {
         const int count = 16;
         Color[] colors =
@@ -214,12 +214,12 @@ public partial class BingoPrototype
             Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             float distance = 230f + index % 3 * 60f;
             Color color = colors[index % colors.Length];
-            Image sparkle = CreateSoftGlow(parent, "PotionSparkle", Color.clear, 34f + index % 4 * 10f, 0f, 70f);
+            Image sparkle = CreateSoftGlow(parent, "PotionSparkle", Color.clear, 34f + index % 4 * 10f, 0f, y);
             RectTransform rect = sparkle.rectTransform;
             sequence.Add(delay + index % 4 * 0.05f, 1f, progress =>
             {
                 float travel = 1f - (1f - progress) * (1f - progress);
-                rect.anchoredPosition = new Vector2(0f, 70f) + direction * (distance * travel);
+                rect.anchoredPosition = new Vector2(0f, y) + direction * (distance * travel);
                 sparkle.color = new Color(color.r, color.g, color.b, Mathf.Sin(progress * Mathf.PI));
             });
         }

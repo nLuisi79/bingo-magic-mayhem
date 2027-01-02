@@ -107,7 +107,7 @@ Authority rule: locked docs and current handoffs win over older v0.1 docs and ar
 - The comfort bonus should not apply to bingo odds, jackpot odds or values, rare/Gilded/Ancient card odds, ingredient drop odds, trade value, duplicate market value, Coven/event scoring, or room/realm progression requirements.
 - Coven ingredient wish-list request quantity remains 10 total per 48-hour refresh; rank should affect help sent per day, not how much a player can request.
 - Rank-up chest content categories are narrowed to power-ups, Clairvoyance, and infrequent stars; exact quantities, durations, star frequency, cosmetic unlocks, card gift/trade eligibility, rounding rules, and implementation timing remain open.
-- Level-up screen structure is locked, but exact per-level values remain open.
+- Level-up screen and prize: see Player Ranks in `LOCKED_DECISIONS.md` and the draft amounts in `OPEN_DECISIONS.md`.
 
 ## Realm, Room, and Restoration
 

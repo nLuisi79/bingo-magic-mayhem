@@ -302,5 +302,13 @@ public sealed class EconomyTuning
         // Only XP changes. The day rolls over at midnight UTC, like the other daily limits.
         public int DailyFullXpRounds = 40;
         public int XpPercentAfterDailyRounds = 50;
+        // Prize for every level gained: mana, crystals and power-ups, each growing slowly with the level.
+        // TODO(product): draft amounts (Docs/OPEN_DECISIONS.md).
+        public int PrizeManaBase = 100;
+        public int PrizeManaPerLevel = 10;
+        public int PrizeCrystals = 5;
+        public int PrizeLevelsPerExtraCrystal = 30;
+        public int PrizePowerUps = 1;
+        public int PrizeLevelsPerExtraPowerUp = 200;
     }
 }
