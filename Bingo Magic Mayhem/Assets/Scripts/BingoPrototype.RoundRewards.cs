@@ -94,14 +94,17 @@ public partial class BingoPrototype
     // Round end: the reward panel's Collect (then the card reveal's Continue) must be the only thing a player can tap.
     // Without this, a tap beside the panel reached the cards behind it, rebuilt the card screen and wiped the panel,
     // leaving the player on a finished round with no way out. The blocker covers the whole screen, edges included.
-    private void EnsureRoundEndBlocker(Transform root)
+    private GameObject EnsureRoundEndBlocker(Transform root, float dim = 0.45f)
     {
         Transform existing = root.Find(RoundEndBlockerName);
         GameObject blocker = existing != null ? existing.gameObject : CreateAnchoredPanel(root, RoundEndBlockerName, new Color(0f, 0f, 0f, 0.45f), 12000f, 12000f, 0f, 0f);
         LayoutElement layout = blocker.GetComponent<LayoutElement>() ?? blocker.AddComponent<LayoutElement>();
         layout.ignoreLayout = true;
-        blocker.GetComponent<Image>().raycastTarget = true;
+        Image blockerImage = blocker.GetComponent<Image>();
+        blockerImage.color = new Color(0f, 0f, 0f, dim);
+        blockerImage.raycastTarget = true;
         blocker.transform.SetAsLastSibling(); // the panel created next sits on top of it
+        return blocker;
     }
 
     // True from the moment the reward panel appears until the player leaves the card screen.

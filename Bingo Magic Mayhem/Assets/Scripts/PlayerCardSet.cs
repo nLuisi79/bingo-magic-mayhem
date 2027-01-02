@@ -210,72 +210,51 @@ public sealed class PlayerCardSet
         targetMarks[2, 2] = true;
     }
 
+    // Each finished line on the card (x = row, y = column): rows, then columns, then the two diagonals.
+    public List<List<Vector2Int>> GetCompletedLines(int cardIndex)
+    {
+        return cardIndex >= 0 && cardIndex < Marks.Count ? FindCompletedLines(Marks[cardIndex]) : new List<List<Vector2Int>>();
+    }
+
     private static int CountCompletedLines(bool[,] marks, HashSet<string> winningCells)
     {
-        int completedLines = 0;
-
-        for (int row = 0; row < BingoRoomRules.BoardSize; row++)
+        List<List<Vector2Int>> lines = FindCompletedLines(marks);
+        foreach (List<Vector2Int> line in lines)
         {
-            bool complete = true;
-            for (int column = 0; column < BingoRoomRules.BoardSize; column++)
+            foreach (Vector2Int cell in line)
             {
-                complete &= marks[row, column];
+                winningCells.Add(GetCellKey(cell.x, cell.y));
             }
+        }
 
-            if (complete)
+        return lines.Count;
+    }
+
+    private static List<List<Vector2Int>> FindCompletedLines(bool[,] marks)
+    {
+        const int size = BingoRoomRules.BoardSize;
+        List<List<Vector2Int>> lines = new List<List<Vector2Int>>();
+        for (int line = 0; line < size * 2 + 2; line++)
+        {
+            List<Vector2Int> cells = new List<Vector2Int>();
+            for (int step = 0; step < size; step++)
             {
-                completedLines++;
-                for (int column = 0; column < BingoRoomRules.BoardSize; column++)
+                Vector2Int cell = line < size ? new Vector2Int(line, step)
+                    : line < size * 2 ? new Vector2Int(step, line - size)
+                    : line == size * 2 ? new Vector2Int(step, step)
+                    : new Vector2Int(step, size - 1 - step);
+                if (marks[cell.x, cell.y])
                 {
-                    winningCells.Add(GetCellKey(row, column));
+                    cells.Add(cell);
                 }
             }
-        }
 
-        for (int column = 0; column < BingoRoomRules.BoardSize; column++)
-        {
-            bool complete = true;
-            for (int row = 0; row < BingoRoomRules.BoardSize; row++)
+            if (cells.Count == size)
             {
-                complete &= marks[row, column];
-            }
-
-            if (complete)
-            {
-                completedLines++;
-                for (int row = 0; row < BingoRoomRules.BoardSize; row++)
-                {
-                    winningCells.Add(GetCellKey(row, column));
-                }
+                lines.Add(cells);
             }
         }
 
-        bool leftToRight = true;
-        bool rightToLeft = true;
-        for (int index = 0; index < BingoRoomRules.BoardSize; index++)
-        {
-            leftToRight &= marks[index, index];
-            rightToLeft &= marks[index, BingoRoomRules.BoardSize - 1 - index];
-        }
-
-        if (leftToRight)
-        {
-            completedLines++;
-            for (int index = 0; index < BingoRoomRules.BoardSize; index++)
-            {
-                winningCells.Add(GetCellKey(index, index));
-            }
-        }
-
-        if (rightToLeft)
-        {
-            completedLines++;
-            for (int index = 0; index < BingoRoomRules.BoardSize; index++)
-            {
-                winningCells.Add(GetCellKey(index, BingoRoomRules.BoardSize - 1 - index));
-            }
-        }
-
-        return completedLines;
+        return lines;
     }
 }

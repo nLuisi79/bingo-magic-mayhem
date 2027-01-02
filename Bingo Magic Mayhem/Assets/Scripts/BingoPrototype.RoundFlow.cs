@@ -160,7 +160,6 @@ public partial class BingoPrototype
         }
 
         rewardPreviewShown = true;
-        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RoundComplete);
         if (!powerUps.ClairvoyanceActive && HasMissedDaubs())
         {
             allCalledVisible = true;
@@ -182,7 +181,11 @@ public partial class BingoPrototype
             statusText.text = preview.GetStatusLine();
         }
 
-        ShowRewardPreview(preview);
+        ShowBingoReview(() =>
+        {
+            BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RoundComplete);
+            ShowRewardPreview(preview);
+        });
     }
 
     private void StartFinalBallCountdown(string reason)

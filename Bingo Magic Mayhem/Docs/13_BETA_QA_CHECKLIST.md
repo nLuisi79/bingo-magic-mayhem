@@ -65,6 +65,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - Start a standard round.
 - Confirm daubs, bingos, reward preview, and round completion still function.
 - Confirm final called ball countdown remains visible.
+- After the countdown, confirm the cards that landed bingos are labelled, their lines light up one at a time, the other cards are dimmed, and See My Rewards opens the round summary. With no bingos the summary opens straight away.
 - Confirm gameplay does not expose Den and Map buttons together in contradiction of the locked navigation model.
 
 ## Room Restoration And Realm Progress
