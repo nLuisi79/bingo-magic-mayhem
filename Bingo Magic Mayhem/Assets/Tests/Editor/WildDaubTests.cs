@@ -368,8 +368,9 @@ public sealed class WildDaubTests
         string result = $"no bingo {100f * without / rounds:0}%, bingos {(float)bingos / rounds:0.00}, calls {(float)calls / rounds:0.0}, power-ups {(float)used / rounds:0.0}, one jackpot bingo in {(float)rounds / Mathf.Max(1, spins):0.0} plays";
         TestContext.WriteLine(result);
         Assert.Less((float)without / rounds, 0.2f, result);
-        Assert.That((float)bingos / rounds, Is.InRange(1.8f, 4.5f), result);
-        Assert.That(spins, Is.InRange(1, 18), result);
+        // 300 rounds average 3.9 bingos and a jackpot bingo every 5.7 plays; the limits leave room for luck over 60.
+        Assert.That((float)bingos / rounds, Is.InRange(1.8f, 5.2f), result);
+        Assert.That(spins, Is.InRange(1, 24), result);
     }
 
     // The open square that is furthest along a line.

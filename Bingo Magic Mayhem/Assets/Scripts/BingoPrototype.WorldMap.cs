@@ -585,6 +585,14 @@ public partial class BingoPrototype
         profileName.resizeTextMaxSize = 48;
         WorldMapTextGradient profileNameGradient = profileName.gameObject.AddComponent<WorldMapTextGradient>();
         profileNameGradient.SetColors(new Color(1f, 0.96f, 0.7f), new Color(0.84f, 0.5f, 0.12f));
+
+        // The whole portrait opens the Witch's Den, the same as the Home button. Clear, and on top so the badge does not block it.
+        GameObject portraitTap = CreateAnchoredPanel(parent, "Avatar Den Button", Color.clear, 194f, 193f, -834f, 419.5f);
+        Image portraitTapImage = portraitTap.GetComponent<Image>();
+        portraitTapImage.raycastTarget = true;
+        Button portraitButton = portraitTap.AddComponent<Button>();
+        portraitButton.targetGraphic = portraitTapImage;
+        portraitButton.onClick.AddListener(BuildPlayerDenUi);
     }
 
     private string GetWorldMapProfileName()
