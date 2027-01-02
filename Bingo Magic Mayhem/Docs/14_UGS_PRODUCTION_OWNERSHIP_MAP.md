@@ -1,5 +1,7 @@
 # UGS Production Ownership Map
 
+> Updated 2027-01-02: the Aura model and its purchase cap are superseded. Rank comes from rank points; see Player Ranks in `LOCKED_DECISIONS.md`.
+
 Last updated: 2026-07-13
 
 Status: production-planning map. This is not a gameplay, economy, reward, rarity, monetization, progression, or Aura/rank lock document.

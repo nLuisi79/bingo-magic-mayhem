@@ -1,5 +1,7 @@
 # Beta 1 Production Readiness
 
+> Updated 2027-01-02: the Aura model and its purchase cap are superseded. Rank comes from rank points; see Player Ranks in `LOCKED_DECISIONS.md`.
+
 Last updated: 2026-07-10
 
 Status: working planning checklist. This is not a gameplay/economy lock document. Use it to decide what must become real enough for Beta 1 and what can remain a labeled placeholder.

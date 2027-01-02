@@ -30,26 +30,28 @@ public sealed class EconomyTuning
     public SocialSettings Social = new SocialSettings();
     public PowerUpSettings PowerUps = new PowerUpSettings();
     public PlayerLevelSettings PlayerLevels = new PlayerLevelSettings();
-    // Rank comes from Level (LOCKED, Docs/LOCKED_DECISIONS.md). Lowest rank first.
+    public RankPointSettings RankPoints = new RankPointSettings();
+    // Rank comes from rank points (LOCKED, Docs/LOCKED_DECISIONS.md). Lowest rank first. StartLevel is the level where
+    // level-ups alone have earned enough points for the rank; other points get a player there sooner, never later.
     // BonusPercent boosts Daily Bonus mana, Daily Spin mana and album rewards; purchases and Enchanted Trail rewards will
     // use it once those exist. It never touches odds, jackpots, drops or trade value (LOCKED).
     // TODO(product): every amount except StartLevel, Title and BonusPercent is a draft (Docs/11_RANK_REWARDS_V0.1.md).
     public PlayerRankEntry[] PlayerRanks =
     {
-        new PlayerRankEntry { StartLevel = 1, Title = "Novice", BonusPercent = 0, DailyMana = 0, FriendManaPerDay = 3, CardGiftsPerDay = 0, GiftMana = 0, GiftCrystals = 0, GiftPowerUps = 0, Look = "Starter avatar" },
-        new PlayerRankEntry { StartLevel = 20, Title = "Apprentice", BonusPercent = 2, DailyMana = 25, FriendManaPerDay = 5, CardGiftsPerDay = 0, GiftMana = 1000, GiftCrystals = 50, GiftPowerUps = 2, Look = "New frame" },
-        new PlayerRankEntry { StartLevel = 50, Title = "Spellbinder", BonusPercent = 4, DailyMana = 50, FriendManaPerDay = 7, CardGiftsPerDay = 1, GiftMana = 2000, GiftCrystals = 75, GiftPowerUps = 3, Look = "New avatar" },
-        new PlayerRankEntry { StartLevel = 90, Title = "Mage", BonusPercent = 5, DailyMana = 75, FriendManaPerDay = 10, CardGiftsPerDay = 1, GiftMana = 3000, GiftCrystals = 100, GiftPowerUps = 4, Look = "New frame" },
-        new PlayerRankEntry { StartLevel = 140, Title = "Thaumaturge", BonusPercent = 10, DailyMana = 100, FriendManaPerDay = 12, CardGiftsPerDay = 1, GiftMana = 4500, GiftCrystals = 150, GiftPowerUps = 5, Look = "New avatar" },
-        new PlayerRankEntry { StartLevel = 200, Title = "Mystic", BonusPercent = 12, DailyMana = 125, FriendManaPerDay = 15, CardGiftsPerDay = 2, GiftMana = 6000, GiftCrystals = 200, GiftPowerUps = 6, Look = "New frame" },
-        new PlayerRankEntry { StartLevel = 275, Title = "Enchanter", BonusPercent = 15, DailyMana = 150, FriendManaPerDay = 18, CardGiftsPerDay = 2, GiftMana = 8000, GiftCrystals = 250, GiftPowerUps = 8, Look = "New avatar" },
-        new PlayerRankEntry { StartLevel = 350, Title = "Wizard", BonusPercent = 20, DailyMana = 200, FriendManaPerDay = 20, CardGiftsPerDay = 2, GiftMana = 10000, GiftCrystals = 300, GiftPowerUps = 10, Look = "New frame" },
-        new PlayerRankEntry { StartLevel = 425, Title = "Spellmaster", BonusPercent = 25, DailyMana = 250, FriendManaPerDay = 25, CardGiftsPerDay = 3, GiftMana = 13000, GiftCrystals = 400, GiftPowerUps = 12, Look = "New avatar" },
-        new PlayerRankEntry { StartLevel = 500, Title = "Archmage", BonusPercent = 30, DailyMana = 300, FriendManaPerDay = 30, CardGiftsPerDay = 3, GiftMana = 16000, GiftCrystals = 500, GiftPowerUps = 15, Look = "New frame" },
-        new PlayerRankEntry { StartLevel = 625, Title = "Grand Archmage", BonusPercent = 35, DailyMana = 350, FriendManaPerDay = 35, CardGiftsPerDay = 3, GiftMana = 20000, GiftCrystals = 650, GiftPowerUps = 18, Look = "New avatar" },
-        new PlayerRankEntry { StartLevel = 775, Title = "Paragon", BonusPercent = 40, DailyMana = 400, FriendManaPerDay = 40, CardGiftsPerDay = 4, GiftMana = 25000, GiftCrystals = 800, GiftPowerUps = 22, Look = "Avatar + frame" },
-        new PlayerRankEntry { StartLevel = 950, Title = "Ascendant", BonusPercent = 45, DailyMana = 450, FriendManaPerDay = 45, CardGiftsPerDay = 4, GiftMana = 30000, GiftCrystals = 1000, GiftPowerUps = 26, Look = "Avatar + frame" },
-        new PlayerRankEntry { StartLevel = 1000, Title = "Sorcerer Supreme", BonusPercent = 50, DailyMana = 500, FriendManaPerDay = 50, CardGiftsPerDay = 5, GiftMana = 50000, GiftCrystals = 1500, GiftPowerUps = 30, Look = "Avatar + frame" },
+        new PlayerRankEntry { StartLevel = 1, Title = "Novice", PointsPerLevel = 100, BonusPercent = 0, DailyMana = 0, FriendManaPerDay = 3, CardGiftsPerDay = 0, GiftMana = 0, GiftCrystals = 0, GiftPowerUps = 0, Look = "Starter avatar" },
+        new PlayerRankEntry { StartLevel = 20, Title = "Apprentice", PointsPerLevel = 110, BonusPercent = 2, DailyMana = 25, FriendManaPerDay = 5, CardGiftsPerDay = 0, GiftMana = 1000, GiftCrystals = 50, GiftPowerUps = 2, Look = "New frame" },
+        new PlayerRankEntry { StartLevel = 50, Title = "Spellbinder", PointsPerLevel = 125, BonusPercent = 4, DailyMana = 50, FriendManaPerDay = 7, CardGiftsPerDay = 1, GiftMana = 2000, GiftCrystals = 75, GiftPowerUps = 3, Look = "New avatar" },
+        new PlayerRankEntry { StartLevel = 90, Title = "Mage", PointsPerLevel = 150, BonusPercent = 5, DailyMana = 75, FriendManaPerDay = 10, CardGiftsPerDay = 1, GiftMana = 3000, GiftCrystals = 100, GiftPowerUps = 4, Look = "New frame" },
+        new PlayerRankEntry { StartLevel = 140, Title = "Thaumaturge", PointsPerLevel = 175, BonusPercent = 10, DailyMana = 100, FriendManaPerDay = 12, CardGiftsPerDay = 1, GiftMana = 4500, GiftCrystals = 150, GiftPowerUps = 5, Look = "New avatar" },
+        new PlayerRankEntry { StartLevel = 200, Title = "Mystic", PointsPerLevel = 200, BonusPercent = 12, DailyMana = 125, FriendManaPerDay = 15, CardGiftsPerDay = 2, GiftMana = 6000, GiftCrystals = 200, GiftPowerUps = 6, Look = "New frame" },
+        new PlayerRankEntry { StartLevel = 275, Title = "Enchanter", PointsPerLevel = 250, BonusPercent = 15, DailyMana = 150, FriendManaPerDay = 18, CardGiftsPerDay = 2, GiftMana = 8000, GiftCrystals = 250, GiftPowerUps = 8, Look = "New avatar" },
+        new PlayerRankEntry { StartLevel = 350, Title = "Wizard", PointsPerLevel = 300, BonusPercent = 20, DailyMana = 200, FriendManaPerDay = 20, CardGiftsPerDay = 2, GiftMana = 10000, GiftCrystals = 300, GiftPowerUps = 10, Look = "New frame" },
+        new PlayerRankEntry { StartLevel = 425, Title = "Spellmaster", PointsPerLevel = 350, BonusPercent = 25, DailyMana = 250, FriendManaPerDay = 25, CardGiftsPerDay = 3, GiftMana = 13000, GiftCrystals = 400, GiftPowerUps = 12, Look = "New avatar" },
+        new PlayerRankEntry { StartLevel = 500, Title = "Archmage", PointsPerLevel = 400, BonusPercent = 30, DailyMana = 300, FriendManaPerDay = 30, CardGiftsPerDay = 3, GiftMana = 16000, GiftCrystals = 500, GiftPowerUps = 15, Look = "New frame" },
+        new PlayerRankEntry { StartLevel = 625, Title = "Grand Archmage", PointsPerLevel = 500, BonusPercent = 35, DailyMana = 350, FriendManaPerDay = 35, CardGiftsPerDay = 3, GiftMana = 20000, GiftCrystals = 650, GiftPowerUps = 18, Look = "New avatar" },
+        new PlayerRankEntry { StartLevel = 775, Title = "Paragon", PointsPerLevel = 600, BonusPercent = 40, DailyMana = 400, FriendManaPerDay = 40, CardGiftsPerDay = 4, GiftMana = 25000, GiftCrystals = 800, GiftPowerUps = 22, Look = "Avatar + frame" },
+        new PlayerRankEntry { StartLevel = 950, Title = "Ascendant", PointsPerLevel = 800, BonusPercent = 45, DailyMana = 450, FriendManaPerDay = 45, CardGiftsPerDay = 4, GiftMana = 30000, GiftCrystals = 1000, GiftPowerUps = 26, Look = "Avatar + frame" },
+        new PlayerRankEntry { StartLevel = 1000, Title = "Sorcerer Supreme", PointsPerLevel = 1000, BonusPercent = 50, DailyMana = 500, FriendManaPerDay = 50, CardGiftsPerDay = 5, GiftMana = 50000, GiftCrystals = 1500, GiftPowerUps = 30, Look = "Avatar + frame" },
     };
 
     private static EconomyTuning current;
@@ -277,6 +279,7 @@ public sealed class EconomyTuning
     {
         public int StartLevel;
         public string Title;
+        public int PointsPerLevel = 100; // rank points for a level-up at this rank; other points scale with it (100 = x1)
         public int BonusPercent;
         public int DailyMana; // added to every Daily Bonus claim
         public int FriendManaPerDay; // friends a player can send mana to, and receive it from, each day
@@ -285,6 +288,45 @@ public sealed class EconomyTuning
         public int GiftCrystals;
         public int GiftPowerUps;
         public string Look = ""; // avatar or frame unlocked; art not made yet
+    }
+
+    // TODO(product): draft amounts (Docs/OPEN_DECISIONS.md). All are multiplied by the rank's PointsPerLevel / 100.
+    [Serializable]
+    public sealed class RankPointSettings
+    {
+        public int PurchasePointsPerDollar = 10; // used once the store exists; no cap (product owner, 2027-01-02)
+        public StreakPointEntry[] DailyStreak =
+        {
+            new StreakPointEntry { Day = 7, Points = 50 },
+            new StreakPointEntry { Day = 14, Points = 75 },
+            new StreakPointEntry { Day = 30, Points = 150 },
+            new StreakPointEntry { Day = 60, Points = 250 },
+            new StreakPointEntry { Day = 100, Points = 400 },
+            new StreakPointEntry { Day = 180, Points = 600 },
+            new StreakPointEntry { Day = 365, Points = 1000 },
+        };
+
+        // Points for reaching exactly this streak day, or 0. After the last milestone it repeats (day 730, 1095...).
+        public int GetDailyStreakPoints(int day)
+        {
+            for (int index = 0; index < DailyStreak.Length; index++)
+            {
+                if (DailyStreak[index].Day == day)
+                {
+                    return DailyStreak[index].Points;
+                }
+            }
+
+            StreakPointEntry last = DailyStreak.Length > 0 ? DailyStreak[DailyStreak.Length - 1] : null;
+            return last != null && last.Day > 0 && day > last.Day && day % last.Day == 0 ? last.Points : 0;
+        }
+    }
+
+    [Serializable]
+    public sealed class StreakPointEntry
+    {
+        public int Day;
+        public int Points;
     }
 
     [Serializable]

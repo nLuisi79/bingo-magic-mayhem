@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class BingoRewardTracker
 {
     private const string PlayerXpKey = "BMM.Rewards.PlayerXp";
+    private const string RankPointsKey = "BMM.Rewards.RankPoints";
     private const string LevelCurveBaseKey = "BMM.Rewards.LevelCurveBase";
     private const string LevelCurveStepKey = "BMM.Rewards.LevelCurveStep";
     private const string LevelCurveGrowthKey = "BMM.Rewards.LevelCurveGrowth";
@@ -20,6 +21,9 @@ public sealed class BingoRewardTracker
     public int PlayerXp { get; private set; }
     public int RoundXp { get; private set; }
     public int RoundStartLevel { get; private set; } = 1;
+    public int RankPoints { get; private set; }
+    public int RoundStartRankIndex { get; private set; }
+    public int CurrentRankIndex => GetRankIndexForPoints(RankPoints);
     public int RoomBingosClaimed { get; private set; }
     public int SimulatedBingosClaimed { get; private set; }
     public int NextSimulatedBingoCall { get; private set; } = 14;
@@ -46,7 +50,10 @@ public sealed class BingoRewardTracker
     {
         PlayerXp = DurablePrefs.GetInt(PlayerXpKey, PlayerXp);
         KeepLevelIfCurveChanged();
+        // Never below what the level alone has earned. This also gives points to saves from before rank points.
+        RankPoints = Mathf.Max(DurablePrefs.GetInt(RankPointsKey, 0), GetPointsForLevel(CurrentLevel));
         RoundStartLevel = CurrentLevel;
+        RoundStartRankIndex = CurrentRankIndex;
     }
 
     // Level is worked out from total XP, so a new curve would move players to another level. Convert the saved XP
@@ -72,6 +79,7 @@ public sealed class BingoRewardTracker
     public void Save()
     {
         DurablePrefs.SetInt(PlayerXpKey, PlayerXp);
+        DurablePrefs.SetInt(RankPointsKey, RankPoints);
         DurablePrefs.SetInt(LevelCurveBaseKey, BaseLevelXp);
         DurablePrefs.SetInt(LevelCurveStepKey, LevelXpStep);
         DurablePrefs.SetInt(LevelCurveGrowthKey, LevelXpGrowth);
@@ -83,7 +91,10 @@ public sealed class BingoRewardTracker
         PlayerXp = 0;
         RoundXp = 0;
         RoundStartLevel = 1;
+        RankPoints = 0;
+        RoundStartRankIndex = 0;
         DurablePrefs.DeleteKey(PlayerXpKey);
+        DurablePrefs.DeleteKey(RankPointsKey);
         DurablePrefs.DeleteKey(DailyRoundsKey);
         DurablePrefs.DeleteKey(DailyRoundsDateKey);
         RoundHasReducedXp = false;
@@ -94,6 +105,7 @@ public sealed class BingoRewardTracker
     {
         RoundXp = 0;
         RoundStartLevel = CurrentLevel;
+        RoundStartRankIndex = CurrentRankIndex;
         RoomBingosClaimed = 0;
         SimulatedBingosClaimed = 0;
         NextSimulatedBingoCall = 14;
@@ -102,6 +114,9 @@ public sealed class BingoRewardTracker
     // QA: jumps straight to the start of a level.
     public void SetLevelForTesting(int level)
     {
+        RankPoints += level == CurrentLevel + 1
+            ? EconomyTuning.Current.PlayerRanks[CurrentRankIndex].PointsPerLevel // the same as a real level-up
+            : Mathf.Max(0, GetPointsForLevel(level) - GetPointsForLevel(CurrentLevel));
         PlayerXp = GetTotalXpForLevel(level);
         ResetRound();
         Save();
@@ -148,9 +163,63 @@ public sealed class BingoRewardTracker
             return;
         }
 
+        int levelsGained = GetLevelForXp(newXp) - CurrentLevel;
         RoundXp += newXp - PlayerXp;
         PlayerXp = newXp;
+        for (int index = 0; index < levelsGained; index++)
+        {
+            RankPoints += EconomyTuning.Current.PlayerRanks[CurrentRankIndex].PointsPerLevel;
+        }
+
         Save();
+    }
+
+    // Points from anything but a level-up, such as a daily streak. Higher ranks earn more. Returns what was added.
+    public int AddRankPoints(int basePoints)
+    {
+        int points = ScaleRankPoints(basePoints);
+        if (points > 0)
+        {
+            RankPoints += points;
+            Save();
+        }
+
+        return points;
+    }
+
+    public int ScaleRankPoints(int basePoints)
+    {
+        return (int)(Mathf.Max(0, basePoints) * (long)EconomyTuning.Current.PlayerRanks[CurrentRankIndex].PointsPerLevel / 100);
+    }
+
+    // The points level-ups alone have earned by this level.
+    public static int GetPointsForLevel(int level)
+    {
+        EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
+        int points = 0;
+        for (int index = 0; index < ranks.Length && level > ranks[index].StartLevel; index++)
+        {
+            int end = index + 1 < ranks.Length ? Mathf.Min(level, ranks[index + 1].StartLevel) : level;
+            points += (end - ranks[index].StartLevel) * ranks[index].PointsPerLevel;
+        }
+
+        return points;
+    }
+
+    public static int GetPointsForRank(int rankIndex)
+    {
+        return GetPointsForLevel(EconomyTuning.Current.PlayerRanks[rankIndex].StartLevel);
+    }
+
+    private static int GetRankIndexForPoints(int points)
+    {
+        int index = 0;
+        while (index + 1 < EconomyTuning.Current.PlayerRanks.Length && points >= GetPointsForRank(index + 1))
+        {
+            index++;
+        }
+
+        return index;
     }
 
     public int ConsumeRoomBingos(int count, bool simulated)
@@ -201,7 +270,7 @@ public sealed class BingoRewardTracker
 
     public string GetRankTitle()
     {
-        return GetRankTitleForLevel(CurrentLevel);
+        return EconomyTuning.Current.PlayerRanks[CurrentRankIndex].Title;
     }
 
     public string GetRankSummaryText()
@@ -217,8 +286,8 @@ public sealed class BingoRewardTracker
     public string GetNextRankHintText()
     {
         EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
-        int next = GetRankIndexForLevel(CurrentLevel) + 1;
-        return next < ranks.Length ? $"Next rank: {ranks[next].Title} at Level {ranks[next].StartLevel}" : "Top rank reached";
+        int next = CurrentRankIndex + 1;
+        return next < ranks.Length ? $"{GetPointsForRank(next) - RankPoints:N0} more rank points to {ranks[next].Title}" : "Top rank reached";
     }
 
     private static int GetLevelForXp(int xp)

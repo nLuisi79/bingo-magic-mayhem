@@ -9,23 +9,22 @@ public partial class BingoPrototype
 {
     private const string LevelUpModalName = "LevelUpModal";
 
-    // Shows every level-up still waiting for its prize, then continues. Does nothing extra when there is none.
+    // Shows every level-up and rank-up still waiting, then continues. Does nothing extra when there is none.
     private void ShowWaitingLevelUps(System.Action onDone)
     {
-        int level = inventory.GetWaitingLevelPrize();
-        if (level == 0)
+        if (!inventory.HasWaitingCelebration)
         {
             onDone();
             return;
         }
 
-        ShowLevelUpCelebration(inventory.GetLevelPrize(level), () => ShowWaitingLevelUps(onDone));
+        ShowLevelUpCelebration(inventory.GetWaitingPrize(), () => ShowWaitingLevelUps(onDone));
     }
 
     // For a prize left waiting when the game was closed, shown on the world map.
     private void ShowWaitingLevelUpsOnWorldMap()
     {
-        if (inventory.GetWaitingLevelPrize() != 0)
+        if (inventory.HasWaitingCelebration)
         {
             ShowWaitingLevelUps(BuildWorldMapUi); // rebuilt so the totals at the top include the prize
         }
@@ -81,21 +80,32 @@ public partial class BingoPrototype
         {
             ("Mana", prize.Mana, icons + "Mana_count"),
             ("Crystals", prize.Crystals, icons + "Crystal_count"),
-            ("Power-Ups", prize.PowerUps, icons + "PowerUp_count")
+            ("Power-Ups", prize.PowerUps, icons + "PowerUp_count"),
+            ("Rank Points", prize.RankPoints, null)
         };
         items.RemoveAll(item => item.Amount <= 0);
         for (int index = 0; index < items.Count; index++)
         {
             (string label, int amount, string icon) = items[index];
             GameObject item = CreateAnchoredPanel(modal.transform, $"LevelReward_{index}", Color.clear, 230f, 170f, (index - (items.Count - 1) * 0.5f) * 250f, rowY);
-            CreateMapImage(item.transform, "Icon", icon, 76f, 76f, 0f, 38f).preserveAspect = true;
+            if (icon != null)
+            {
+                CreateMapImage(item.transform, "Icon", icon, 76f, 76f, 0f, 38f).preserveAspect = true;
+            }
+            else
+            {
+                // TODO(art): rank point icon.
+                CreateSoftGlow(item.transform, "RankPointGlow", new Color(0.85f, 0.6f, 1f), 110f, 0f, 38f);
+                AddThickOutline(CreateAnchoredText(item.transform, "R", 50, FontStyle.Bold, gold, 80f, 64f, 0f, 38f), new Color(0.3f, 0.08f, 0.5f), 3f);
+            }
+
             Text count = CreateAnchoredText(item.transform, "0", 34, FontStyle.Bold, Color.white, 230f, 44f, 0f, -26f);
             CreateAnchoredText(item.transform, label, 18, FontStyle.Bold, new Color(0.86f, 0.8f, 0.97f), 230f, 26f, 0f, -62f);
             AddPopIn(sequence, item, 1f + index * 0.12f);
             AddCountUp(sequence, count, amount, "{0}", 1.1f + index * 0.12f);
         }
 
-        string detail = prize.IsRankUp ? BuildRankUpPerksText(prize.RankIndex) : BuildNextRankText(prize);
+        string detail = prize.IsRankUp ? BuildRankUpPerksText(prize.RankIndex) : rewards.GetNextRankHintText();
         Text detailText = CreateAnchoredText(modal.transform, detail, 22, FontStyle.Bold, new Color(0.7f, 0.95f, 0.75f), 1300f, 64f, 0f, -246f);
         AddPopIn(sequence, detailText.gameObject, 1.6f);
 
@@ -105,7 +115,7 @@ public partial class BingoPrototype
         collect.onClick.AddListener(() =>
         {
             collect.interactable = false;
-            inventory.TryClaimLevelPrize();
+            inventory.TryClaimWaitingPrize();
             GameAudio.Play(GameSound.RewardCollect);
             RefreshPowerUpDisplays();
             modal.name = "LevelUpClosing"; // Destroy waits until the end of the frame
@@ -129,19 +139,6 @@ public partial class BingoPrototype
         return "AEIOU".IndexOf(title[0]) >= 0 ? "an" : "a";
     }
 
-    private static string BuildNextRankText(LevelPrize prize)
-    {
-        EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
-        if (prize.RankIndex + 1 >= ranks.Length)
-        {
-            return string.Empty;
-        }
-
-        EconomyTuning.PlayerRankEntry next = ranks[prize.RankIndex + 1];
-        int left = next.StartLevel - prize.Level;
-        return $"{left} more {(left == 1 ? "level" : "levels")} to {next.Title}";
-    }
-
     // What got better compared with the rank before, in two short lines.
     private static string BuildRankUpPerksText(int rankIndex)
     {
@@ -151,6 +148,6 @@ public partial class BingoPrototype
             ? string.Empty
             : before.CardGiftsPerDay == 0 ? "   |   Card gifts are now open!" : $"   |   Card gifts a day: {before.CardGiftsPerDay} > {now.CardGiftsPerDay}";
         return $"Daily mana: {before.DailyMana} > {now.DailyMana}   |   Daily and album bonus: {before.BonusPercent}% > {now.BonusPercent}%\n"
-            + $"Friend mana a day: {before.FriendManaPerDay} > {now.FriendManaPerDay}{cards}";
+            + $"Friend mana a day: {before.FriendManaPerDay} > {now.FriendManaPerDay}   |   Rank points per level: {before.PointsPerLevel} > {now.PointsPerLevel}{cards}";
     }
 }

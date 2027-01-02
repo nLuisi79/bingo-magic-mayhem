@@ -377,6 +377,7 @@ public partial class BingoPrototype : MonoBehaviour
         }
 
         inventory.LevelSource = () => rewards.CurrentLevel;
+        inventory.RankSource = () => rewards.CurrentRankIndex;
         friendsState.DailyManaLimitSource = () => GetCurrentRank().FriendManaPerDay;
 
         if (prototypeMultiplayerRuntime == null)

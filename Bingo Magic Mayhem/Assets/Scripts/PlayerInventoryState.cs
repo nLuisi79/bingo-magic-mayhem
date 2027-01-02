@@ -531,7 +531,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     // The player level lives in BingoRewardTracker; the game connects it here so rewards can follow the player's rank.
     public Func<int> LevelSource = () => 1;
-    private int CurrentRankIndex => BingoRewardTracker.GetRankIndexForLevel(LevelSource());
+    public Func<int> RankSource; // null = the rank that level-ups alone give
+    private int CurrentRankIndex => RankSource != null ? RankSource() : BingoRewardTracker.GetRankIndexForLevel(LevelSource());
     private EconomyTuning.PlayerRankEntry CurrentRank => EconomyTuning.Current.PlayerRanks[CurrentRankIndex];
     private const string RankGiftsClaimedKey = SavePrefix + "RankGiftsClaimed"; // one bit per rank
 
@@ -598,9 +599,28 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return next <= LevelSource() ? next : 0;
     }
 
-    // Prizes start with the next level gained: levels reached before prizes existed are not paid back.
+    // Ranks move with rank points, so a rank-up can come from a streak as well as from a level-up.
+    private const string RankCelebratedKey = SavePrefix + "RankCelebrated"; // the last rank the player has been shown
+
+    private int LastCelebratedRank => DurablePrefs.GetInt(RankCelebratedKey, CurrentRankIndex);
+
+    // The rank waiting to be celebrated, or 0 (everyone starts at rank 0).
+    public int GetWaitingRankUp()
+    {
+        int next = LastCelebratedRank + 1;
+        return next <= CurrentRankIndex ? next : 0;
+    }
+
+    public bool HasWaitingCelebration => GetWaitingLevelPrize() != 0 || GetWaitingRankUp() != 0;
+
+    // Prizes start with the next level gained: levels and ranks reached before prizes existed are not celebrated again.
     private void StartLevelPrizesIfNew()
     {
+        if (!DurablePrefs.HasKey(RankCelebratedKey))
+        {
+            DurablePrefs.SetInt(RankCelebratedKey, CurrentRankIndex);
+        }
+
         if (!DurablePrefs.HasKey(LevelPrizePaidKey))
         {
             SetLevelPrizePaid(LevelSource());
@@ -613,22 +633,31 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.Save();
     }
 
-    // What collecting the waiting level gives. A level that starts a new rank also brings the rank gift.
-    public LevelPrize GetLevelPrize(int level)
+    // Everything the next celebration gives: a level-up prize, a rank gift, or both together.
+    public LevelPrize GetWaitingPrize()
     {
-        EconomyTuning.PlayerLevelSettings tuning = EconomyTuning.Current.PlayerLevels;
+        int level = GetWaitingLevelPrize();
+        int rankUp = GetWaitingRankUp();
         LevelPrize prize = new LevelPrize
         {
-            Level = level,
-            RankIndex = BingoRewardTracker.GetRankIndexForLevel(level),
-            Mana = tuning.PrizeManaBase + tuning.PrizeManaPerLevel * level,
-            Crystals = tuning.PrizeCrystals + level / Math.Max(1, tuning.PrizeLevelsPerExtraCrystal),
-            PowerUps = tuning.PrizePowerUps + level / Math.Max(1, tuning.PrizeLevelsPerExtraPowerUp)
+            Level = level != 0 ? level : LevelSource(),
+            IsLevelUp = level != 0,
+            IsRankUp = rankUp != 0,
+            RankIndex = rankUp != 0 ? rankUp : LastCelebratedRank
         };
-        prize.IsRankUp = prize.RankIndex > BingoRewardTracker.GetRankIndexForLevel(level - 1);
-        if (prize.IsRankUp && CanClaimRankGift(prize.RankIndex))
+        if (prize.IsLevelUp)
         {
-            EconomyTuning.PlayerRankEntry rank = EconomyTuning.Current.PlayerRanks[prize.RankIndex];
+            EconomyTuning.PlayerLevelSettings tuning = EconomyTuning.Current.PlayerLevels;
+            prize.Mana = tuning.PrizeManaBase + tuning.PrizeManaPerLevel * level;
+            prize.Crystals = tuning.PrizeCrystals + level / Math.Max(1, tuning.PrizeLevelsPerExtraCrystal);
+            prize.PowerUps = tuning.PrizePowerUps + level / Math.Max(1, tuning.PrizeLevelsPerExtraPowerUp);
+            // Already added when the level was reached; shown here so the player sees where rank comes from.
+            prize.RankPoints = EconomyTuning.Current.PlayerRanks[LastCelebratedRank].PointsPerLevel;
+        }
+
+        if (prize.IsRankUp && CanClaimRankGift(rankUp))
+        {
+            EconomyTuning.PlayerRankEntry rank = EconomyTuning.Current.PlayerRanks[rankUp];
             prize.Mana += rank.GiftMana;
             prize.Crystals += rank.GiftCrystals;
             prize.PowerUps += rank.GiftPowerUps;
@@ -637,19 +666,27 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return prize;
     }
 
-    public bool TryClaimLevelPrize()
+    public bool TryClaimWaitingPrize()
     {
-        int level = GetWaitingLevelPrize();
-        if (level == 0)
+        if (!HasWaitingCelebration)
         {
             return false;
         }
 
-        LevelPrize prize = GetLevelPrize(level);
-        DurablePrefs.SetInt(LevelPrizePaidKey, level);
-        if (prize.IsRankUp && CanClaimRankGift(prize.RankIndex))
+        LevelPrize prize = GetWaitingPrize();
+        if (prize.IsLevelUp)
         {
-            DurablePrefs.SetInt(RankGiftsClaimedKey, DurablePrefs.GetInt(RankGiftsClaimedKey, 0) | (1 << prize.RankIndex));
+            DurablePrefs.SetInt(LevelPrizePaidKey, prize.Level);
+        }
+
+        if (prize.IsRankUp)
+        {
+            if (CanClaimRankGift(prize.RankIndex))
+            {
+                DurablePrefs.SetInt(RankGiftsClaimedKey, DurablePrefs.GetInt(RankGiftsClaimedKey, 0) | (1 << prize.RankIndex));
+            }
+
+            DurablePrefs.SetInt(RankCelebratedKey, prize.RankIndex);
         }
 
         AddMana(prize.Mana);
@@ -2491,6 +2528,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.DeleteKey(SavePrefix + "JokerWildCards");
         DurablePrefs.DeleteKey(RankGiftsClaimedKey);
         DurablePrefs.DeleteKey(LevelPrizePaidKey);
+        DurablePrefs.DeleteKey(RankCelebratedKey);
         StartLevelPrizesIfNew();
         DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonIndex");
         DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonNotice");

@@ -112,20 +112,32 @@
         "PrizePowerUps": 1,
         "PrizeLevelsPerExtraPowerUp": 200
     },
+    "RankPoints": {
+        "PurchasePointsPerDollar": 10,
+        "DailyStreak": [
+            { "Day": 7, "Points": 50 },
+            { "Day": 14, "Points": 75 },
+            { "Day": 30, "Points": 150 },
+            { "Day": 60, "Points": 250 },
+            { "Day": 100, "Points": 400 },
+            { "Day": 180, "Points": 600 },
+            { "Day": 365, "Points": 1000 }
+        ]
+    },
     "PlayerRanks": [
-        { "StartLevel": 1, "Title": "Novice", "BonusPercent": 0, "DailyMana": 0, "FriendManaPerDay": 3, "CardGiftsPerDay": 0, "GiftMana": 0, "GiftCrystals": 0, "GiftPowerUps": 0, "Look": "Starter avatar" },
-        { "StartLevel": 20, "Title": "Apprentice", "BonusPercent": 2, "DailyMana": 25, "FriendManaPerDay": 5, "CardGiftsPerDay": 0, "GiftMana": 1000, "GiftCrystals": 50, "GiftPowerUps": 2, "Look": "New frame" },
-        { "StartLevel": 50, "Title": "Spellbinder", "BonusPercent": 4, "DailyMana": 50, "FriendManaPerDay": 7, "CardGiftsPerDay": 1, "GiftMana": 2000, "GiftCrystals": 75, "GiftPowerUps": 3, "Look": "New avatar" },
-        { "StartLevel": 90, "Title": "Mage", "BonusPercent": 5, "DailyMana": 75, "FriendManaPerDay": 10, "CardGiftsPerDay": 1, "GiftMana": 3000, "GiftCrystals": 100, "GiftPowerUps": 4, "Look": "New frame" },
-        { "StartLevel": 140, "Title": "Thaumaturge", "BonusPercent": 10, "DailyMana": 100, "FriendManaPerDay": 12, "CardGiftsPerDay": 1, "GiftMana": 4500, "GiftCrystals": 150, "GiftPowerUps": 5, "Look": "New avatar" },
-        { "StartLevel": 200, "Title": "Mystic", "BonusPercent": 12, "DailyMana": 125, "FriendManaPerDay": 15, "CardGiftsPerDay": 2, "GiftMana": 6000, "GiftCrystals": 200, "GiftPowerUps": 6, "Look": "New frame" },
-        { "StartLevel": 275, "Title": "Enchanter", "BonusPercent": 15, "DailyMana": 150, "FriendManaPerDay": 18, "CardGiftsPerDay": 2, "GiftMana": 8000, "GiftCrystals": 250, "GiftPowerUps": 8, "Look": "New avatar" },
-        { "StartLevel": 350, "Title": "Wizard", "BonusPercent": 20, "DailyMana": 200, "FriendManaPerDay": 20, "CardGiftsPerDay": 2, "GiftMana": 10000, "GiftCrystals": 300, "GiftPowerUps": 10, "Look": "New frame" },
-        { "StartLevel": 425, "Title": "Spellmaster", "BonusPercent": 25, "DailyMana": 250, "FriendManaPerDay": 25, "CardGiftsPerDay": 3, "GiftMana": 13000, "GiftCrystals": 400, "GiftPowerUps": 12, "Look": "New avatar" },
-        { "StartLevel": 500, "Title": "Archmage", "BonusPercent": 30, "DailyMana": 300, "FriendManaPerDay": 30, "CardGiftsPerDay": 3, "GiftMana": 16000, "GiftCrystals": 500, "GiftPowerUps": 15, "Look": "New frame" },
-        { "StartLevel": 625, "Title": "Grand Archmage", "BonusPercent": 35, "DailyMana": 350, "FriendManaPerDay": 35, "CardGiftsPerDay": 3, "GiftMana": 20000, "GiftCrystals": 650, "GiftPowerUps": 18, "Look": "New avatar" },
-        { "StartLevel": 775, "Title": "Paragon", "BonusPercent": 40, "DailyMana": 400, "FriendManaPerDay": 40, "CardGiftsPerDay": 4, "GiftMana": 25000, "GiftCrystals": 800, "GiftPowerUps": 22, "Look": "Avatar + frame" },
-        { "StartLevel": 950, "Title": "Ascendant", "BonusPercent": 45, "DailyMana": 450, "FriendManaPerDay": 45, "CardGiftsPerDay": 4, "GiftMana": 30000, "GiftCrystals": 1000, "GiftPowerUps": 26, "Look": "Avatar + frame" },
-        { "StartLevel": 1000, "Title": "Sorcerer Supreme", "BonusPercent": 50, "DailyMana": 500, "FriendManaPerDay": 50, "CardGiftsPerDay": 5, "GiftMana": 50000, "GiftCrystals": 1500, "GiftPowerUps": 30, "Look": "Avatar + frame" }
+        { "StartLevel": 1, "Title": "Novice", "PointsPerLevel": 100, "BonusPercent": 0, "DailyMana": 0, "FriendManaPerDay": 3, "CardGiftsPerDay": 0, "GiftMana": 0, "GiftCrystals": 0, "GiftPowerUps": 0, "Look": "Starter avatar" },
+        { "StartLevel": 20, "Title": "Apprentice", "PointsPerLevel": 110, "BonusPercent": 2, "DailyMana": 25, "FriendManaPerDay": 5, "CardGiftsPerDay": 0, "GiftMana": 1000, "GiftCrystals": 50, "GiftPowerUps": 2, "Look": "New frame" },
+        { "StartLevel": 50, "Title": "Spellbinder", "PointsPerLevel": 125, "BonusPercent": 4, "DailyMana": 50, "FriendManaPerDay": 7, "CardGiftsPerDay": 1, "GiftMana": 2000, "GiftCrystals": 75, "GiftPowerUps": 3, "Look": "New avatar" },
+        { "StartLevel": 90, "Title": "Mage", "PointsPerLevel": 150, "BonusPercent": 5, "DailyMana": 75, "FriendManaPerDay": 10, "CardGiftsPerDay": 1, "GiftMana": 3000, "GiftCrystals": 100, "GiftPowerUps": 4, "Look": "New frame" },
+        { "StartLevel": 140, "Title": "Thaumaturge", "PointsPerLevel": 175, "BonusPercent": 10, "DailyMana": 100, "FriendManaPerDay": 12, "CardGiftsPerDay": 1, "GiftMana": 4500, "GiftCrystals": 150, "GiftPowerUps": 5, "Look": "New avatar" },
+        { "StartLevel": 200, "Title": "Mystic", "PointsPerLevel": 200, "BonusPercent": 12, "DailyMana": 125, "FriendManaPerDay": 15, "CardGiftsPerDay": 2, "GiftMana": 6000, "GiftCrystals": 200, "GiftPowerUps": 6, "Look": "New frame" },
+        { "StartLevel": 275, "Title": "Enchanter", "PointsPerLevel": 250, "BonusPercent": 15, "DailyMana": 150, "FriendManaPerDay": 18, "CardGiftsPerDay": 2, "GiftMana": 8000, "GiftCrystals": 250, "GiftPowerUps": 8, "Look": "New avatar" },
+        { "StartLevel": 350, "Title": "Wizard", "PointsPerLevel": 300, "BonusPercent": 20, "DailyMana": 200, "FriendManaPerDay": 20, "CardGiftsPerDay": 2, "GiftMana": 10000, "GiftCrystals": 300, "GiftPowerUps": 10, "Look": "New frame" },
+        { "StartLevel": 425, "Title": "Spellmaster", "PointsPerLevel": 350, "BonusPercent": 25, "DailyMana": 250, "FriendManaPerDay": 25, "CardGiftsPerDay": 3, "GiftMana": 13000, "GiftCrystals": 400, "GiftPowerUps": 12, "Look": "New avatar" },
+        { "StartLevel": 500, "Title": "Archmage", "PointsPerLevel": 400, "BonusPercent": 30, "DailyMana": 300, "FriendManaPerDay": 30, "CardGiftsPerDay": 3, "GiftMana": 16000, "GiftCrystals": 500, "GiftPowerUps": 15, "Look": "New frame" },
+        { "StartLevel": 625, "Title": "Grand Archmage", "PointsPerLevel": 500, "BonusPercent": 35, "DailyMana": 350, "FriendManaPerDay": 35, "CardGiftsPerDay": 3, "GiftMana": 20000, "GiftCrystals": 650, "GiftPowerUps": 18, "Look": "New avatar" },
+        { "StartLevel": 775, "Title": "Paragon", "PointsPerLevel": 600, "BonusPercent": 40, "DailyMana": 400, "FriendManaPerDay": 40, "CardGiftsPerDay": 4, "GiftMana": 25000, "GiftCrystals": 800, "GiftPowerUps": 22, "Look": "Avatar + frame" },
+        { "StartLevel": 950, "Title": "Ascendant", "PointsPerLevel": 800, "BonusPercent": 45, "DailyMana": 450, "FriendManaPerDay": 45, "CardGiftsPerDay": 4, "GiftMana": 30000, "GiftCrystals": 1000, "GiftPowerUps": 26, "Look": "Avatar + frame" },
+        { "StartLevel": 1000, "Title": "Sorcerer Supreme", "PointsPerLevel": 1000, "BonusPercent": 50, "DailyMana": 500, "FriendManaPerDay": 50, "CardGiftsPerDay": 5, "GiftMana": 50000, "GiftCrystals": 1500, "GiftPowerUps": 30, "Look": "Avatar + frame" }
     ]
 }

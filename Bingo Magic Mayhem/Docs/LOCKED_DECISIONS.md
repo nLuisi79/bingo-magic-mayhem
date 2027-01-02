@@ -207,13 +207,14 @@ These decisions should not be contradicted without explicit user approval.
 
 ## Player Ranks
 
-Rank comes from player Level (product owner's table, 2026-12-31). This replaces the earlier rule that Rank comes from an Aura Strength score, which was never defined.
+Rank comes from rank points (product owner, 2027-01-02). This replaces both the Aura Strength score, which was never defined, and the 2026-12-31 rule that Level alone sets Rank. The product owner's level table still holds: level-ups alone reach each rank at the level shown, and other points only get a player there sooner.
 
-- XP fills Level. Level sets Rank.
+- XP fills Level. Level-ups, daily streak milestones and purchases earn rank points. Rank points set Rank.
+- The points earned grow with rank.
+- Purchases count fully, with no cap: a player who buys more plays more. This replaces the rule that players cannot buy a rank.
 - Every level takes more than one typical game, and one game never raises a player by more than one level. The first levels are the quickest, and each level takes longer than the last.
 - The top ranks are meant to take many years.
 - Ranks are separate from realm difficulty.
-- Players cannot buy a rank.
 
 | Level | Rank | Bonus |
 |---|---|---:|
@@ -232,7 +233,7 @@ Rank comes from player Level (product owner's table, 2026-12-31). This replaces 
 | 950-999 | Ascendant | 45% |
 | 1000+ | Sorcerer Supreme | 50% |
 
-The table lives in `PlayerRanks` in `economy_tuning.json`. The bonus boosts Daily Bonus mana, Daily Spin mana and album rewards (mana and crystals). It will also apply to Enchanted Trail rewards and purchases once those exist.
+The table lives in `PlayerRanks` in `economy_tuning.json`. Point amounts are drafts: `PointsPerLevel` there, and streak and purchase amounts in `RankPoints`. The bonus boosts Daily Bonus mana, Daily Spin mana and album rewards (mana and crystals). It will also apply to Enchanted Trail rewards and purchases once those exist.
 
 ## Rank Benefit Principles
 

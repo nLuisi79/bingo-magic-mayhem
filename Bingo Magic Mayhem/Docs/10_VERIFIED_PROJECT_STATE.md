@@ -232,6 +232,8 @@ Intermediate filenames could be mistaken for separate realms; background receipt
 
 No game code or gameplay/economy decisions changed in this update.
 
+> Updated 2027-01-02: the Aura model and its purchase cap are superseded. Rank comes from rank points; see Player Ranks in `LOCKED_DECISIONS.md`.
+
 ### Sunpetal Import Follow-Up — 2026-10-06
 
 The five supplied backgrounds have replaced the existing `sunpetal-realm-broken0`, `broken1`, `broken2`, `broken3`, and `restored` PNGs in `Assets/Resources/prototype/ui/realm_home/sunpetal`. Image hashes and preservation of all existing metadata were verified. Existing restoration-count selection and Resources loading already address these files; no code changed. Repository placement and runtime-path discovery are complete, superseding the earlier pending status. Unity editor reimport/on-screen verification and title/navigation overlay review remain pending. See `21_SUNPETAL_BACKGROUND_STATE_INTAKE.md` for the exact mapping.

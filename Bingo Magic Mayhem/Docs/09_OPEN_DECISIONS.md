@@ -79,7 +79,7 @@ Authority rule: locked docs and current handoffs win over older v0.1 docs and ar
 
 ## Aura, Rank, And Level Systems
 
-- Updated 2026-12-31: Rank comes from Level again, using the table and bonus percentages in `LOCKED_DECISIONS.md`. Aura notes and the older percentages below are superseded.
+- Updated 2027-01-02: Rank comes from rank points, and purchases count with no cap, using the table and bonus percentages in `LOCKED_DECISIONS.md`. Aura notes and the older percentages below are superseded.
 - `11_RANK_REWARDS_V0.1.md` is the current single review surface for the rank benefit working draft.
 - Final Aura formula and source weights remain open.
 - Final Aura thresholds per rank remain open.

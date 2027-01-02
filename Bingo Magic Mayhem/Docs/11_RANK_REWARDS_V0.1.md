@@ -4,7 +4,7 @@ Last updated: 2026-07-08
 
 Status: working draft for review. Do not hard-code these values until the user explicitly promotes them to locked economy data.
 
-Updated 2026-12-31: Rank comes from Level, using the level ranges and bonus percentages in `LOCKED_DECISIONS.md`. The Aura model and the Comfort Bonus column below are superseded. The other columns are still drafts.
+Updated 2027-01-02: Rank comes from rank points, and purchases count toward it with no cap, so every purchase limit below is superseded. Ranks use the level ranges and bonus percentages in `LOCKED_DECISIONS.md`. The Aura model and the Comfort Bonus column below are superseded. The other columns are still drafts.
 
 This document gives account rank progression one clean review surface. It should be read with `LOCKED_DECISIONS.md`, `09_OPEN_DECISIONS.md`, and `10_VERIFIED_PROJECT_STATE.md`.
 

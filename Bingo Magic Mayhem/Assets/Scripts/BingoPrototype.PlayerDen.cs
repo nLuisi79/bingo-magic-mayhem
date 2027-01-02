@@ -278,13 +278,13 @@ public partial class BingoPrototype
 
     private EconomyTuning.PlayerRankEntry GetCurrentRank()
     {
-        return EconomyTuning.Current.PlayerRanks[BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel)];
+        return EconomyTuning.Current.PlayerRanks[rewards.CurrentRankIndex];
     }
 
     private void BuildRankPerksUi()
     {
         int waiting = inventory.GetWaitingRankGift();
-        BuildRankPerksUi(waiting >= 0 ? waiting : BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel));
+        BuildRankPerksUi(waiting >= 0 ? waiting : rewards.CurrentRankIndex);
     }
 
     // One page per rank, with arrows, so players can see what each rank ahead brings.
@@ -293,15 +293,15 @@ public partial class BingoPrototype
         RemoveRankPerksModal();
         EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
         EconomyTuning.PlayerRankEntry rank = ranks[rankIndex];
-        int currentRank = BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel);
+        int currentRank = rewards.CurrentRankIndex;
         Color gold = new Color(1f, 0.9f, 0.32f);
         Color muted = new Color(0.86f, 0.82f, 0.95f);
         Color violet = new Color(0.35f, 0.12f, 0.62f);
         GameObject panel = CreateModalShell("RankPerksModal", 1220, 690, new Color(0.055f, 0.025f, 0.095f));
         CreateAnchoredText(panel.transform, $"{rank.Title.ToUpperInvariant()} PERKS", 42, FontStyle.Bold, gold, 820, 56, 0f, 300f);
 
-        string levels = rankIndex + 1 < ranks.Length ? $"Levels {rank.StartLevel}-{ranks[rankIndex + 1].StartLevel - 1}" : $"Level {rank.StartLevel} and up";
-        string standing = rankIndex == currentRank ? "This is your rank" : rankIndex < currentRank ? "Reached" : $"You are level {rewards.CurrentLevel}";
+        string levels = rankIndex == 0 ? "Everyone starts here" : $"{BingoRewardTracker.GetPointsForRank(rankIndex):N0} rank points, by level {rank.StartLevel} or sooner";
+        string standing = rankIndex == currentRank ? "This is your rank" : rankIndex < currentRank ? "Reached" : $"You have {rewards.RankPoints:N0}";
         CreateAnchoredText(panel.transform, $"{levels}  |  {standing}", 21, FontStyle.Bold, rankIndex == currentRank ? new Color(0.6f, 1f, 0.55f) : muted, 820, 32, 0f, 256f);
         if (rankIndex > 0)
         {
@@ -393,11 +393,11 @@ public partial class BingoPrototype
         CreateAnchoredText(panel.transform, $"{profile.LevelProgressText}  |  {profile.NextRankHintText}", 20, FontStyle.Bold, muted, 860, 34, 0f, 178f);
 
         GameObject note = CreateAnchoredPanel(panel.transform, "RankBenefitsNote", new Color(0.12f, 0.06f, 0.2f), 820, 60, 0f, 118f);
-        CreateAnchoredText(note.transform, "Your rank goes up as you level up.", 18, FontStyle.Bold, muted, 780, 24, 0f, 10f);
+        CreateAnchoredText(note.transform, "Level-ups and daily streaks earn rank points, so you can get there early.", 18, FontStyle.Bold, muted, 780, 24, 0f, 10f);
         CreateAnchoredText(note.transform, "The bonus adds to daily bonus mana, daily spin mana and album rewards. Each rank also has its own perks.", 14, FontStyle.Bold, muted, 780, 22, 0f, -14f);
 
         EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
-        int currentRank = BingoRewardTracker.GetRankIndexForLevel(profile.Level);
+        int currentRank = rewards.CurrentRankIndex;
         int rowsPerColumn = (ranks.Length + 1) / 2;
         for (int index = 0; index < ranks.Length; index++)
         {

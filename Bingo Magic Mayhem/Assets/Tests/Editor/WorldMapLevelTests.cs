@@ -188,7 +188,7 @@ public sealed class WorldMapLevelTests
         Assert.AreEqual(20, rewards.CurrentLevel);
         PlayerProfileState profile = PlayerProfileState.FromPrototype(new PlayerInventoryState(), rewards);
         Assert.AreEqual("Apprentice", profile.RankTitle);
-        Assert.AreEqual("Next rank: Spellbinder at Level 50", profile.NextRankHintText);
+        Assert.AreEqual("3,300 more rank points to Spellbinder", profile.NextRankHintText);
     }
 
     [Test]

@@ -49,7 +49,7 @@ public partial class BingoPrototype
 
         Text manaText = CreateRoundSummaryStat(panel.transform, "MANA EARNED", preview.ManaReward.ToString("N0"), "*", -312f, 100f);
         Text xpText = CreateRoundSummaryStat(panel.transform, rewards.RoundHasReducedXp ? "XP EARNED (REDUCED)" : "XP EARNED", preview.PlayerXp.ToString("N0"), "XP", 0f, 100f);
-        Text levelText = CreateRoundSummaryStat(panel.transform, IsRoundRankUp(preview) ? "RANK UP" : preview.EndLevel > preview.StartLevel ? "LEVEL UP" : $"LEVEL {preview.EndLevel}", BuildRoundRankSummary(preview), "", 312f, 100f);
+        Text levelText = CreateRoundSummaryStat(panel.transform, IsRoundRankUp() ? "RANK UP" : preview.EndLevel > preview.StartLevel ? "LEVEL UP" : $"LEVEL {preview.EndLevel}", BuildRoundRankSummary(preview), "", 312f, 100f);
 
         Text collectedRewardsTitle = CreateAnchoredText(panel.transform, string.Empty, 22, FontStyle.Bold, ink, 820, 30, 0f, 36f);
         RoundCollectedRewardsSectionView collectedRewardsSectionView = panel.GetComponent<RoundCollectedRewardsSectionView>();
@@ -141,14 +141,14 @@ public partial class BingoPrototype
 
     private string BuildRoundRankSummary(RewardPreview preview)
     {
-        return IsRoundRankUp(preview)
-            ? $"{BingoRewardTracker.GetRankTitleForLevel(preview.EndLevel)}\nLevel {preview.EndLevel}"
+        return IsRoundRankUp()
+            ? $"{rewards.GetRankTitle()}\nLevel {preview.EndLevel}"
             : $"Level {preview.EndLevel}\n{preview.LevelProgressText}";
     }
 
-    private static bool IsRoundRankUp(RewardPreview preview)
+    private bool IsRoundRankUp()
     {
-        return BingoRewardTracker.GetRankIndexForLevel(preview.EndLevel) > BingoRewardTracker.GetRankIndexForLevel(preview.StartLevel);
+        return rewards.CurrentRankIndex > rewards.RoundStartRankIndex;
     }
 
     private void ShowCardReveal(IReadOnlyList<AwardedAlbumCardRecord> cards)

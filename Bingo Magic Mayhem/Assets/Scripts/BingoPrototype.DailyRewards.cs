@@ -29,6 +29,8 @@ using UnityEngine.UI;
 // BingoPrototype only builds and animates the UI. Split out of BingoPrototype.cs to keep that file manageable.
 public partial class BingoPrototype
 {
+    private string streakMilestoneText = string.Empty;
+
     private void BuildDailyBonusUi()
     {
         RemoveInboxModal();
@@ -67,8 +69,14 @@ public partial class BingoPrototype
         headerView.Apply(new DailyBonusHeaderDisplayModel(
             "DAILY BONUS",
             $"Daily Streak: {inventory.DailyBonusStreak} days",
-            $"Next Chest: Day {nextChest}",
+            $"Day {nextChest}: +{rewards.ScaleRankPoints(EconomyTuning.Current.RankPoints.GetDailyStreakPoints(nextChest)):N0} rank points",
             inventory.HasMissedDailyBonusStreak() ? "You missed a day. Save the streak or claim to restart at Day 1." : string.Empty));
+
+        if (!string.IsNullOrEmpty(streakMilestoneText))
+        {
+            CreateAnchoredText(panel.transform, streakMilestoneText, 22, FontStyle.Bold, new Color(0.7f, 0.95f, 0.75f), 760, 32, 0f, 184f);
+            streakMilestoneText = string.Empty; // shown once, right after the claim
+        }
 
         CreateDailyBonusMilestoneRail(panel.transform, nextChest);
         Text sectionTitleText = CreateAnchoredText(panel.transform, string.Empty, 34, FontStyle.Bold, gold, 620, 48, 0f, 62f);
@@ -218,8 +226,13 @@ public partial class BingoPrototype
             PrototypeAnalyticsPayloadFactory.CreateDailyBonusClaimedJson(reward, inventory.DailyBonusStreak));
         coven.AddPrototypeChatLine($"Daily bonus collected: {reward.Summary}");
         RefreshPowerUpDisplays();
-        BuildPlayerDenUi(); // so the mana and crystals at the top show the reward
-        BuildDailyBonusUi();
+        int streakPoints = rewards.AddRankPoints(EconomyTuning.Current.RankPoints.GetDailyStreakPoints(inventory.DailyBonusStreak));
+        streakMilestoneText = streakPoints > 0 ? $"{inventory.DailyBonusStreak}-day streak! +{streakPoints:N0} rank points" : string.Empty;
+        ShowWaitingLevelUps(() => // a streak can be what reaches the next rank
+        {
+            BuildPlayerDenUi(); // so the mana and crystals at the top show the reward
+            BuildDailyBonusUi();
+        });
     }
 
     private void SaveDailyBonusStreakFromDen()

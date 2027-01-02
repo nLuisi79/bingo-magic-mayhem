@@ -728,7 +728,7 @@ public partial class BingoPrototype
         AddBetaQaButton(panel.transform, "Jump to Next Rank", 180f, -198f, returnToMap, () =>
         {
             EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
-            int next = BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel) + 1;
+            int next = rewards.CurrentRankIndex + 1;
             if (next >= ranks.Length)
             {
                 return "Already at the top rank.";
@@ -748,7 +748,7 @@ public partial class BingoPrototype
         button.onClick.AddListener(() =>
         {
             string result = action();
-            if (inventory.GetWaitingLevelPrize() == 0) // a level jump goes straight to its celebration
+            if (!inventory.HasWaitingCelebration) // a level jump goes straight to its celebration
             {
                 BuildBetaQaResetsUi(returnToMap, result);
             }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using BingoMagicMayhem.Infrastructure;
 using NUnit.Framework;
@@ -42,7 +42,7 @@ public sealed class LevelPrizeTests
     public void LevelsReachedBeforePrizesExistedAreNotPaidBack()
     {
         Assert.AreEqual(0, inventory.GetWaitingLevelPrize());
-        Assert.IsFalse(inventory.TryClaimLevelPrize());
+        Assert.IsFalse(inventory.TryClaimWaitingPrize());
     }
 
     [Test]
@@ -53,12 +53,12 @@ public sealed class LevelPrizeTests
         int crystals = inventory.Crystals;
         int powerUps = inventory.GetPowerUpInventoryCount();
         int cards = inventory.GetOwnedGrimoireCardCount();
-        Assert.IsTrue(inventory.TryClaimLevelPrize());
+        Assert.IsTrue(inventory.TryClaimWaitingPrize());
         Assert.AreEqual(mana + 200, inventory.Mana);
         Assert.AreEqual(crystals + 5, inventory.Crystals);
         Assert.AreEqual(powerUps + 1, inventory.GetPowerUpInventoryCount());
         Assert.AreEqual(cards, inventory.GetOwnedGrimoireCardCount(), "no card pack");
-        Assert.IsFalse(inventory.TryClaimLevelPrize());
+        Assert.IsFalse(inventory.TryClaimWaitingPrize());
     }
 
     [Test]
@@ -73,13 +73,13 @@ public sealed class LevelPrizeTests
     {
         level = 20;
         inventory.SetLevelPrizePaid(19);
-        LevelPrize prize = inventory.GetLevelPrize(20);
+        LevelPrize prize = inventory.GetWaitingPrize();
         Assert.IsTrue(prize.IsRankUp);
         Assert.AreEqual(1300, prize.Mana, "300 for the level and 1,000 for Apprentice");
         Assert.AreEqual(55, prize.Crystals);
         Assert.AreEqual(3, prize.PowerUps);
         int mana = inventory.Mana;
-        Assert.IsTrue(inventory.TryClaimLevelPrize());
+        Assert.IsTrue(inventory.TryClaimWaitingPrize());
         Assert.AreEqual(mana + 1300, inventory.Mana);
         Assert.IsFalse(inventory.CanClaimRankGift(1), "not available again in the profile");
     }
@@ -90,7 +90,7 @@ public sealed class LevelPrizeTests
         level = 20;
         inventory.SetLevelPrizePaid(19);
         Assert.IsTrue(inventory.TryClaimRankGift(1));
-        Assert.AreEqual(300, inventory.GetLevelPrize(20).Mana);
+        Assert.AreEqual(300, inventory.GetWaitingPrize().Mana);
     }
 
     [Test]

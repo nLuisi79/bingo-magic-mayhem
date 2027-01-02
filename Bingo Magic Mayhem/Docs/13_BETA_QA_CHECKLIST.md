@@ -204,6 +204,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - Confirm player name/avatar/rank/level/mana/crystals/album/room/basic stat placeholders appear.
 - Confirm Rank matches the level table in `LOCKED_DECISIONS.md` in the Den, profile and rank list.
 - Confirm Rank Perks (Profile) pages through all ranks, and a rank-up gift can be collected once. Settings > Beta QA Resets > Level Up Now and Jump to Next Rank show the level-up and rank-up celebrations; confirm the totals rise by the amounts shown.
+- Claim the Daily Bonus seven days running (Beta QA Resets > Daily Bonus: Next Day) and confirm day 7 shows rank points earned, and that Rank Perks shows that many fewer points to the next rank.
 - Confirm sound/notification/login/avatar/frame/dauber controls are placeholder-safe.
 - Change avatar, frame, dauber, Sound, and Notifications selections; restart Play Mode and confirm they persist.
 - Use Fresh New Player and confirm avatar/frame/dauber return to defaults while Sound/Notifications remain unchanged.
