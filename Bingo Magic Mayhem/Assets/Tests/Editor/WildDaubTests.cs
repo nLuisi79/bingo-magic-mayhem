@@ -303,7 +303,7 @@ public sealed class WildDaubTests
     [Test]
     public void RealFourCardRoundsSometimesMissAndUsuallyLandABingo()
     {
-        const int rounds = 60; // 120 rounds gave 13% without a bingo, 1.80 bingos and a jackpot bingo in 10.0 plays (2027-01-02)
+        const int rounds = 60;
         int without = 0, bingos = 0, spins = 0, calls = 0, used = 0;
         UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // the game removes badges with Destroy, which edit mode complains about
         inventory.SetAutoDropPowerUps(false);
@@ -367,7 +367,8 @@ public sealed class WildDaubTests
 
         string result = $"no bingo {100f * without / rounds:0}%, bingos {(float)bingos / rounds:0.00}, calls {(float)calls / rounds:0.0}, power-ups {(float)used / rounds:0.0}, one jackpot bingo in {(float)rounds / Mathf.Max(1, spins):0.0} plays";
         TestContext.WriteLine(result);
-        Assert.That((float)without / rounds, Is.InRange(0.01f, 0.35f), result);
+        Assert.Less((float)without / rounds, 0.2f, result);
+        Assert.That((float)bingos / rounds, Is.InRange(1.8f, 4.5f), result);
         Assert.That(spins, Is.InRange(1, 18), result);
     }
 

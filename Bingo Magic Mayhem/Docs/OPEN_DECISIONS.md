@@ -14,8 +14,8 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Whether the rank bonus (2% to 50%) should also boost the Mana Cauldron and level-up prizes. It now boosts Daily Bonus mana, Daily Spin mana and album rewards.
 - Final promotion of `11_RANK_REWARDS_V0.1.md` from working draft to locked rank reward data.
 - Final rank-up chest power-up quantities, Clairvoyance durations, star frequency, cosmetic unlocks, card gift/trade eligibility, rounding rules, and implementation timing.
-- Final jackpot odds by card count and bet size. Draft (`JackpotBingos`): each bingo in a standard room has a 7% chance to win one spin, at most one a round, and after 80, 45, 25 or 14 plays without a spin (1, 2, 4 or 6 cards) the next bingo is a sure win. A full-round simulation gives one spin in 28 to 43 plays with 1 card, 14 to 22 with 2, 7.5 to 11 with 4 and 5 to 6.5 with 6; the longest wait with 4 cards was 33 plays. A 5/5 card still earns its own spin, about 1 in 1,000 to 3,000 four-card rounds.
-- Final ball counts in standard rooms. Draft (`StandardRounds`): 33 to 36 by card count, up to 2 more by bet, and 3 fewer for each free daub per card, never under 20. Simulated with 4 cards at the lowest bet: no bingo in about 30% of rounds without power-ups and about 15% with them on Auto all round.
+- Final jackpot odds by card count and bet size. Draft (`JackpotBingos`): each bingo in a standard room has a 4% chance to win one spin, at most one a round, and after 55, 28, 16 or 10 plays without a spin (1, 2, 4 or 6 cards) the next bingo is a sure win. A full-round simulation gives one spin in about 33 to 42 plays with 1 card, 17 to 22 with 2, 9 to 10 with 4 and 5 to 6 with 6 (up to 3 power-ups a round); with power-ups all round it is about 25, 13, 6 and 4. A 5/5 card still earns its own spin, about 1 in 1,000 to 3,000 four-card rounds.
+- Final ball counts in standard rooms. Draft (`StandardRounds`): 35, 37, 39 or 41 with 1, 2, 4 or 6 cards, up to 2 more by bet, and 2 fewer for each free daub per card, never under 24. This is a middle setting: 0.1.40 (34 to 48 balls) felt too generous and 0.1.41 to 0.1.43 (33 to 36, 3 fewer, never under 20) won too little. Simulated with 4 cards and 5% missed daubs: no bingo in about 15 to 20% of rounds without power-ups, 8 to 10% with 3 and 3% with power-ups all round.
 - Where ancient cards come from besides finishing a realm (10 realms in the launch). Each Grimoire potion set has 3 ancient cards, so a 90-day album cannot be finished from realms alone.
 - Final room jackpot pot minimums beyond early rooms.
 - Final jackpot pot contribution rates.
@@ -77,7 +77,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Exact unlock rules for special rooms in later realms.
 - How often special rooms appear.
 - Full list of Realm 2+ gameplay types.
-- Whether 6 cards should pay back less. A simulation at the lowest bet puts Bingo mana at about 37% of the entry cost with 6 cards in standard rooms, 32% with 4, 27% with 2 and 24% with 1 without power-ups, and about 72%, 68%, 61% and 56% with power-ups on Auto all round.
+- Whether 6 cards should pay back less. A simulation at the lowest bet puts Bingo mana at about 54% of the entry cost with 6 cards in standard rooms, 42% with 4, 34% with 2 and 27% with 1 without power-ups, and at the highest bet about 177%, 152%, 122% and 103% with power-ups all round (they cost crystals).
 - Whether album reward mana should also grow with potions. It is fixed today.
 - Whether higher realms increase max bet, room pool, ingredient requirements, XP rewards, or jackpot pot floors.
 - How realm restoration affects cauldron, rewards, and unlocks.

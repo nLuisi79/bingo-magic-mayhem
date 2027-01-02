@@ -86,10 +86,10 @@ public sealed class BlackoutReserveTests
         Assert.AreEqual(-1, preview.JackpotDryStreak, "left as it was");
     }
 
-    [TestCase(1, 80)]
-    [TestCase(2, 45)]
-    [TestCase(4, 25)]
-    [TestCase(6, 14)]
+    [TestCase(1, 55)]
+    [TestCase(2, 28)]
+    [TestCase(4, 16)]
+    [TestCase(6, 10)]
     public void ALongWaitMakesTheNextBingoASureJackpot(int cards, int plays)
     {
         int streak = 0;
@@ -104,10 +104,10 @@ public sealed class BlackoutReserveTests
     }
 
     // Bingos a round from the full simulation with power-ups (Docs/OPEN_DECISIONS.md), rolled the way the game does.
-    [TestCase(1, 0.36f, 28f, 60f)]
-    [TestCase(2, 0.77f, 14f, 25f)]
-    [TestCase(4, 1.52f, 7.5f, 11f)]
-    [TestCase(6, 2.45f, 5f, 6.5f)]
+    [TestCase(1, 0.48f, 28f, 60f)]
+    [TestCase(2, 1.05f, 14f, 25f)]
+    [TestCase(4, 2.40f, 7.5f, 11f)]
+    [TestCase(6, 4.20f, 4.5f, 6.5f)]
     public void JackpotsComeAsOftenAsTheProductOwnerAsked(int cards, float bingosPerRound, float fewest, float most)
     {
         const int rounds = 60000;

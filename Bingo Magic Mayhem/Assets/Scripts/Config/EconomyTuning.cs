@@ -223,18 +223,19 @@ public sealed class EconomyTuning
         public int MaxBallCalls = 72;
     }
 
-    // Balls called in a standard room, so some rounds end without a Bingo even with 4 cards (product owner, 2027-01-02).
+    // Balls called in a standard room: between the generous 0.1.40 counts and the too tight 0.1.41 ones, so a round without
+    // a Bingo is now and then with 4 cards, not often (product owner, 2027-01-02).
     // TODO(product): draft values; see Docs/OPEN_DECISIONS.md.
     [Serializable]
     public sealed class StandardRoundSettings
     {
-        public int CallsWith1Card = 33;
-        public int CallsWith2Cards = 34;
-        public int CallsWith4Cards = 35;
-        public int CallsWith6Cards = 36;
-        // Free daubs shorten the round by about what they are worth, down to MinCalls.
-        public int MinCalls = 20;
-        public int FewerCallsPerFreeDaub = 3; // for each free daub per card, on average
+        public int CallsWith1Card = 35;
+        public int CallsWith2Cards = 37;
+        public int CallsWith4Cards = 39;
+        public int CallsWith6Cards = 41;
+        // Free daubs shorten the round by less than they are worth, so power-ups always help, down to MinCalls.
+        public int MinCalls = 24;
+        public int FewerCallsPerFreeDaub = 2; // for each free daub per card, on average
     }
 
     // Jackpot spins from single bingos in standard rooms; see JackpotBingo.
@@ -242,12 +243,12 @@ public sealed class EconomyTuning
     [Serializable]
     public sealed class JackpotBingoSettings
     {
-        public float ChancePerBingo = 0.07f;
+        public float ChancePerBingo = 0.04f;
         // After this many plays in a row without a spin, the next bingo wins one.
-        public int SureAfterPlaysWith1Card = 80;
-        public int SureAfterPlaysWith2Cards = 45;
-        public int SureAfterPlaysWith4Cards = 25;
-        public int SureAfterPlaysWith6Cards = 14;
+        public int SureAfterPlaysWith1Card = 55;
+        public int SureAfterPlaysWith2Cards = 28;
+        public int SureAfterPlaysWith4Cards = 16;
+        public int SureAfterPlaysWith6Cards = 10;
     }
 
     // Bets and card counts raise every chance (product owner, 2027-01-02). Bonuses add up on top of 1 card at the lowest
@@ -265,7 +266,7 @@ public sealed class EconomyTuning
         public float RareBonusWith4Cards = 0.25f;
         public float RareBonusWith6Cards = 0.5f;
         // Next to the other prizes in CellReward's list (crystals are 16). Ancient cards never come from a round (LOCKED).
-        public float GildedSquareWeight = 0.35f;
+        public float GildedSquareWeight = 0.7f;
         public int MaxGildedSquaresPerRound = 1;
     }
 
@@ -285,8 +286,9 @@ public sealed class EconomyTuning
         public float KeyIngredientShare = 1f;
         // At most this share of Bingos drops an uncommon, rare or key ingredient, so common ones always keep coming.
         public float MaxScarceShare = 0.6f;
-        // Simulated averages for 4 cards (standard rooms with about 3 power-ups); a blackout card counts as 5 Bingos.
-        public float StandardRoomBingosPerGame = 1.5f;
+        // For 4 cards; a blackout card counts as 5 Bingos. Standard rooms really average about 2.4 with 3 power-ups: counting
+        // 2 makes ingredients a little quicker than the games above (product owner asked to win more, 2027-01-02).
+        public float StandardRoomBingosPerGame = 2.0f;
         public float BlackoutRoomBingosPerGame = 6.2f;
     }
 

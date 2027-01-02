@@ -49,7 +49,7 @@ MVP prototype behavior:
 ## Round Pacing Guidelines
 
 - A standard casual room should usually call about 30-38 balls (was 42-62) depending on card count and mana tier.
-- Call cap (2027-01-02, replaces the older 42-54 baseline so some rounds end without a bingo): 33 calls with 1 card, 34 with 2, 35 with 4 and 36 with 6, plus up to 2 by bet. Values are in `StandardRounds` in `economy_tuning.json`.
+- Call cap (2027-01-02, replaces the older 42-54 baseline so some rounds end without a bingo): 35 calls with 1 card, 37 with 2, 39 with 4 and 41 with 6, plus up to 2 by bet. Values are in `StandardRounds` in `economy_tuning.json`.
 - Higher mana tiers can add more calls to the standard-room cap, but should not exceed the room maximum.
 - Event and jackpot-forward rooms may call 60-75 balls.
 - The room Bingo Pool should scale with expected room population and average card count.

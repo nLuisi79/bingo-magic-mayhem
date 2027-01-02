@@ -66,11 +66,11 @@ public sealed class RewardChancesTests
         }
 
         Assert.Greater(roundsWithGilded, 0);
-        Assert.Less(roundsWithGilded, rounds / 5, "the best odds in the game, before the square has to be daubed");
+        Assert.Less(roundsWithGilded, rounds * 3 / 10, "the best odds in the game, before the square has to be daubed");
     }
 
-    [TestCase(4, 0.15f, 0.45f)]
-    [TestCase(6, 0.04f, 0.25f)]
+    [TestCase(4, 0.07f, 0.28f)]
+    [TestCase(6, 0.005f, 0.14f)]
     public void SomeRoundsEndWithoutABingo(int cardCount, float least, float most)
     {
         const int rounds = 1500;

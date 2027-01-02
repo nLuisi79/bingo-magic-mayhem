@@ -128,7 +128,7 @@ These decisions should not be contradicted without explicit user approval.
 - Standard rooms should mostly have common ingredients, with some uncommon and 1-2 rare/key ingredients.
 - Special rooms should have fewer common ingredients and more uncommon/key ingredients.
 - A card pack is 5 cards (product owner, 2027-01-02). Single cards are only won in games, by daubing their square; every other source gives packs, plus the gilded and ancient cards below.
-- Some rounds end without a bingo, even with 4 cards (product owner, 2027-01-02). The ball counts are drafts in `StandardRounds`.
+- Some rounds end without a bingo, even with 4 cards, but it must stay enjoyable: a middle ground between 0.1.40 and 0.1.41, where most rounds win something (product owner, 2027-01-02). The ball counts are drafts in `StandardRounds`.
 - A round never gives an ancient card, and a gilded card from a round is rare (product owner, 2027-01-02). At most one gilded square is placed per round (draft).
 - Every potion made, first restore or Brew Again, gives a card pack and a gilded card. Finishing a whole realm gives a card pack and an ancient card on top, once per realm (product owner, 2027-01-02).
 - A prize that was won never disappears because the app closed, the connection dropped or Collect was not pressed (product owner, 2027-01-02). It is saved as it is won and added at the next launch.
