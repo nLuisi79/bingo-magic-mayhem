@@ -316,7 +316,7 @@ public partial class BingoPrototype
             return new Color(1f, 0.72f, 0.12f);
         }
 
-        return isMarked ? new Color(0.08f, 0.52f, 0.32f) : new Color(0.95f, 0.97f, 1f);
+        return isMarked ? GetDaubColor() : new Color(0.95f, 0.97f, 1f);
     }
 
     private string GetVisibleCellLabelText(int cardIndex, int row, int column, int value, bool isMarked)

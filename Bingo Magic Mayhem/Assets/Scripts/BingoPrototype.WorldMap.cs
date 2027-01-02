@@ -497,10 +497,19 @@ public partial class BingoPrototype
     {
         const float realmNavUpOffset = 10f;
 
-        // Photoshop bounds: left -931, right -738, top 504, bottom 322.
-        CreateMapImage(parent, "Avatar", "Nav unity ready/profile level/nav_worldHome_avatar_witch_001", 193f, 182f, -834.5f, 413f);
-        // Photoshop bounds: left -931, right -737, top 516, bottom 323.
-        CreateMapImage(parent, "Avatar Frame", "Nav unity ready/profile level/nav_worldHome_frame_basic_gold", 194f, 193f, -834f, 419.5f);
+        if (selectedPrototypeAvatarIndex == 0 && selectedPrototypeFrameIndex == 0)
+        {
+            // The starting avatar and frame have their own map art, placed to the pixel.
+            // Photoshop bounds: left -931, right -738, top 504, bottom 322.
+            CreateMapImage(parent, "Avatar", "Nav unity ready/profile level/nav_worldHome_avatar_witch_001", 193f, 182f, -834.5f, 413f);
+            // Photoshop bounds: left -931, right -737, top 516, bottom 323.
+            CreateMapImage(parent, "Avatar Frame", "Nav unity ready/profile level/nav_worldHome_frame_basic_gold", 194f, 193f, -834f, 419.5f);
+        }
+        else
+        {
+            CreatePlayerPortrait(parent, 168f, -834f, 419.5f);
+        }
+
         // Photoshop bounds: left -770, right -681, top 435, bottom 343.
         Image levelBadge = CreateMapImage(parent, "Level Badge", "Nav unity ready/profile level/nav_profileLevelBG", 89f, 92f, -725.5f, 389f);
         Text levelNumber = CreateAnchoredText(parent, rewards.CurrentLevel.ToString(), 34, FontStyle.Normal, Color.white, 59f, 44f, -725.5f, 389f);

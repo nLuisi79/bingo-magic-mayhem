@@ -18,7 +18,11 @@ namespace BingoMagicMayhem.Cosmetics
         public CosmeticKind Kind { get; }
         public string PrimaryAssetKey { get; }
         public string SecondaryAssetKey { get; }
+        // No production art yet: kept so saved ids stay known, but not offered in the profile.
         public bool IsPlaceholder { get; }
+        // Frames only: where the round opening sits in the image, as fractions of its size (Y from the top).
+        public Vector2 OpeningCenter { get; }
+        public float OpeningSize { get; }
 
         public CosmeticDefinition(
             string id,
@@ -26,7 +30,10 @@ namespace BingoMagicMayhem.Cosmetics
             CosmeticKind kind,
             string primaryAssetKey,
             string secondaryAssetKey = "",
-            bool isPlaceholder = false)
+            bool isPlaceholder = false,
+            float openingX = 0.5f,
+            float openingY = 0.5f,
+            float openingSize = 0.83f)
         {
             Id = id;
             DisplayName = displayName;
@@ -34,6 +41,8 @@ namespace BingoMagicMayhem.Cosmetics
             PrimaryAssetKey = primaryAssetKey;
             SecondaryAssetKey = secondaryAssetKey;
             IsPlaceholder = isPlaceholder;
+            OpeningCenter = new Vector2(openingX, openingY);
+            OpeningSize = openingSize;
         }
     }
 
@@ -84,15 +93,17 @@ namespace BingoMagicMayhem.Cosmetics
         {
             new CosmeticDefinition("avatar_moon_witch", "Moon Witch", CosmeticKind.Avatar, "cosmetics/avatars/avatar_moon_witch_v001"),
             new CosmeticDefinition("avatar_sun_mage", "Sun Mage", CosmeticKind.Avatar, "cosmetics/avatars/avatar_sun_mage_v001"),
-            new CosmeticDefinition("avatar_garden_seer", "Garden Seer", CosmeticKind.Avatar, "cosmetics/avatars/avatar_garden_seer_v001"),
-            new CosmeticDefinition("avatar_star_caller", "Star Caller", CosmeticKind.Avatar, "cosmetics/avatars/avatar_star_caller_v001")
+            new CosmeticDefinition("avatar_garden_seer", "Garden Seer", CosmeticKind.Avatar, "cosmetics/avatars/avatar_garden_seer_v001", isPlaceholder: true),
+            new CosmeticDefinition("avatar_star_caller", "Star Caller", CosmeticKind.Avatar, "cosmetics/avatars/avatar_star_caller_v001"),
+            new CosmeticDefinition("avatar_moon_owl", "Moon Owl", CosmeticKind.Avatar, "cosmetics/avatars/avatar_moon_owl_v001")
         };
 
         private static readonly CosmeticDefinition[] FrameDefinitions =
         {
-            new CosmeticDefinition("frame_plain_gold", "Plain Gold", CosmeticKind.Frame, "cosmetics/frames/frame_plain_gold_v001"),
-            new CosmeticDefinition("frame_violet_gem", "Violet Gem", CosmeticKind.Frame, "cosmetics/frames/frame_violet_gem_v001"),
-            new CosmeticDefinition("frame_moonlit_vine", "Moonlit Vine", CosmeticKind.Frame, "cosmetics/frames/frame_moonlit_vine_v001"),
+            new CosmeticDefinition("frame_plain_gold", "Plain Gold", CosmeticKind.Frame, "cosmetics/frames/frame_plain_gold_v001", openingX: 0.5005f, openingY: 0.4794f, openingSize: 0.8327f),
+            new CosmeticDefinition("frame_violet_gem", "Violet Gem", CosmeticKind.Frame, "cosmetics/frames/frame_violet_gem_v001", isPlaceholder: true),
+            new CosmeticDefinition("frame_moonlit_vine", "Moonlit Vine", CosmeticKind.Frame, "cosmetics/frames/frame_moonlit_vine_v001", openingX: 0.502f, openingY: 0.4572f, openingSize: 0.6663f),
+            new CosmeticDefinition("frame_golden_star", "Golden Star", CosmeticKind.Frame, "cosmetics/frames/frame_golden_star_v001", openingX: 0.5f, openingY: 0.4613f, openingSize: 0.7351f),
             new CosmeticDefinition("frame_rank_placeholder", "Rank Frame", CosmeticKind.Frame, "", isPlaceholder: true)
         };
 
@@ -107,6 +118,21 @@ namespace BingoMagicMayhem.Cosmetics
         public static IReadOnlyList<CosmeticDefinition> Avatars => AvatarDefinitions;
         public static IReadOnlyList<CosmeticDefinition> Frames => FrameDefinitions;
         public static IReadOnlyList<CosmeticDefinition> Daubers => DauberDefinitions;
+
+        // What the player can pick: everything that has art.
+        public static IReadOnlyList<CosmeticDefinition> Selectable(IReadOnlyList<CosmeticDefinition> definitions)
+        {
+            List<CosmeticDefinition> selectable = new List<CosmeticDefinition>();
+            foreach (CosmeticDefinition definition in definitions)
+            {
+                if (!definition.IsPlaceholder)
+                {
+                    selectable.Add(definition);
+                }
+            }
+
+            return selectable;
+        }
 
         public static CosmeticDefinition Find(CosmeticKind kind, string id)
         {

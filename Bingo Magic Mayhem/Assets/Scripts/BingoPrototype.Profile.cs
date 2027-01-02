@@ -115,12 +115,7 @@ public partial class BingoPrototype
         Color muted = new Color(0.84f, 0.82f, 0.94f);
 
         GameObject identity = CreateProfileSectionPanel(parent, "ProfileIdentity", cream, 320, 334, -330f, -26f);
-        GameObject summaryAvatar = CreateAnchoredPanel(identity.transform, "AvatarFrame", GetPrototypeFrameColor(), 150, 150, 0f, 70f);
-        if (!TryCreateCosmeticSprite(summaryAvatar.transform, PrototypeAvatars[selectedPrototypeAvatarIndex].PrimaryAssetKey, "AvatarSprite", 126f, 126f))
-        {
-            CreateAnchoredText(summaryAvatar.transform, GetPrototypeAvatarIcon(), 46, FontStyle.Bold, Color.white, 130, 80, 0f, 14f);
-        }
-        TryCreateCosmeticSprite(summaryAvatar.transform, PrototypeAvatarFrames[selectedPrototypeFrameIndex].PrimaryAssetKey, "FrameSprite", 150f, 150f);
+        CreatePlayerPortrait(identity.transform, 118f, 0f, 78f);
         CreateAnchoredText(identity.transform, "Player Name", 16, FontStyle.Bold, purple, 260, 24, 0f, -20f);
         Text displayNameText = CreateAnchoredText(identity.transform, profileSettingsState.DisplayName, 30, FontStyle.Bold, purple, 280, 40, 0f, -48f);
         Text levelAndRankText = CreateAnchoredText(identity.transform, $"Level {profile.Level}\nRank: {profile.RankTitle}", 18, FontStyle.Bold, new Color(0.04f, 0.32f, 0.1f), 260, 58, 0f, -102f);
@@ -175,12 +170,7 @@ public partial class BingoPrototype
         Color gold = new Color(1f, 0.9f, 0.32f);
         Color muted = new Color(0.84f, 0.82f, 0.94f);
         GameObject preview = CreateProfileSectionPanel(parent, "AvatarPreview", new Color(0.12f, 0.06f, 0.18f), 360, 360, -300f, -30f);
-        GameObject previewAvatar = CreateAnchoredPanel(preview.transform, "AvatarFramePreview", GetPrototypeFrameColor(), 190, 190, 0f, 58f);
-        if (!TryCreateCosmeticSprite(previewAvatar.transform, PrototypeAvatars[selectedPrototypeAvatarIndex].PrimaryAssetKey, "AvatarSprite", 160f, 160f))
-        {
-            CreateAnchoredText(previewAvatar.transform, GetPrototypeAvatarIcon(), 58, FontStyle.Bold, Color.white, 160, 100, 0f, 16f);
-        }
-        TryCreateCosmeticSprite(previewAvatar.transform, PrototypeAvatarFrames[selectedPrototypeFrameIndex].PrimaryAssetKey, "FrameSprite", 190f, 190f);
+        CreatePlayerPortrait(preview.transform, 146f, 0f, 68f);
         Text avatarNameText = CreateAnchoredText(preview.transform, PrototypeAvatars[selectedPrototypeAvatarIndex].DisplayName, 25, FontStyle.Bold, gold, 300, 34, 0f, -54f);
         Text cosmeticsSummaryText = CreateAnchoredText(preview.transform, $"{PrototypeAvatarFrames[selectedPrototypeFrameIndex].DisplayName}\n{PrototypeDaubers[selectedPrototypeDauberIndex].DisplayName} dauber", 17, FontStyle.Bold, muted, 300, 58, 0f, -106f);
 
@@ -189,6 +179,7 @@ public partial class BingoPrototype
         (Text avatarValueText, Button avatarNextButton) = CreateCosmeticSelectorRow(controls.transform, "Avatar", PrototypeAvatars[selectedPrototypeAvatarIndex].DisplayName, -6f, 70f, CyclePrototypeAvatar);
         (Text frameValueText, Button frameNextButton) = CreateCosmeticSelectorRow(controls.transform, "Frame", PrototypeAvatarFrames[selectedPrototypeFrameIndex].DisplayName, -6f, 6f, CyclePrototypeFrame);
         (Text dauberValueText, Button dauberNextButton) = CreateCosmeticSelectorRow(controls.transform, "Dauber", PrototypeDaubers[selectedPrototypeDauberIndex].DisplayName, -6f, -58f, CyclePrototypeDauber);
+        CreateAnchoredPanel(dauberNextButton.transform.parent, "DauberColor", GetDaubColor(), 30f, 30f, 114f, 0f);
         Text footnoteText = CreateAnchoredText(controls.transform, "Avatar unlock rules, rank cosmetics, and custom avatar behavior are placeholders only.", 14, FontStyle.Bold, new Color(0.34f, 0.26f, 0.34f), 480, 42, 0f, -128f);
 
         PlayerAvatarTabView avatarTabView = parent.gameObject.AddComponent<PlayerAvatarTabView>();
@@ -232,28 +223,58 @@ public partial class BingoPrototype
         return (valueText, next);
     }
 
-    private bool TryCreateCosmeticSprite(Transform parent, string assetKey, string objectName, float width, float height)
+    private static Sprite portraitCircleSprite;
+
+    // The player's chosen avatar inside their chosen frame. The avatar is cut to a circle the size of the frame's opening,
+    // so every frame fits every avatar.
+    private void CreatePlayerPortrait(Transform parent, float openingSize, float x, float y)
+    {
+        CosmeticDefinition frame = PrototypeAvatarFrames[selectedPrototypeFrameIndex];
+        GameObject portrait = CreateAnchoredPanel(parent, "PlayerPortrait", new Color(0.1f, 0.05f, 0.2f), openingSize * 1.03f, openingSize * 1.03f, x, y);
+        Image backdrop = portrait.GetComponent<Image>();
+        backdrop.sprite = GetPortraitCircleSprite();
+        backdrop.raycastTarget = false;
+        portrait.AddComponent<Mask>().showMaskGraphic = true;
+        CreateCosmeticImage(portrait.transform, PrototypeAvatars[selectedPrototypeAvatarIndex].PrimaryAssetKey, "AvatarSprite", openingSize * 1.03f, 0f, 0f);
+
+        float frameSize = openingSize / frame.OpeningSize;
+        CreateCosmeticImage(parent, frame.PrimaryAssetKey, "FrameSprite", frameSize, x - (frame.OpeningCenter.x - 0.5f) * frameSize, y + (frame.OpeningCenter.y - 0.5f) * frameSize);
+    }
+
+    private void CreateCosmeticImage(Transform parent, string assetKey, string objectName, float size, float x, float y)
     {
         Sprite sprite = CosmeticSpriteResolver.Load(assetKey);
         if (sprite == null)
         {
-            return false;
+            return;
         }
 
-        GameObject imageObject = new GameObject(objectName);
-        imageObject.transform.SetParent(parent, false);
-        RectTransform rect = imageObject.AddComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(width, height);
-        rect.anchoredPosition = Vector2.zero;
-
-        Image image = imageObject.AddComponent<Image>();
+        Image image = CreateAnchoredPanel(parent, objectName, Color.white, size, size, x, y).GetComponent<Image>();
         image.sprite = sprite;
         image.preserveAspect = true;
         image.raycastTarget = false;
-        return true;
+    }
+
+    private static Sprite GetPortraitCircleSprite()
+    {
+        if (portraitCircleSprite != null)
+        {
+            return portraitCircleSprite;
+        }
+
+        const int size = 256;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "PortraitCircle", wrapMode = TextureWrapMode.Clamp };
+        Color32[] pixels = new Color32[size * size];
+        for (int index = 0; index < pixels.Length; index++)
+        {
+            float distance = Vector2.Distance(new Vector2(index % size + 0.5f, index / size + 0.5f), new Vector2(size * 0.5f, size * 0.5f));
+            pixels[index] = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(size * 0.5f - distance)));
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        portraitCircleSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        return portraitCircleSprite;
     }
 
     private void BuildPlayerSettingsTab(Transform parent)
@@ -531,20 +552,17 @@ public partial class BingoPrototype
             prototypeNotificationsEnabled);
     }
 
-    private string GetPrototypeAvatarIcon()
+    // TODO(art): each dauber gets its own mark once production art is in Resources/cosmetics/daubers; until then its color
+    // is what shows on the card. Gold stays reserved for winning squares.
+    private Color GetDaubColor()
     {
-        if (selectedPrototypeAvatarIndex == 1) return "SUN";
-        if (selectedPrototypeAvatarIndex == 2) return "SEER";
-        if (selectedPrototypeAvatarIndex == 3) return "STAR";
-        return "MOON";
-    }
-
-    private Color GetPrototypeFrameColor()
-    {
-        if (selectedPrototypeFrameIndex == 1) return new Color(0.35f, 0.12f, 0.62f);
-        if (selectedPrototypeFrameIndex == 2) return new Color(0.12f, 0.42f, 0.18f);
-        if (selectedPrototypeFrameIndex == 3) return new Color(0.12f, 0.25f, 0.52f);
-        return new Color(0.78f, 0.48f, 0.06f);
+        switch (PrototypeDaubers[selectedPrototypeDauberIndex].Id)
+        {
+            case "dauber_moon_drop": return new Color(0.16f, 0.38f, 0.82f);
+            case "dauber_crystal_spark": return new Color(0.7f, 0.16f, 0.62f);
+            case "dauber_garden_bloom": return new Color(0.82f, 0.3f, 0.3f);
+            default: return new Color(0.08f, 0.52f, 0.32f);
+        }
     }
 
     private void CyclePrototypeAvatar()

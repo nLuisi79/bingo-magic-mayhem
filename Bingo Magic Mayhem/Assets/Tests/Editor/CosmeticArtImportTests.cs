@@ -29,6 +29,22 @@ public sealed class CosmeticArtImportTests
     }
 
     [Test]
+    public void EveryAvatarAndFrameThePlayerCanPickHasArt()
+    {
+        var resolver = new ResourcesCosmeticSpriteResolver();
+        foreach (var definitions in new[] { CosmeticCatalog.Avatars, CosmeticCatalog.Frames })
+        {
+            var selectable = CosmeticCatalog.Selectable(definitions);
+            Assert.GreaterOrEqual(selectable.Count, 3);
+            Assert.AreSame(definitions[0], selectable[0], "the starting choice stays first");
+            foreach (CosmeticDefinition definition in selectable)
+            {
+                Assert.IsNotNull(resolver.Load(definition.PrimaryAssetKey), definition.DisplayName);
+            }
+        }
+    }
+
+    [Test]
     public void StarterArtLoadsThroughTheResolver()
     {
         var resolver = new ResourcesCosmeticSpriteResolver();

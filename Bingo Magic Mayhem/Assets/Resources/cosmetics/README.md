@@ -17,3 +17,10 @@ daubers/marks/dauber_classic_star_mark_v001.png
 Continue the same naming pattern for Moon Drop, Crystal Spark, and Garden Bloom. Import every PNG as Sprite (2D and UI), Single, sRGB, Alpha Is Transparency, with no baked text. Avatar/frame masters export at 1024x1024; dauber icons at 512x512; daub marks at 256x256.
 
 `ResourcesCosmeticSpriteResolver` is the local Beta adapter only. Stable ids and logical keys are preserved so an approved Addressables adapter can replace it later.
+
+## Current art (0.1.31)
+
+- Avatars with art: Moon Witch, Sun Mage, Star Caller, Moon Owl. Frames with art: Plain Gold, Moonlit Vine, Golden Star.
+- Entries without art are marked `isPlaceholder` in `CosmeticCatalog.cs` and are not offered in the profile. Remove the flag when the art is added.
+- Each frame lists the center and size of its round opening in `CosmeticCatalog.cs`, so the avatar fits inside it.
+- Daubers have no art yet. Until it arrives, each one marks squares in its own color (`GetDaubColor`).
