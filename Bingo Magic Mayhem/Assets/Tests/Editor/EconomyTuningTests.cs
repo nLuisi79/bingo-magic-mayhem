@@ -49,7 +49,7 @@ public sealed class EconomyTuningTests
         Assert.AreEqual(2.2f, special.XpMultiplier, 0.0001f);
         Assert.AreEqual(0.016f, special.NoBingoIngredientDropChance, 0.0001f);
         Assert.AreEqual(0.60f, special.CellRewardChance, 0.0001f);
-        Assert.AreEqual(3250, special.RestoreManaReward);
+        Assert.AreEqual(4750, special.RestoreManaReward);
 
         RoomProgressionProfile first = RoomProgressionProfile.Create(1, 1, 0);
         Assert.AreEqual(25, first.MinManaBet);

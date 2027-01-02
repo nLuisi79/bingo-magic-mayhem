@@ -126,7 +126,7 @@ public sealed class RankPerksTests
         RoomProgressionProfile top = inventory.GetPlayerProgression(room);
         Assert.AreEqual(RewardChances.GetRewardSquareChance(4, noviceBest, novice), RewardChances.GetRewardSquareChance(4, top.MaxManaBet, top), 0.0001f);
         Assert.AreEqual(RewardChances.GetRareFindMultiplier(4, noviceBest, novice), RewardChances.GetRareFindMultiplier(4, top.MaxManaBet, top), 0.0001f);
-        Assert.AreEqual(novice.GetPrizeBet(noviceBest), top.GetPrizeBet(top.MaxManaBet));
+        Assert.AreEqual(novice.GetPrizeBet(noviceBest), top.GetPrizeBet(top.MaxManaBet), "reward squares and extra ball calls");
         Assert.AreEqual(RoomBet.PotionMultiplier(noviceBest, novice), RoomBet.PotionMultiplier(top.MaxManaBet, top));
 
         int before = inventory.CurrentRoomJackpotPot;

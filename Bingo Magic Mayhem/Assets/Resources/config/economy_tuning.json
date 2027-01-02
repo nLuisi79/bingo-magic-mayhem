@@ -11,6 +11,7 @@
         "StartingAmount": 80,
         "Capacity": 120,
         "BaseRefill": 40,
+        "CapacityPerRestoredRoom": 20,
         "RefillPerRestoredRoom": 20,
         "RefillSeconds": 3600
     },
@@ -109,7 +110,7 @@
         "StandardCellRewardChance": 0.75,
         "SpecialCellRewardChance": 0.6,
         "RestoreManaBase": 1000,
-        "RestoreManaPerRealm": 500,
+        "RestoreManaPerRealm": 1000,
         "RestoreManaPerRoom": 250,
         "BrewAgainManaFraction": 0.25
     },

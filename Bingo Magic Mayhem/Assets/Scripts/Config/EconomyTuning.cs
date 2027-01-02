@@ -145,6 +145,8 @@ public sealed class EconomyTuning
         public int StartingAmount = 80;
         public int Capacity = 120;
         public int BaseRefill = 40;
+        // Each restored potion adds these times its realm number, so a realm 5 potion counts five times.
+        public int CapacityPerRestoredRoom = 20;
         public int RefillPerRestoredRoom = 20;
         public int RefillSeconds = 3600;
     }
@@ -152,7 +154,9 @@ public sealed class EconomyTuning
     [Serializable]
     public sealed class DailyBonusSettings
     {
-        // "Scaled mana" = BaseMana + restored rooms x ManaPerRestoredRoom; days with AddScaledMana add it to Mana.
+        // "Scaled mana" = BaseMana + ManaPerRestoredRoom x realm number for each restored potion; days with AddScaledMana
+        // add it to Mana. Scaled mana / BaseMana is also how much Daily Spin and level-up mana have grown, so rewards keep
+        // pace with bets, which rise by realm. Crystal and power-up prizes stay flat because crystal prices do.
         public int BaseMana = 300;
         public int ManaPerRestoredRoom = 25;
         public int[] StreakSaveCrystalCosts = { 0, 50, 100, 200, 300 };
@@ -296,7 +300,7 @@ public sealed class EconomyTuning
         public float StandardCellRewardChance = 0.75f;
         public float SpecialCellRewardChance = 0.60f;
         public int RestoreManaBase = 1000;
-        public int RestoreManaPerRealm = 500;
+        public int RestoreManaPerRealm = 1000; // keeps pace with the bets, which also rise evenly by realm
         public int RestoreManaPerRoom = 250;
         // Brewing a restored room's potion again pays this share of its restore mana and no card pack.
         // TODO(product): draft value; the final Brew Again reward is open (Docs/OPEN_DECISIONS.md).

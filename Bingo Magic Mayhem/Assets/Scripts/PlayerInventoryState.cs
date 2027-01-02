@@ -137,6 +137,45 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return restoredCount;
     }
 
+    // Restored potions, each counted as its realm number: later potions are harder to make and worth more.
+    private int GetPotionStrength()
+    {
+        int strength = 0;
+        IReadOnlyList<RealmDefinition> realms = RealmContentCatalog.AllRealms;
+        for (int index = 0; index < realms.Count; index++)
+        {
+            foreach (RoomDefinition room in realms[index].Rooms)
+            {
+                strength += IsRoomRestored(room) ? index + 1 : 0;
+            }
+        }
+
+        return strength;
+    }
+
+    private int GetScaledDailyMana()
+    {
+        return DailyBonusBaseMana + GetPotionStrength() * DailyBonusManaPerRestoredRoom;
+    }
+
+    // Mana prizes grow with restored potions by the same factor as the Daily Bonus, in steps of 5.
+    private int GrowWithPotions(int mana)
+    {
+        int scaled = GetScaledDailyMana();
+        return scaled <= DailyBonusBaseMana ? mana : (int)(((long)mana * scaled / DailyBonusBaseMana + 4) / 5 * 5);
+    }
+
+    // Call whenever a restore flag changes. Kept in a field because the cauldron is checked every frame.
+    private void RefreshManaCauldronCapacity()
+    {
+        ManaCauldronCapacity = DefaultManaCauldronCapacity + GetPotionStrength() * EconomyTuning.Current.ManaCauldron.CapacityPerRestoredRoom;
+        ManaCauldronAmount = Mathf.Min(ManaCauldronAmount, ManaCauldronCapacity);
+        if (ManaCauldronAmount < ManaCauldronCapacity && ManaCauldronNextFillAtTicks <= 0L)
+        {
+            ManaCauldronNextFillAtTicks = DateTime.UtcNow.AddSeconds(ManaCauldronRefillSeconds).Ticks; // was full; brew again
+        }
+    }
+
     public void ReconcileSequentialRoomRestores()
     {
         bool repaired = false;
@@ -182,7 +221,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     public int GetManaCauldronHourlyRefillAmount()
     {
-        int scaledAmount = BaseManaCauldronRefillAmount + GetRestoredRoomCount() * ManaCauldronRefillPerRestoredRoom;
+        int scaledAmount = BaseManaCauldronRefillAmount + GetPotionStrength() * ManaCauldronRefillPerRestoredRoom;
         return Mathf.Clamp(scaledAmount, 0, ManaCauldronCapacity);
     }
 
@@ -231,14 +270,14 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         ActiveClairvoyanceExpiresAtTicks = savedExpiryTicks;
         SyncTimedPowerUpsFromClock();
         PendingJackpotSpins = DurablePrefs.GetInt(SavePrefix + "PendingJackpotSpins", PendingJackpotSpins);
-        ManaCauldronCapacity = Mathf.Max(DefaultManaCauldronCapacity, DurablePrefs.GetInt(SavePrefix + "ManaCauldronCapacity", ManaCauldronCapacity));
-        ManaCauldronAmount = Mathf.Clamp(DurablePrefs.GetInt(SavePrefix + "ManaCauldronAmount", ManaCauldronAmount), 0, ManaCauldronCapacity);
+        ManaCauldronAmount = Mathf.Max(0, DurablePrefs.GetInt(SavePrefix + "ManaCauldronAmount", ManaCauldronAmount));
         if (!long.TryParse(DurablePrefs.GetString(SavePrefix + "ManaCauldronNextFillAtTicks", "0"), out long cauldronTicks))
         {
             cauldronTicks = 0L;
         }
 
         ManaCauldronNextFillAtTicks = cauldronTicks;
+        RefreshManaCauldronCapacity();
         SyncManaCauldronFromClock();
         BookOfShadowsPurchased = DurablePrefs.GetInt(SavePrefix + "BookOfShadowsPurchased", BookOfShadowsPurchased ? 1 : 0) == 1;
         JokerWildCards = DurablePrefs.GetInt(SavePrefix + "JokerWildCards", JokerWildCards);
@@ -267,6 +306,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         ActiveRoomRestored = IsRoomRestored(RealmContentCatalog.ActivePrototypeRoom);
         LoadActiveRoomJackpotPot();
         LoadRoomIngredients();
+        RefreshManaCauldronCapacity();
     }
 
     public void Save()
@@ -285,7 +325,6 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.SetString(SavePrefix + "ActiveClairvoyanceExpiresAtTicks", ActiveClairvoyanceExpiresAtTicks.ToString());
         DurablePrefs.SetInt(SavePrefix + "PendingJackpotSpins", PendingJackpotSpins);
         DurablePrefs.SetInt(SavePrefix + "ManaCauldronAmount", ManaCauldronAmount);
-        DurablePrefs.SetInt(SavePrefix + "ManaCauldronCapacity", ManaCauldronCapacity);
         DurablePrefs.SetString(SavePrefix + "ManaCauldronNextFillAtTicks", ManaCauldronNextFillAtTicks.ToString());
         DurablePrefs.SetInt(SavePrefix + "BookOfShadowsPurchased", BookOfShadowsPurchased ? 1 : 0);
         DurablePrefs.SetInt(SavePrefix + "JokerWildCards", JokerWildCards);
@@ -316,7 +355,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         PendingJackpotSpins = 0;
         ManaCauldronAmount = DefaultManaCauldronAmount;
         ManaCauldronCapacity = DefaultManaCauldronCapacity;
-        ManaCauldronNextFillAtTicks = 0L;
+        ManaCauldronNextFillAtTicks = DateTime.UtcNow.AddSeconds(ManaCauldronRefillSeconds).Ticks;
         albumSeasonIndex = CurrentAlbumSeasonIndex;
         AlbumSeasonNotice = "";
         BookOfShadowsPurchased = true;
@@ -405,6 +444,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         }
 
         ActiveRoomRestored = IsRoomRestored(RealmContentCatalog.ActivePrototypeRoom);
+        RefreshManaCauldronCapacity();
         DurablePrefs.Save();
     }
 
@@ -656,7 +696,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         if (prize.IsLevelUp)
         {
             EconomyTuning.PlayerLevelSettings tuning = EconomyTuning.Current.PlayerLevels;
-            prize.Mana = tuning.PrizeManaBase + tuning.PrizeManaPerLevel * level;
+            prize.Mana = GrowWithPotions(tuning.PrizeManaBase + tuning.PrizeManaPerLevel * level);
             prize.Crystals = tuning.PrizeCrystals + level / Math.Max(1, tuning.PrizeLevelsPerExtraCrystal);
             prize.PowerUps = tuning.PrizePowerUps + level / Math.Max(1, tuning.PrizeLevelsPerExtraPowerUp);
             // Already added when the level was reached; shown here so the player sees where rank comes from.
@@ -753,8 +793,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     public DailyBonusRewardDefinition GetDailyBonusRewardForDay(int day)
     {
-        int restoredRooms = GetRestoredRoomCount();
-        int scaledMana = DailyBonusBaseMana + restoredRooms * DailyBonusManaPerRestoredRoom;
+        int scaledMana = GetScaledDailyMana();
         EconomyTuning.DailyBonusDayEntry[] days = EconomyTuning.Current.DailyBonus.Days;
         if (days == null || days.Length == 0)
         {
@@ -762,7 +801,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         }
 
         EconomyTuning.DailyBonusDayEntry entry = days[Mathf.Clamp(day, 1, days.Length) - 1];
-        int mana = WithRankBonus(entry.Mana + (entry.AddScaledMana ? scaledMana : 0)) + CurrentRank.DailyMana;
+        int mana = WithRankBonus(GrowWithPotions(entry.Mana) + (entry.AddScaledMana ? scaledMana : 0)) + CurrentRank.DailyMana;
         return new DailyBonusRewardDefinition(day, mana, entry.Crystals, entry.ItemName ?? "", entry.ItemQuantity, entry.Label ?? "");
     }
 
@@ -779,7 +818,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
                 items.Add(new PrototypeRewardItem(entry.ItemName, entry.ItemQuantity));
             }
 
-            grants[index] = new PrototypeRewardGrant("Daily Spin", WithRankBonus(entry.Mana), entry.Crystals, 0, 0, items);
+            grants[index] = new PrototypeRewardGrant("Daily Spin", WithRankBonus(GrowWithPotions(entry.Mana)), entry.Crystals, 0, 0, items);
         }
 
         return grants;
@@ -1391,6 +1430,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         SpendActiveRoomIngredientSet();
         ActiveRoomRestored = true;
         DurablePrefs.SetInt(GetRoomRestoreKey(RealmContentCatalog.ActivePrototypeRoom), 1);
+        RefreshManaCauldronCapacity();
         AddMana(ActiveProgression.RestoreManaReward);
         AddCellRewardCount("Regular Card", 1);
         Save();

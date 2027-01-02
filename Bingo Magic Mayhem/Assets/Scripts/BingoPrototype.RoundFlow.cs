@@ -343,7 +343,7 @@ public partial class BingoPrototype
             return roomRules.GetBlackoutMaxBallCalls();
         }
 
-        int baseMaxCalls = roomRules.GetMaxBallCalls(selectedCardCount, manaBetPerCard);
+        int baseMaxCalls = roomRules.GetMaxBallCalls(selectedCardCount, GetActiveProgression().GetPrizeBet(manaBetPerCard)); // rank never adds balls
         return Mathf.Max(24, baseMaxCalls - GetPowerUpAssistedCallPenalty());
     }
 

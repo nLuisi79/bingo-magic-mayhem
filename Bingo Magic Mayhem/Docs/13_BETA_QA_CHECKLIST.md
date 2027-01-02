@@ -88,6 +88,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - Confirm multiple spins stack before collection.
 - Confirm rewards are not granted until Collect.
 - Confirm Daily Spin remains separate.
+- Restore a potion, then confirm the Daily Bonus, Daily Spin mana and Mana Cauldron size and refill all went up.
 
 ## Daily Bonus
 

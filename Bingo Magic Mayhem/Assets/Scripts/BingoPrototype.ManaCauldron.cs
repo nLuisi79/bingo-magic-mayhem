@@ -84,7 +84,7 @@ public partial class BingoPrototype
             AmountText = $"{profile.ManaCauldronAmount} / {profile.ManaCauldronCapacity}",
             ResourceLabelText = "Mana Coins",
             StatusText = GetManaCauldronDetailStatusText(),
-            RefillNoteText = $"Room restorations increase the hourly refill. Current refill: +{inventory.GetManaCauldronHourlyRefillAmount()} mana/hour.",
+            RefillNoteText = $"Every potion makes the cauldron bigger and faster, more so in later realms. Current refill: +{inventory.GetManaCauldronHourlyRefillAmount()} mana/hour.",
             CollectButtonText = profile.ManaCauldronAmount > 0 ? $"Collect {profile.ManaCauldronAmount}" : "Empty",
             CollectButtonInteractable = profile.ManaCauldronAmount > 0,
             BackButtonText = "Back to Den"

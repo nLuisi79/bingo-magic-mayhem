@@ -21,7 +21,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Final ingredient pacing so rooms take weeks rather than minutes. Draft in `IngredientPace`: 10 to 20 games for each first-realm room so a new player restores the realm in a few days, then 100 for the second realm's first room and 200 more for each room after it, up to 2,500 (4 cards, lowest bet; the highest bet is 4 times faster).
 - How much bets and card counts raise reward-square and rare-find chances (draft in `RewardChances`).
 - Final drop rates for cards, crystals, power-ups, Pandora, club orbs, and ingredients.
-- Final mana cauldron capacity/refill scaling.
+- Final mana cauldron capacity/refill scaling. Draft: each potion adds 20 capacity and 20 an hour, times its realm number.
 
 ## Daily Bonus and Streaks
 
@@ -75,7 +75,8 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Exact unlock rules for special rooms in later realms.
 - How often special rooms appear.
 - Full list of Realm 2+ gameplay types.
-- Whether jackpots, daily mana and restore mana should grow alongside the higher bets that rank allows.
+- Whether 6 cards should pay back less. A simulation (no power-ups) puts Bingo mana at about 120% of the entry cost with 6 cards in standard rooms, 91% with 4, 47% with 2 and 28% with 1, so 6-card players rarely run short of mana.
+- Whether album reward mana should also grow with potions. It is fixed today.
 - Whether higher realms increase max bet, room pool, ingredient requirements, XP rewards, or jackpot pot floors.
 - How realm restoration affects cauldron, rewards, and unlocks.
 
