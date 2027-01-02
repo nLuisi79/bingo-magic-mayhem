@@ -66,8 +66,6 @@ public partial class BingoPrototype
         gameplayManaText = CreateResourcePill(parent, "Mana", inventory.GetManaText(), 210f, -130f, 386f);
         gameplayCrystalText = CreateResourcePill(parent, "Crystals", inventory.GetCrystalText(), 210f, 100f, 386f);
         xpText = CreateLevelPill(parent, 250f, 350f, 386f, out gameplayLevelText);
-        gameplayMultiplayerRoomText = CreateAnchoredText(parent, string.Empty, 13, FontStyle.Bold, new Color(0.82f, 0.9f, 1f), 430, 18, -10f, 350f);
-        gameplayMultiplayerAuthorityText = CreateAnchoredText(parent, string.Empty, 12, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 430, 18, -10f, 330f);
 
         GameObject balls = CreateAnchoredPanel(parent, "BallsLeft", new Color(0.15f, 0.08f, 0.22f), 150, 74, 565f, 386f);
         CreateAnchoredText(balls.transform, "BALLS LEFT", 15, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 130, 22, 0f, 18f);
@@ -108,13 +106,10 @@ public partial class BingoPrototype
         gameplayPowerUpAutoButton.onClick.AddListener(TogglePowerUpAutoDrop);
         bingoBannerText = CreateAnchoredText(rail.transform, GetBingoBannerText().Length > 0 ? GetBingoBannerText() : IsBlackoutRoom() ? "No blackouts yet" : "No bingos yet", 14, FontStyle.Bold, new Color(0.9f, 0.9f, 1f), 190, 48, 0f, -14f);
         roundSummaryText = CreateAnchoredText(rail.transform, GetRoomPoolSummaryText(), 11, FontStyle.Bold, new Color(0.82f, 0.86f, 1f), 190, 48, 0f, -60f);
-        gameplayMultiplayerClaimText = CreateAnchoredText(rail.transform, string.Empty, 11, FontStyle.Bold, new Color(0.86f, 0.9f, 1f), 190, 38, 0f, -102f);
-        gameplayMultiplayerPostRoundText = CreateAnchoredText(rail.transform, string.Empty, 11, FontStyle.Bold, new Color(0.84f, 0.82f, 0.94f), 190, 38, 0f, -138f);
         CreateAnchoredText(rail.transform, "ALL CALLED\nNUMBERS", 17, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 190, 48, 0f, -110f);
         Button toggle = CreateAnchoredButton(rail.transform, allCalledVisible ? "Hide" : "Show", 15, 104, 30, new Color(0.32f, 0.12f, 0.62f), 0f, -150f);
         toggle.onClick.AddListener(ToggleAllCalledVisible);
         calledHistoryText = CreateAnchoredText(rail.transform, GetCalledHistoryPanelText(), GetCalledHistoryPanelFontSize(), FontStyle.Bold, Color.white, 198, 238, 0f, -282f);
-        RefreshGameplayMultiplayerStatus();
     }
 
     private void BuildFixedCenterCards(Transform parent)

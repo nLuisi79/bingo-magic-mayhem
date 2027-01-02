@@ -440,27 +440,23 @@ public partial class BingoPrototype
             string blackoutText = marked >= BingoRoomRules.BlackoutPlayableSquares
                 ? $"BLACKOUT EARNED {blackoutProgress}"
                 : $"Blackout {blackoutProgress} {marked}/{BingoRoomRules.BlackoutPlayableSquares}";
-            return $"{blackoutText}  |  Potion x{playerCards.GetPotionMultiplier(cardIndex)}";
+            return blackoutText; // the potion multiplier has its own badge beside this
         }
 
-        int count = playerCards.GetBingoCount(cardIndex);
-        string jackpotProgress = GetJackpotProgressMeter(count);
-        string bingoText = count >= BingoRoomRules.JackpotBingosPerCard
-            ? $"JACKPOT EARNED {jackpotProgress}"
-            : $"Jackpot {jackpotProgress} {count}/{BingoRoomRules.JackpotBingosPerCard}";
-        return $"{bingoText}  |  Potion x{playerCards.GetPotionMultiplier(cardIndex)}";
+        bool wonSpin = jackpotBingoWon && jackpotBingoCardIndex == cardIndex;
+        return GetCardBingoText(playerCards.GetBingoCount(cardIndex), wonSpin);
+    }
+
+    // No jackpot progress here: any bingo can win a spin, so "1/5" would read as four still to go.
+    public static string GetCardBingoText(int bingos, bool wonSpin)
+    {
+        return wonSpin || bingos >= BingoRoomRules.JackpotBingosPerCard ? "SPIN WON!" : $"Bingos: {bingos}";
     }
 
     private string GetBlackoutProgressMeter(int markedCount)
     {
         int filled = Mathf.Clamp(Mathf.FloorToInt(markedCount / 4f), 0, 6);
         return $"[{new string('#', filled)}{new string('-', 6 - filled)}]";
-    }
-
-    private string GetJackpotProgressMeter(int bingoCount)
-    {
-        int filled = Mathf.Clamp(bingoCount, 0, BingoRoomRules.JackpotBingosPerCard);
-        return $"[{new string('#', filled)}{new string('-', BingoRoomRules.JackpotBingosPerCard - filled)}]";
     }
 
     private string GetRoundSummaryText()
@@ -482,7 +478,7 @@ public partial class BingoPrototype
             }
 
             int count = playerCards.GetBingoCount(index);
-            string label = count >= BingoRoomRules.JackpotBingosPerCard ? "JACKPOT" : $"{count}/{BingoRoomRules.JackpotBingosPerCard}";
+            string label = count >= BingoRoomRules.JackpotBingosPerCard ? "JACKPOT" : count.ToString();
             lines.Add($"Card {index + 1}: {label}");
         }
 

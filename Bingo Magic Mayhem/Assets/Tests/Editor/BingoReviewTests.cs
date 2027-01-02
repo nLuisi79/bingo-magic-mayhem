@@ -48,6 +48,11 @@ public sealed class BingoReviewTests
         Assert.AreEqual("3 BINGOS", BingoPrototype.GetBingoReviewBanner(3, false));
         Assert.AreEqual("JACKPOT! 5 BINGOS", BingoPrototype.GetBingoReviewBanner(5, false));
         Assert.AreEqual("BLACKOUT!", BingoPrototype.GetBingoReviewBanner(5, true));
+        Assert.AreEqual("JACKPOT BINGO!", BingoPrototype.GetBingoReviewBanner(1, false, true));
+        Assert.AreEqual("JACKPOT! 3 BINGOS", BingoPrototype.GetBingoReviewBanner(3, false, true));
+        Assert.AreEqual("Bingos: 1", BingoPrototype.GetCardBingoText(1, false));
+        Assert.AreEqual("SPIN WON!", BingoPrototype.GetCardBingoText(1, true));
+        Assert.AreEqual("SPIN WON!", BingoPrototype.GetCardBingoText(5, false));
         Assert.AreEqual("1 BINGO ON 1 CARD", BingoPrototype.GetBingoReviewTitle(1, 1, 0, false));
         Assert.AreEqual("4 BINGOS ON 2 CARDS  (+1 FROM SIGILS)", BingoPrototype.GetBingoReviewTitle(4, 2, 1, false));
         Assert.AreEqual("BLACKOUT ON 1 CARD", BingoPrototype.GetBingoReviewTitle(5, 1, 0, true));

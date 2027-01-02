@@ -209,7 +209,7 @@ public partial class BingoPrototype
 
             statusText.text = IsBlackoutRoom()
                 ? $"Card {cardIndex + 1} blackout complete. +{daubXp + bingoBonus} XP.{collectedRewardText}{placedPowerUpText}"
-                : $"Card {cardIndex + 1} auto-claimed {newBingoCount}/{BingoRoomRules.JackpotBingosPerCard}. +{daubXp + bingoBonus} XP.{collectedRewardText}{placedPowerUpText}";
+                : $"Card {cardIndex + 1} landed {(newBingoCount == 1 ? "1 bingo" : $"{newBingoCount} bingos")}. +{daubXp + bingoBonus} XP.{collectedRewardText}{placedPowerUpText}";
             return;
         }
 
@@ -378,7 +378,12 @@ public partial class BingoPrototype
         {
             parts.Add(IsBlackoutRoom()
                 ? GetRoundReserve().GetResultText()
-                : $"WHEELSPIN EARNED: CARD {lastJackpotEarnedCardIndex + 1}");
+                : $"JACKPOT SPIN: CARD {lastJackpotEarnedCardIndex + 1}");
+        }
+
+        if (jackpotBingoWon)
+        {
+            parts.Add(jackpotBingoCardIndex >= 0 ? $"JACKPOT SPIN: CARD {jackpotBingoCardIndex + 1}" : "JACKPOT SPIN: PRESTO");
         }
 
         for (int index = 0; index < playerCards.Count; index++)
@@ -405,7 +410,7 @@ public partial class BingoPrototype
 
             parts.Add(count >= BingoRoomRules.JackpotBingosPerCard
                 ? $"Card {index + 1}: JACKPOT"
-                : $"Card {index + 1}: {count}/{BingoRoomRules.JackpotBingosPerCard}");
+                : $"Card {index + 1}: {count}");
         }
 
         return parts.Count == 0 ? "" : string.Join("  |  ", parts);

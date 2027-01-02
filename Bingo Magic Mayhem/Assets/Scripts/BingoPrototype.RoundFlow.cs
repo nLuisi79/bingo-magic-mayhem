@@ -199,9 +199,43 @@ public partial class BingoPrototype
     // Each bingo is rolled once, as it lands. One round wins at most one spin this way; a 5/5 card still earns its own.
     private void RollNewBingosForJackpot()
     {
-        for (; !IsBlackoutRoom() && jackpotBingosRolled < GetTotalBingos(); jackpotBingosRolled++)
+        if (IsBlackoutRoom())
         {
-            jackpotBingoWon |= JackpotBingo.Wins(inventory.GetJackpotDryStreak(), Random.value);
+            return;
+        }
+
+        for (int card = 0; card < playerCards.Count; card++)
+        {
+            for (; jackpotBingosRolledByCard[card] < playerCards.GetBingoCount(card); jackpotBingosRolledByCard[card]++)
+            {
+                RollBingoForJackpot(card);
+            }
+        }
+
+        while (jackpotBingosRolled < GetTotalBingos())
+        {
+            RollBingoForJackpot(-1); // what is left are Presto's bonus bingos
+        }
+    }
+
+    private void RollBingoForJackpot(int cardIndex)
+    {
+        jackpotBingosRolled++;
+        if (jackpotBingoWon || !JackpotBingo.Wins(inventory.GetJackpotDryStreak(), Random.value))
+        {
+            return;
+        }
+
+        jackpotBingoWon = true;
+        jackpotBingoCardIndex = cardIndex;
+        if (visibleCardBingoTexts.TryGetValue(cardIndex, out Text cardText) && cardText != null)
+        {
+            cardText.text = GetCardBingoText(cardIndex);
+        }
+
+        if (bingoBannerText != null)
+        {
+            bingoBannerText.text = GetBingoBannerText();
         }
     }
 

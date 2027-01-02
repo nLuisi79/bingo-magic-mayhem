@@ -183,10 +183,6 @@ public partial class BingoPrototype : MonoBehaviour
     private Text lobbyMultiplayerReadinessText;
     private Text lobbyMultiplayerDetailText;
     private Text lobbyMultiplayerParticipantsText;
-    private Text gameplayMultiplayerRoomText;
-    private Text gameplayMultiplayerAuthorityText;
-    private Text gameplayMultiplayerClaimText;
-    private Text gameplayMultiplayerPostRoundText;
     private Text powerUpInventoryText;
     private Text lobbyClairvoyanceStatusText;
     private Text denManaCauldronText;
@@ -240,6 +236,8 @@ public partial class BingoPrototype : MonoBehaviour
     private bool fortuneDoublePrizeActive;
     private int placedSigilBonusBingos;
     private int jackpotBingosRolled;
+    private readonly int[] jackpotBingosRolledByCard = new int[6];
+    private int jackpotBingoCardIndex = -1; // the card whose bingo won the spin; -1 when it was a Presto bingo
     private bool jackpotBingoWon;
     private bool jackpotBingoAnnounced;
     private float jackpotBurstUntil;
@@ -745,6 +743,8 @@ public partial class BingoPrototype : MonoBehaviour
         wildSigilTapsReady = 0;
         placedSigilBonusBingos = 0;
         jackpotBingosRolled = 0;
+        System.Array.Clear(jackpotBingosRolledByCard, 0, jackpotBingosRolledByCard.Length);
+        jackpotBingoCardIndex = -1;
         jackpotBingoWon = false;
         jackpotBingoAnnounced = false;
         jackpotBurstUntil = 0f;

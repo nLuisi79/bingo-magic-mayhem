@@ -84,7 +84,7 @@ public partial class BingoPrototype
             RoundResultText = roundResultText,
             CollectedRewardsTitleText = string.Empty,
             PotionProgressTitleText = string.Empty,
-            ContinueButtonText = "Collect"
+            ContinueButtonText = preview.JackpotSpinsEarned > 0 ? "Collect, Then Spin" : "Collect"
         });
         PlayRewardPreviewIntro(panel, preview, roundResultLabel, manaText, xpText, levelText);
     }

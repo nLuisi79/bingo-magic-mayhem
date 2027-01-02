@@ -52,9 +52,10 @@ public partial class BingoPrototype
 
             int bingos = playerCards.GetBingoCount(entry.Key);
             totalBingos += bingos;
-            GameObject banner = CreateReviewOverlay(card.Find("BingoHeader") ?? card, "ReviewBanner", new Color(0.08f, 0.5f, 0.16f));
+            bool wonSpin = jackpotBingoWon && jackpotBingoCardIndex == entry.Key;
+            GameObject banner = CreateReviewOverlay(card.Find("BingoHeader") ?? card, "ReviewBanner", wonSpin ? new Color(0.5f, 0.1f, 0.68f) : new Color(0.08f, 0.5f, 0.16f));
             Text bannerText = CreateChildText(banner.transform);
-            bannerText.text = GetBingoReviewBanner(bingos, IsBlackoutRoom());
+            bannerText.text = GetBingoReviewBanner(bingos, IsBlackoutRoom(), wonSpin);
             bannerText.fontSize = 24;
             bannerText.resizeTextForBestFit = true;
             bannerText.resizeTextMinSize = 12;
@@ -75,7 +76,7 @@ public partial class BingoPrototype
         }
         else if (jackpotBingoWon)
         {
-            titleText = "JACKPOT BINGO! YOU WON A SPIN";
+            titleText = jackpotBingoCardIndex >= 0 ? $"CARD {jackpotBingoCardIndex + 1} WON A JACKPOT SPIN!" : "YOUR PRESTO BINGO WON A JACKPOT SPIN!";
         }
 
         CreateAnchoredText(title.transform, titleText, 21, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 600f, 30f, 0f, 0f);
@@ -112,11 +113,16 @@ public partial class BingoPrototype
         return winners;
     }
 
-    public static string GetBingoReviewBanner(int bingos, bool blackout)
+    public static string GetBingoReviewBanner(int bingos, bool blackout, bool wonSpin = false)
     {
         if (blackout)
         {
             return "BLACKOUT!";
+        }
+
+        if (wonSpin)
+        {
+            return bingos == 1 ? "JACKPOT BINGO!" : $"JACKPOT! {bingos} BINGOS";
         }
 
         return bingos >= BingoRoomRules.JackpotBingosPerCard ? $"JACKPOT! {bingos} BINGOS" : bingos == 1 ? "1 BINGO" : $"{bingos} BINGOS";

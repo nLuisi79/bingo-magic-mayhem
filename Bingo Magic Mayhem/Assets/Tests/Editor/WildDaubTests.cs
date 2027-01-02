@@ -284,6 +284,19 @@ public sealed class WildDaubTests
         Call("DaubVisibleCardCell", 0, 0, 0);
         Assert.IsTrue(Field<bool>("jackpotBingoWon"));
         Assert.AreEqual(cards.GetTotalBingos(), Field<int>("jackpotBingosRolled"), "each bingo is rolled once");
+        Assert.AreEqual(0, Field<int>("jackpotBingoCardIndex"), "the screen names the card that won");
+        StringAssert.Contains("JACKPOT SPIN: CARD 1", (string)Call("GetBingoBannerText"));
+    }
+
+    [Test]
+    public void AJackpotWonByAPrestoBingoNamesNoCard()
+    {
+        inventory.SetJackpotDryStreak(JackpotBingo.DryStreakFull);
+        Set("placedSigilBonusBingos", 1);
+        Call("HoldRoundPrizesSoFar");
+        Assert.IsTrue(Field<bool>("jackpotBingoWon"));
+        Assert.AreEqual(-1, Field<int>("jackpotBingoCardIndex"));
+        StringAssert.Contains("JACKPOT SPIN: PRESTO", (string)Call("GetBingoBannerText"));
     }
 
     // Whole rounds through the real game code: every called number daubed and every power-up used as soon as it is ready.

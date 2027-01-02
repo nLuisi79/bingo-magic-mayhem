@@ -84,7 +84,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 ## Jackpot Wheelspin
 
 - Earn or grant a pending jackpot wheelspin.
-- Settings > Beta QA Resets > Next Bingo Wins a Jackpot Spin, then play a regular room. The first bingo shows JACKPOT BINGO! SPIN WON, and the cards screen, the summary and the wheel all agree. A round with no bingo wins nothing.
+- Settings > Beta QA Resets > Next Bingo Wins a Jackpot Spin, then play a regular room. The first bingo shows JACKPOT BINGO! SPIN WON, the winning card says SPIN WON! and is purple on the cards screen, and the summary and the wheel agree. No card shows jackpot progress such as 1/5. A round with no bingo wins nothing.
 - Win a jackpot bingo, then close the game before the round ends. On return, Your Prizes Are Safe says how many bingos you landed and that they won the spin. Close a round before any bingo and confirm no spin appears.
 - Confirm jackpot wheelspin opens as a post-round/claim moment, not setup.
 - In a realm's 4th room, confirm the Magic Reserve starts drained, each blackout adds 2% with 1 or 2 cards, 3% with 4 and 5% with 6, and the amount is kept for the next game and after a restart.

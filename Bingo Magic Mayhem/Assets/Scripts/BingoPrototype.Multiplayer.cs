@@ -48,7 +48,6 @@ public partial class BingoPrototype
     private void ApplyPrototypeMultiplayerPresentationState(PrototypeMultiplayerPresentationState state)
     {
         prototypeMultiplayerPresentationState = state;
-        RefreshGameplayMultiplayerStatus();
     }
 
     private void RefreshLobbyMultiplayerStatus()
@@ -86,35 +85,6 @@ public partial class BingoPrototype
         if (lobbyMultiplayerParticipantsText != null)
         {
             lobbyMultiplayerParticipantsText.text = model.ParticipantSummaryLabel;
-        }
-    }
-
-    private void RefreshGameplayMultiplayerStatus()
-    {
-        MultiplayerGameplayRoundDisplayModel gameplayModel = prototypeMultiplayerPresentationState?.GameplayRound;
-        if (gameplayModel == null)
-        {
-            return;
-        }
-
-        if (gameplayMultiplayerRoomText != null)
-        {
-            gameplayMultiplayerRoomText.text = gameplayModel.RoomSummaryLabel;
-        }
-
-        if (gameplayMultiplayerAuthorityText != null)
-        {
-            gameplayMultiplayerAuthorityText.text = gameplayModel.AuthoritySummaryLabel;
-        }
-
-        if (gameplayMultiplayerClaimText != null)
-        {
-            gameplayMultiplayerClaimText.text = gameplayModel.ClaimSummaryLabel;
-        }
-
-        if (gameplayMultiplayerPostRoundText != null)
-        {
-            gameplayMultiplayerPostRoundText.text = gameplayModel.PostRoundSummaryLabel;
         }
     }
 
