@@ -715,6 +715,7 @@ public partial class BingoPrototype
         int value = cardIndex >= 0 && cardIndex < playerCards.Count ? playerCards.GetNumber(cardIndex, row, column) : 0;
         label.text = GetVisibleCellLabelText(cardIndex, row, column, value, isMarked);
         label.color = GetVisibleCellLabelColor(cardIndex, row, column, isMarked);
+        RefreshDaubMark(cellTransform, isMarked);
     }
 
     private void CompleteRoundIfPowerUpEndedGame(string powerUpName)

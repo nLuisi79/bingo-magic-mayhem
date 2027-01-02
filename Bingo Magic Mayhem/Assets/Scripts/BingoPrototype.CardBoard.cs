@@ -214,6 +214,7 @@ public partial class BingoPrototype
         label.color = GetVisibleCellLabelColor(cardIndex, row, column, isMarked);
         label.fontSize = Mathf.RoundToInt(boardCellSize * GetVisibleCellLabelScale(row, column, isMarked, label.text));
         label.fontStyle = FontStyle.Bold;
+        RefreshDaubMark(cellObject.transform, isMarked);
 
         if (!isMarked && cellRewards.TryGetReward(visibleKey, out CellReward reward))
         {
@@ -316,7 +317,42 @@ public partial class BingoPrototype
             return new Color(1f, 0.72f, 0.12f);
         }
 
-        return isMarked ? GetDaubColor() : new Color(0.95f, 0.97f, 1f);
+        return isMarked ? new Color(0.8f, 0.76f, 0.92f) : new Color(0.95f, 0.97f, 1f);
+    }
+
+    // The player's dauber picture on a marked square. It sits behind the label, so FREE and power-up letters stay readable,
+    // and a winning square still turns gold around it.
+    private void RefreshDaubMark(Transform cellTransform, bool isMarked)
+    {
+        Transform existing = cellTransform.Find("DaubMark");
+        if (!isMarked)
+        {
+            if (existing != null)
+            {
+                Destroy(existing.gameObject);
+            }
+
+            return;
+        }
+
+        Sprite sprite = existing == null ? CosmeticSpriteResolver.Load(PrototypeDaubers[selectedPrototypeDauberIndex].PrimaryAssetKey) : null;
+        if (sprite == null)
+        {
+            return;
+        }
+
+        GameObject mark = new GameObject("DaubMark");
+        mark.transform.SetParent(cellTransform, false);
+        RectTransform rect = mark.AddComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.03f, 0.03f);
+        rect.anchorMax = new Vector2(0.97f, 0.97f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        Image image = mark.AddComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        mark.transform.SetAsFirstSibling();
     }
 
     private string GetVisibleCellLabelText(int cardIndex, int row, int column, int value, bool isMarked)

@@ -497,7 +497,7 @@ public partial class BingoPrototype
     {
         const float realmNavUpOffset = 10f;
 
-        if (selectedPrototypeAvatarIndex == 0 && selectedPrototypeFrameIndex == 0)
+        if (selectedPrototypeAvatarIndex == 0 && selectedPrototypeFrameIndex == 0 && selectedPrototypeBackgroundIndex == 0)
         {
             // The starting avatar and frame have their own map art, placed to the pixel.
             // Photoshop bounds: left -931, right -738, top 504, bottom 322.

@@ -8,7 +8,8 @@ namespace BingoMagicMayhem.Cosmetics
     {
         Avatar,
         Frame,
-        Dauber
+        Dauber,
+        Background
     }
 
     public sealed class CosmeticDefinition
@@ -89,35 +90,61 @@ namespace BingoMagicMayhem.Cosmetics
 
     public static class CosmeticCatalog
     {
+        // TODO(product): confirm display names and unlock rules. Everything with art is free to pick for now.
         private static readonly CosmeticDefinition[] AvatarDefinitions =
         {
             new CosmeticDefinition("avatar_moon_witch", "Moon Witch", CosmeticKind.Avatar, "cosmetics/avatars/avatar_moon_witch_v001"),
             new CosmeticDefinition("avatar_sun_mage", "Sun Mage", CosmeticKind.Avatar, "cosmetics/avatars/avatar_sun_mage_v001"),
-            new CosmeticDefinition("avatar_garden_seer", "Garden Seer", CosmeticKind.Avatar, "cosmetics/avatars/avatar_garden_seer_v001", isPlaceholder: true),
+            new CosmeticDefinition("avatar_garden_seer", "Garden Seer", CosmeticKind.Avatar, "cosmetics/avatars/avatar_garden_seer_v001"),
             new CosmeticDefinition("avatar_star_caller", "Star Caller", CosmeticKind.Avatar, "cosmetics/avatars/avatar_star_caller_v001"),
-            new CosmeticDefinition("avatar_moon_owl", "Moon Owl", CosmeticKind.Avatar, "cosmetics/avatars/avatar_moon_owl_v001")
+            new CosmeticDefinition("avatar_moon_owl", "Moon Owl", CosmeticKind.Avatar, "cosmetics/avatars/avatar_moon_owl_v001"),
+            new CosmeticDefinition("avatar_violet_dragon", "Violet Dragon", CosmeticKind.Avatar, "cosmetics/avatars/avatar_violet_dragon_v001"),
+            new CosmeticDefinition("avatar_dragon_scholar", "Dragon Scholar", CosmeticKind.Avatar, "cosmetics/avatars/avatar_dragon_scholar_v001"),
+            new CosmeticDefinition("avatar_midnight_sage", "Midnight Sage", CosmeticKind.Avatar, "cosmetics/avatars/avatar_midnight_sage_v001"),
+            new CosmeticDefinition("avatar_golden_witch", "Golden Witch", CosmeticKind.Avatar, "cosmetics/avatars/avatar_golden_witch_v001"),
+            new CosmeticDefinition("avatar_starlight_witch", "Starlight Witch", CosmeticKind.Avatar, "cosmetics/avatars/avatar_starlight_witch_v001"),
+            new CosmeticDefinition("avatar_ember_mage", "Ember Mage", CosmeticKind.Avatar, "cosmetics/avatars/avatar_ember_mage_v001"),
+            new CosmeticDefinition("avatar_comet_apprentice", "Comet Apprentice", CosmeticKind.Avatar, "cosmetics/avatars/avatar_comet_apprentice_v001"),
+            new CosmeticDefinition("avatar_stargazer", "Stargazer", CosmeticKind.Avatar, "cosmetics/avatars/avatar_stargazer_v001"),
+            new CosmeticDefinition("avatar_elder_mage", "Elder Mage", CosmeticKind.Avatar, "cosmetics/avatars/avatar_elder_mage_v001"),
+            new CosmeticDefinition("avatar_dawn_mage", "Dawn Mage", CosmeticKind.Avatar, "cosmetics/avatars/avatar_dawn_mage_v001")
         };
 
         private static readonly CosmeticDefinition[] FrameDefinitions =
         {
-            new CosmeticDefinition("frame_plain_gold", "Plain Gold", CosmeticKind.Frame, "cosmetics/frames/frame_plain_gold_v001", openingX: 0.5005f, openingY: 0.4794f, openingSize: 0.8327f),
-            new CosmeticDefinition("frame_violet_gem", "Violet Gem", CosmeticKind.Frame, "cosmetics/frames/frame_violet_gem_v001", isPlaceholder: true),
-            new CosmeticDefinition("frame_moonlit_vine", "Moonlit Vine", CosmeticKind.Frame, "cosmetics/frames/frame_moonlit_vine_v001", openingX: 0.502f, openingY: 0.4572f, openingSize: 0.6663f),
-            new CosmeticDefinition("frame_golden_star", "Golden Star", CosmeticKind.Frame, "cosmetics/frames/frame_golden_star_v001", openingX: 0.5f, openingY: 0.4613f, openingSize: 0.7351f),
+            new CosmeticDefinition("frame_plain_gold", "Plain Gold", CosmeticKind.Frame, "cosmetics/frames/frame_plain_gold_v001", openingX: 0.5010f, openingY: 0.4799f, openingSize: 0.8314f),
+            new CosmeticDefinition("frame_violet_gem", "Violet Gem", CosmeticKind.Frame, "cosmetics/frames/frame_violet_gem_v001", openingX: 0.5001f, openingY: 0.4903f, openingSize: 0.8160f),
+            new CosmeticDefinition("frame_moonlit_vine", "Moonlit Vine", CosmeticKind.Frame, "cosmetics/frames/frame_moonlit_vine_v001", openingX: 0.5026f, openingY: 0.4494f, openingSize: 0.7808f),
+            new CosmeticDefinition("frame_golden_star", "Golden Star", CosmeticKind.Frame, "cosmetics/frames/frame_golden_star_v001", openingX: 0.4978f, openingY: 0.4787f, openingSize: 0.8074f),
+            new CosmeticDefinition("frame_violet_star", "Violet Star", CosmeticKind.Frame, "cosmetics/frames/frame_violet_star_v001", openingX: 0.5000f, openingY: 0.4698f, openingSize: 0.8106f),
+            new CosmeticDefinition("frame_moonflower", "Moonflower", CosmeticKind.Frame, "cosmetics/frames/frame_moonflower_v001", openingX: 0.4918f, openingY: 0.4406f, openingSize: 0.7554f),
+            new CosmeticDefinition("frame_silver_vine", "Silver Vine", CosmeticKind.Frame, "cosmetics/frames/frame_silver_vine_v001", openingX: 0.4968f, openingY: 0.4417f, openingSize: 0.7670f),
             new CosmeticDefinition("frame_rank_placeholder", "Rank Frame", CosmeticKind.Frame, "", isPlaceholder: true)
         };
 
+        // One picture per dauber: it is both the icon in the profile and the mark on the card.
         private static readonly CosmeticDefinition[] DauberDefinitions =
         {
-            new CosmeticDefinition("dauber_classic_star", "Classic Star", CosmeticKind.Dauber, "cosmetics/daubers/icons/dauber_classic_star_icon_v001", "cosmetics/daubers/marks/dauber_classic_star_mark_v001"),
-            new CosmeticDefinition("dauber_moon_drop", "Moon Drop", CosmeticKind.Dauber, "cosmetics/daubers/icons/dauber_moon_drop_icon_v001", "cosmetics/daubers/marks/dauber_moon_drop_mark_v001"),
-            new CosmeticDefinition("dauber_crystal_spark", "Crystal Spark", CosmeticKind.Dauber, "cosmetics/daubers/icons/dauber_crystal_spark_icon_v001", "cosmetics/daubers/marks/dauber_crystal_spark_mark_v001"),
-            new CosmeticDefinition("dauber_garden_bloom", "Garden Bloom", CosmeticKind.Dauber, "cosmetics/daubers/icons/dauber_garden_bloom_icon_v001", "cosmetics/daubers/marks/dauber_garden_bloom_mark_v001")
+            new CosmeticDefinition("dauber_classic_star", "Classic Star", CosmeticKind.Dauber, "cosmetics/daubers/marks/dauber_classic_star_mark_v001"),
+            new CosmeticDefinition("dauber_crystal_spark", "Crystal Spark", CosmeticKind.Dauber, "cosmetics/daubers/marks/dauber_crystal_spark_mark_v001"),
+            new CosmeticDefinition("dauber_rune_stone", "Rune Stone", CosmeticKind.Dauber, "cosmetics/daubers/marks/dauber_rune_stone_mark_v001"),
+            new CosmeticDefinition("dauber_wax_seal", "Wax Seal", CosmeticKind.Dauber, "cosmetics/daubers/marks/dauber_wax_seal_mark_v001"),
+            new CosmeticDefinition("dauber_moon_drop", "Moon Drop", CosmeticKind.Dauber, "", isPlaceholder: true),
+            new CosmeticDefinition("dauber_garden_bloom", "Garden Bloom", CosmeticKind.Dauber, "", isPlaceholder: true)
+        };
+
+        private static readonly CosmeticDefinition[] BackgroundDefinitions =
+        {
+            new CosmeticDefinition("background_purple_stars", "Purple Stars", CosmeticKind.Background, "cosmetics/backgrounds/background_purple_stars_v001"),
+            new CosmeticDefinition("background_blue_stars", "Blue Stars", CosmeticKind.Background, "cosmetics/backgrounds/background_blue_stars_v001"),
+            new CosmeticDefinition("background_cyan_stars", "Cyan Stars", CosmeticKind.Background, "cosmetics/backgrounds/background_cyan_stars_v001"),
+            new CosmeticDefinition("background_pink_stars", "Pink Stars", CosmeticKind.Background, "cosmetics/backgrounds/background_pink_stars_v001")
         };
 
         public static IReadOnlyList<CosmeticDefinition> Avatars => AvatarDefinitions;
         public static IReadOnlyList<CosmeticDefinition> Frames => FrameDefinitions;
         public static IReadOnlyList<CosmeticDefinition> Daubers => DauberDefinitions;
+        public static IReadOnlyList<CosmeticDefinition> Backgrounds => BackgroundDefinitions;
 
         // What the player can pick: everything that has art.
         public static IReadOnlyList<CosmeticDefinition> Selectable(IReadOnlyList<CosmeticDefinition> definitions)
@@ -138,7 +165,7 @@ namespace BingoMagicMayhem.Cosmetics
         {
             IReadOnlyList<CosmeticDefinition> definitions = kind == CosmeticKind.Avatar
                 ? Avatars
-                : kind == CosmeticKind.Frame ? Frames : Daubers;
+                : kind == CosmeticKind.Frame ? Frames : kind == CosmeticKind.Background ? Backgrounds : Daubers;
 
             foreach (CosmeticDefinition definition in definitions)
             {

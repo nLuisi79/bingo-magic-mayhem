@@ -628,12 +628,15 @@ public sealed class InfrastructureServiceTests
         ProfileSettingsState migrated = persistence.Load();
         Assert.That(migrated.AvatarId, Is.EqualTo("avatar_garden_seer"));
         Assert.That(migrated.SoundEnabled, Is.False);
+        Assert.That(migrated.BackgroundId, Is.EqualTo(ProfileSettingsState.DefaultBackgroundId));
 
+        migrated.BackgroundId = "background_pink_stars";
         migrated.DauberId = "dauber_garden_bloom";
         migrated.DisplayName = "Garden Mage";
         persistence.Save(migrated, "dauber_selected");
         ProfileSettingsState reloaded = new ProfileSettingsPersistence(store, journal, identity, prefix).Load();
         Assert.That(reloaded.DauberId, Is.EqualTo("dauber_garden_bloom"));
+        Assert.That(reloaded.BackgroundId, Is.EqualTo("background_pink_stars"));
         Assert.That(reloaded.DisplayName, Is.EqualTo("Garden Mage"));
         Assert.That(journal.ReadAll(), Has.None.Matches<ActionJournalRecord>(record =>
             record.PayloadJson.Contains("Garden Mage")));

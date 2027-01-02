@@ -479,6 +479,8 @@ public partial class BingoPrototype
                     label.text = GetVisibleCellLabelText(cardIndex, row, column, value, isMarked);
                     label.color = GetVisibleCellLabelColor(cardIndex, row, column, isMarked);
                 }
+
+                RefreshDaubMark(button.transform, isMarked);
             }
         }
     }

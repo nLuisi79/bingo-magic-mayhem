@@ -67,6 +67,8 @@ If the final UI will be data-driven, do not request only a flattened mockup. Req
 
 ### Cosmetic assets — exact current intake paths
 
+> Updated 0.1.32: production avatars, frames, daubers and backgrounds are in the game. Current names and sizes are in `Assets/Resources/cosmetics/README.md`, which wins over the lists below.
+
 The current code loads cosmetics from `Resources` as `Sprite`s.
 
 #### Avatars

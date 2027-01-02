@@ -11,12 +11,15 @@ namespace BingoMagicMayhem.Infrastructure
         public const string DefaultAvatarId = "avatar_moon_witch";
         public const string DefaultFrameId = "frame_plain_gold";
         public const string DefaultDauberId = "dauber_classic_star";
+        public const string DefaultBackgroundId = "background_purple_stars";
 
         public int SchemaVersion = CurrentSchemaVersion;
         public string DisplayName = DefaultDisplayName;
         public string AvatarId = DefaultAvatarId;
         public string FrameId = DefaultFrameId;
         public string DauberId = DefaultDauberId;
+        // Added in 0.1.32. Older saves have no value and keep the default, so the schema version stays the same.
+        public string BackgroundId = DefaultBackgroundId;
         public bool SoundEnabled = true;
         public bool NotificationsEnabled = true;
 
@@ -96,6 +99,7 @@ namespace BingoMagicMayhem.Infrastructure
                 AvatarId = ProfileSettingsState.DefaultAvatarId,
                 FrameId = ProfileSettingsState.DefaultFrameId,
                 DauberId = ProfileSettingsState.DefaultDauberId,
+                BackgroundId = ProfileSettingsState.DefaultBackgroundId,
                 SoundEnabled = current?.SoundEnabled ?? true,
                 NotificationsEnabled = current?.NotificationsEnabled ?? true
             };
@@ -166,6 +170,7 @@ namespace BingoMagicMayhem.Infrastructure
                     AvatarId = state.AvatarId,
                     FrameId = state.FrameId,
                     DauberId = state.DauberId,
+                    BackgroundId = state.BackgroundId,
                     SoundEnabled = state.SoundEnabled,
                     NotificationsEnabled = state.NotificationsEnabled,
                     HasCustomDisplayName = state.DisplayName != ProfileSettingsState.DefaultDisplayName
@@ -186,6 +191,7 @@ namespace BingoMagicMayhem.Infrastructure
             state.AvatarId = NormalizeId(state.AvatarId, ProfileSettingsState.DefaultAvatarId);
             state.FrameId = NormalizeId(state.FrameId, ProfileSettingsState.DefaultFrameId);
             state.DauberId = NormalizeId(state.DauberId, ProfileSettingsState.DefaultDauberId);
+            state.BackgroundId = NormalizeId(state.BackgroundId, ProfileSettingsState.DefaultBackgroundId);
         }
 
         private static string NormalizeId(string value, string fallback)
@@ -199,6 +205,7 @@ namespace BingoMagicMayhem.Infrastructure
             public string AvatarId = "";
             public string FrameId = "";
             public string DauberId = "";
+            public string BackgroundId = "";
             public bool SoundEnabled;
             public bool NotificationsEnabled;
             public bool HasCustomDisplayName;

@@ -176,11 +176,12 @@ public partial class BingoPrototype
 
         GameObject controls = CreateProfileSectionPanel(parent, "AvatarControls", new Color(0.96f, 0.86f, 0.62f), 560, 360, 190f, -30f);
         CreateProfileSectionTitle(controls.transform, "COSMETICS", 26, new Color(0.18f, 0.08f, 0.32f), 480f, 132f);
-        (Text avatarValueText, Button avatarNextButton) = CreateCosmeticSelectorRow(controls.transform, "Avatar", PrototypeAvatars[selectedPrototypeAvatarIndex].DisplayName, -6f, 70f, CyclePrototypeAvatar);
-        (Text frameValueText, Button frameNextButton) = CreateCosmeticSelectorRow(controls.transform, "Frame", PrototypeAvatarFrames[selectedPrototypeFrameIndex].DisplayName, -6f, 6f, CyclePrototypeFrame);
-        (Text dauberValueText, Button dauberNextButton) = CreateCosmeticSelectorRow(controls.transform, "Dauber", PrototypeDaubers[selectedPrototypeDauberIndex].DisplayName, -6f, -58f, CyclePrototypeDauber);
-        CreateAnchoredPanel(dauberNextButton.transform.parent, "DauberColor", GetDaubColor(), 30f, 30f, 114f, 0f);
-        Text footnoteText = CreateAnchoredText(controls.transform, "Avatar unlock rules, rank cosmetics, and custom avatar behavior are placeholders only.", 14, FontStyle.Bold, new Color(0.34f, 0.26f, 0.34f), 480, 42, 0f, -128f);
+        (Text avatarValueText, Button avatarNextButton) = CreateCosmeticSelectorRow(controls.transform, "Avatar", PrototypeAvatars[selectedPrototypeAvatarIndex].DisplayName, -6f, 86f, CyclePrototypeAvatar);
+        (Text frameValueText, Button frameNextButton) = CreateCosmeticSelectorRow(controls.transform, "Frame", PrototypeAvatarFrames[selectedPrototypeFrameIndex].DisplayName, -6f, 34f, CyclePrototypeFrame);
+        CreateCosmeticSelectorRow(controls.transform, "Background", PrototypeBackgrounds[selectedPrototypeBackgroundIndex].DisplayName, -6f, -18f, CyclePrototypeBackground);
+        (Text dauberValueText, Button dauberNextButton) = CreateCosmeticSelectorRow(controls.transform, "Dauber", PrototypeDaubers[selectedPrototypeDauberIndex].DisplayName, -6f, -70f, CyclePrototypeDauber);
+        CreateCosmeticImage(preview.transform, PrototypeDaubers[selectedPrototypeDauberIndex].PrimaryAssetKey, "DauberSprite", 46f, 0f, -152f);
+        Text footnoteText = CreateAnchoredText(controls.transform, "Avatar unlock rules, rank cosmetics, and custom avatar behavior are placeholders only.", 13, FontStyle.Bold, new Color(0.34f, 0.26f, 0.34f), 480, 42, 0f, -136f);
 
         PlayerAvatarTabView avatarTabView = parent.gameObject.AddComponent<PlayerAvatarTabView>();
         avatarTabView.ResetRuntimeBindings();
@@ -199,12 +200,14 @@ public partial class BingoPrototype
         avatarTabView.Apply(BuildPlayerAvatarTabDisplayModel());
     }
 
-    private (Text valueText, Button nextButton) CreateCosmeticSelectorRow(Transform parent, string label, string value, float x, float y, UnityEngine.Events.UnityAction action)
+    private (Text valueText, Button nextButton) CreateCosmeticSelectorRow(Transform parent, string label, string value, float x, float y, System.Action<int> step)
     {
         GameObject row = CreateProfileOptionRowPanel(parent, $"Cosmetic_{label}", 480f, 48f, x, y);
         Text labelText = CreateProfileOptionRowLabel(row.transform, label, 16, new Color(1f, 0.9f, 0.32f), 118, 22, -164f);
-        Text valueText = CreateProfileOptionRowValue(row.transform, value, 16, Color.white, 210, 24, -18f);
-        Button next = CreateAnchoredButton(row.transform, "Next", 13, 82, 28, new Color(0.35f, 0.12f, 0.62f), 184f, 0f);
+        Text valueText = CreateProfileOptionRowValue(row.transform, value, 16, Color.white, 170, 24, -18f);
+        Button back = CreateAnchoredButton(row.transform, "Back", 13, 72, 34, new Color(0.35f, 0.12f, 0.62f), 112f, 0f);
+        back.onClick.AddListener(() => step(-1));
+        Button next = CreateAnchoredButton(row.transform, "Next", 13, 72, 34, new Color(0.35f, 0.12f, 0.62f), 192f, 0f);
         ProfileSelectorRowView rowView = row.GetComponent<ProfileSelectorRowView>();
         if (rowView == null)
         {
@@ -219,7 +222,7 @@ public partial class BingoPrototype
             ValueText = value,
             ActionButtonText = "Next"
         });
-        rowView.ActionRequested += () => action?.Invoke();
+        rowView.ActionRequested += () => step(1);
         return (valueText, next);
     }
 
@@ -235,6 +238,7 @@ public partial class BingoPrototype
         backdrop.sprite = GetPortraitCircleSprite();
         backdrop.raycastTarget = false;
         portrait.AddComponent<Mask>().showMaskGraphic = true;
+        CreateCosmeticImage(portrait.transform, PrototypeBackgrounds[selectedPrototypeBackgroundIndex].PrimaryAssetKey, "BackgroundSprite", openingSize * 1.03f, 0f, 0f);
         CreateCosmeticImage(portrait.transform, PrototypeAvatars[selectedPrototypeAvatarIndex].PrimaryAssetKey, "AvatarSprite", openingSize * 1.03f, 0f, 0f);
 
         float frameSize = openingSize / frame.OpeningSize;
@@ -552,38 +556,37 @@ public partial class BingoPrototype
             prototypeNotificationsEnabled);
     }
 
-    // TODO(art): each dauber gets its own mark once production art is in Resources/cosmetics/daubers; until then its color
-    // is what shows on the card. Gold stays reserved for winning squares.
-    private Color GetDaubColor()
+    private void CyclePrototypeAvatar(int step)
     {
-        switch (PrototypeDaubers[selectedPrototypeDauberIndex].Id)
-        {
-            case "dauber_moon_drop": return new Color(0.16f, 0.38f, 0.82f);
-            case "dauber_crystal_spark": return new Color(0.7f, 0.16f, 0.62f);
-            case "dauber_garden_bloom": return new Color(0.82f, 0.3f, 0.3f);
-            default: return new Color(0.08f, 0.52f, 0.32f);
-        }
-    }
-
-    private void CyclePrototypeAvatar()
-    {
-        selectedPrototypeAvatarIndex = (selectedPrototypeAvatarIndex + 1) % PrototypeAvatars.Count;
+        selectedPrototypeAvatarIndex = StepCosmetic(selectedPrototypeAvatarIndex, step, PrototypeAvatars.Count);
         PersistProfileSettings("avatar_selected");
         BuildPlayerProfileUi(PlayerProfileTabIds.Avatars);
     }
 
-    private void CyclePrototypeFrame()
+    private void CyclePrototypeFrame(int step)
     {
-        selectedPrototypeFrameIndex = (selectedPrototypeFrameIndex + 1) % PrototypeAvatarFrames.Count;
+        selectedPrototypeFrameIndex = StepCosmetic(selectedPrototypeFrameIndex, step, PrototypeAvatarFrames.Count);
         PersistProfileSettings("frame_selected");
         BuildPlayerProfileUi(PlayerProfileTabIds.Avatars);
     }
 
-    private void CyclePrototypeDauber()
+    private void CyclePrototypeBackground(int step)
     {
-        selectedPrototypeDauberIndex = (selectedPrototypeDauberIndex + 1) % PrototypeDaubers.Count;
+        selectedPrototypeBackgroundIndex = StepCosmetic(selectedPrototypeBackgroundIndex, step, PrototypeBackgrounds.Count);
+        PersistProfileSettings("background_selected");
+        BuildPlayerProfileUi(PlayerProfileTabIds.Avatars);
+    }
+
+    private void CyclePrototypeDauber(int step)
+    {
+        selectedPrototypeDauberIndex = StepCosmetic(selectedPrototypeDauberIndex, step, PrototypeDaubers.Count);
         PersistProfileSettings("dauber_selected");
         BuildPlayerProfileUi(PlayerProfileTabIds.Avatars);
+    }
+
+    private static int StepCosmetic(int index, int step, int count)
+    {
+        return (index + step + count) % count;
     }
 
     private void TogglePrototypeSound()
@@ -606,6 +609,7 @@ public partial class BingoPrototype
         selectedPrototypeAvatarIndex = GetCosmeticIndex(profileSettingsState.AvatarId, PrototypeAvatars);
         selectedPrototypeFrameIndex = GetCosmeticIndex(profileSettingsState.FrameId, PrototypeAvatarFrames);
         selectedPrototypeDauberIndex = GetCosmeticIndex(profileSettingsState.DauberId, PrototypeDaubers);
+        selectedPrototypeBackgroundIndex = GetCosmeticIndex(profileSettingsState.BackgroundId, PrototypeBackgrounds);
         prototypeSoundEnabled = profileSettingsState.SoundEnabled;
         prototypeNotificationsEnabled = profileSettingsState.NotificationsEnabled;
     }
@@ -618,6 +622,7 @@ public partial class BingoPrototype
             AvatarId = PrototypeAvatars[Mathf.Clamp(selectedPrototypeAvatarIndex, 0, PrototypeAvatars.Count - 1)].Id,
             FrameId = PrototypeAvatarFrames[Mathf.Clamp(selectedPrototypeFrameIndex, 0, PrototypeAvatarFrames.Count - 1)].Id,
             DauberId = PrototypeDaubers[Mathf.Clamp(selectedPrototypeDauberIndex, 0, PrototypeDaubers.Count - 1)].Id,
+            BackgroundId = PrototypeBackgrounds[Mathf.Clamp(selectedPrototypeBackgroundIndex, 0, PrototypeBackgrounds.Count - 1)].Id,
             SoundEnabled = prototypeSoundEnabled,
             NotificationsEnabled = prototypeNotificationsEnabled
         };

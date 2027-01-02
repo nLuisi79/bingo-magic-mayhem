@@ -29,10 +29,10 @@ public sealed class CosmeticArtImportTests
     }
 
     [Test]
-    public void EveryAvatarAndFrameThePlayerCanPickHasArt()
+    public void EveryCosmeticThePlayerCanPickHasArt()
     {
         var resolver = new ResourcesCosmeticSpriteResolver();
-        foreach (var definitions in new[] { CosmeticCatalog.Avatars, CosmeticCatalog.Frames })
+        foreach (var definitions in new[] { CosmeticCatalog.Avatars, CosmeticCatalog.Frames, CosmeticCatalog.Daubers, CosmeticCatalog.Backgrounds })
         {
             var selectable = CosmeticCatalog.Selectable(definitions);
             Assert.GreaterOrEqual(selectable.Count, 3);

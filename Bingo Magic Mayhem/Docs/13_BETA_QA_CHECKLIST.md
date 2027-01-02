@@ -206,7 +206,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - Confirm Rank Perks (Profile) pages through all ranks, and a rank-up gift can be collected once. Settings > Beta QA Resets > Level Up Now and Jump to Next Rank show the level-up and rank-up celebrations; confirm the totals rise by the amounts shown.
 - Claim the Daily Bonus seven days running (Beta QA Resets > Daily Bonus: Next Day) and confirm day 7 shows rank points earned, and that Rank Perks shows that many fewer points to the next rank.
 - Confirm sound/notification/login/avatar/frame/dauber controls are placeholder-safe.
-- Change avatar, frame, dauber, Sound, and Notifications selections; restart Play Mode and confirm they persist. Confirm the chosen avatar and frame show on the world map, and the chosen dauber's color marks squares in a round.
+- Change avatar, frame, dauber, Sound, and Notifications selections; restart Play Mode and confirm they persist. Confirm the chosen avatar and frame show on the world map, and the chosen background shows behind the avatar, and the chosen dauber's picture marks squares in a round.
 - Use Fresh New Player and confirm avatar/frame/dauber return to defaults while Sound/Notifications remain unchanged.
 - Confirm Fresh New Player does not replace the stable local guest identity.
 - Edit the display name, restart Play Mode, and confirm the normalized name persists.
