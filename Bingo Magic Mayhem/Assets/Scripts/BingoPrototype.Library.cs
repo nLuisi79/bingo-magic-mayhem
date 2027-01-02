@@ -47,8 +47,8 @@ public partial class BingoPrototype
         CreateLibraryStat(panel.transform, "Potions", $"{BuildCompletedGrimoireEntryCount()}/{CardAlbumCatalog.GrimoireOneEntries.Count}", -60f, 186f);
         CreateLibraryStat(panel.transform, "Book of Shadows", inventory.BookOfShadowsPurchased ? $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked", 210f, 186f);
 
-        CreateCollectionBookTile(panel.transform, "GRIMOIRE", "Free Album", $"{albumOwnedCards}/{CardAlbumCatalog.TotalCards} cards collected\n{inventory.GetAlbumSeasonSummaryText()}\nFull reward: {CardAlbumCatalog.BuildRewardLine(CardAlbumCatalog.GrimoireOneCompletionReward)}", true, -300f, -38f, BuildGrimoireIndexUi);
-        CreateCollectionBookTile(panel.transform, "BOOK OF SHADOWS", inventory.BookOfShadowsPurchased ? "Purchased" : "Premium Album", inventory.BookOfShadowsPurchased ? $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards} cards collected\n{inventory.GetBookOfShadowsSeasonSummaryText()}\nFull reward: {CardAlbumCatalog.BuildRewardLine(CardAlbumCatalog.BookOfShadowsCompletionReward)}" : "Purchase/access rules can be finalized later.\nPrototype unlocks the active monthly set.\nRegular cards only.", inventory.BookOfShadowsPurchased, 300f, -38f, () =>
+        CreateCollectionBookTile(panel.transform, "GRIMOIRE", "Free Album", $"{albumOwnedCards}/{CardAlbumCatalog.TotalCards} cards collected\n{inventory.GetAlbumSeasonSummaryText()}\nFull reward: {CardAlbumCatalog.BuildRewardLine(inventory.WithRankBonus(CardAlbumCatalog.GrimoireOneCompletionReward))}", true, -300f, -38f, BuildGrimoireIndexUi);
+        CreateCollectionBookTile(panel.transform, "BOOK OF SHADOWS", inventory.BookOfShadowsPurchased ? "Purchased" : "Premium Album", inventory.BookOfShadowsPurchased ? $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards} cards collected\n{inventory.GetBookOfShadowsSeasonSummaryText()}\nFull reward: {CardAlbumCatalog.BuildRewardLine(inventory.WithRankBonus(CardAlbumCatalog.BookOfShadowsCompletionReward))}" : "Purchase/access rules can be finalized later.\nPrototype unlocks the active monthly set.\nRegular cards only.", inventory.BookOfShadowsPurchased, 300f, -38f, () =>
         {
             if (!inventory.BookOfShadowsPurchased)
             {
@@ -273,7 +273,7 @@ public partial class BingoPrototype
     {
         if (!CanSendPrototypeCardGift())
         {
-            lastLibraryCardGiftSummary = $"Temporary Aura-cap draft reached: {prototypeCardGiftsSentToday}/{GetPrototypeCardGiftDailyLimit()} sent today.";
+            lastLibraryCardGiftSummary = $"Daily limit for your rank reached: {prototypeCardGiftsSentToday}/{GetPrototypeCardGiftDailyLimit()} sent today.";
             BuildLibraryCardGiftingUi();
             return;
         }
@@ -295,7 +295,7 @@ public partial class BingoPrototype
     {
         if (!CanReceivePrototypeCardGift())
         {
-            lastLibraryCardGiftSummary = $"Temporary Aura-cap draft reached: {prototypeCardGiftsReceivedToday}/{GetPrototypeCardGiftDailyLimit()} received today.";
+            lastLibraryCardGiftSummary = $"Daily limit for your rank reached: {prototypeCardGiftsReceivedToday}/{GetPrototypeCardGiftDailyLimit()} received today.";
             BuildLibraryCardGiftingUi();
             return;
         }
@@ -318,7 +318,7 @@ public partial class BingoPrototype
     {
         if (!CanReceivePrototypeCardGift())
         {
-            lastLibraryCardGiftSummary = $"Temporary Aura-cap draft reached: {prototypeCardGiftsReceivedToday}/{GetPrototypeCardGiftDailyLimit()} received today.";
+            lastLibraryCardGiftSummary = $"Daily limit for your rank reached: {prototypeCardGiftsReceivedToday}/{GetPrototypeCardGiftDailyLimit()} received today.";
             BuildLibraryCardGiftingUi();
             return;
         }
@@ -354,20 +354,7 @@ public partial class BingoPrototype
 
     private int GetPrototypeCardGiftDailyLimit()
     {
-        int level = rewards != null ? rewards.CurrentLevel : 1;
-        if (level >= 1000) return 5;
-        if (level >= 950) return 4;
-        if (level >= 775) return 4;
-        if (level >= 625) return 3;
-        if (level >= 500) return 3;
-        if (level >= 425) return 3;
-        if (level >= 350) return 2;
-        if (level >= 275) return 2;
-        if (level >= 200) return 2;
-        if (level >= 140) return 1;
-        if (level >= 90) return 1;
-        if (level >= 50) return 1;
-        return 0;
+        return GetCurrentRank().CardGiftsPerDay;
     }
 
     private AlbumCardDefinition FindPrototypeGiftableDuplicateSeedTarget()
@@ -508,7 +495,7 @@ public partial class BingoPrototype
         view.Apply(new GrimoireIndexPanelDisplayModel
         {
             CollectedCountText = $"{inventory.GetOwnedGrimoireCardCount()}/{CardAlbumCatalog.TotalCards} cards collected",
-            CompletionRewardText = $"Complete Grimoire Reward: {CardAlbumCatalog.BuildRewardLine(CardAlbumCatalog.GrimoireOneCompletionReward)}",
+            CompletionRewardText = $"Complete Grimoire Reward: {CardAlbumCatalog.BuildRewardLine(inventory.WithRankBonus(CardAlbumCatalog.GrimoireOneCompletionReward))}",
             ClaimButtonText = GetGrimoireCompletionClaimButtonText(),
             ClaimButtonInteractable = inventory.CanClaimGrimoireCompletionReward()
         });
@@ -545,7 +532,7 @@ public partial class BingoPrototype
 
         GameObject rightPage = CreateAnchoredPanel(panel.transform, "GrimoireRightPage", new Color(0.94f, 0.82f, 0.62f), 500, 430, 260f, 12f);
         Text rewardIntroText = CreateAnchoredText(rightPage.transform, string.Empty, 20, FontStyle.Bold, new Color(0.18f, 0.08f, 0.32f), 430, 30, 0f, 154f);
-        CreateRewardBadgeRow(rightPage.transform, entry.Reward, 0f, 82f);
+        CreateRewardBadgeRow(rightPage.transform, inventory.WithRankBonus(entry.Reward), 0f, 82f);
         Button claim = CreateAnchoredButton(rightPage.transform, string.Empty, 17, 220, 40, GetAlbumClaimButtonColor(inventory.CanClaimGrimoireEntryReward(entry), inventory.IsGrimoireEntryRewardClaimed(entry)), 0f, 26f);
         Text ingredientPreviewText = CreateAnchoredText(rightPage.transform, string.Empty, 20, FontStyle.Bold, new Color(0.18f, 0.08f, 0.32f), 430, 30, 0f, -20f);
         CreateMiniCardPreviewGrid(rightPage.transform, entry, 0f, -102f);
@@ -733,7 +720,7 @@ public partial class BingoPrototype
         {
             PotionNameText = shadowEntry.PotionName,
             ProgressText = $"{owned}/{shadowEntry.Cards.Count} cards collected",
-            RewardText = $"Reward: {CardAlbumCatalog.BuildRewardLine(shadowEntry.Reward)}",
+            RewardText = $"Reward: {CardAlbumCatalog.BuildRewardLine(inventory.WithRankBonus(shadowEntry.Reward))}",
             ClaimButtonText = GetBookOfShadowsEntryClaimButtonText(shadowEntry),
             ClaimButtonInteractable = inventory.CanClaimBookOfShadowsEntryReward(shadowEntry),
             ViewIngredientsButtonText = "View Ingredients"
@@ -966,7 +953,7 @@ public partial class BingoPrototype
         Text titleText = CreateAnchoredText(overlay.transform, string.Empty, 48, FontStyle.Bold, gold, 980, 60, -160f, 320f);
         Text progressText = CreateAnchoredText(overlay.transform, string.Empty, 27, FontStyle.Bold, Color.white, 520, 40, -408f, 262f);
         CreateProgressBar(overlay.transform, owned, entry.Cards.Count, 360, 24, -408f, 226f);
-        CreateRewardBadgeRow(overlay.transform, entry.Reward, 350f, 262f);
+        CreateRewardBadgeRow(overlay.transform, inventory.WithRankBonus(entry.Reward), 350f, 262f);
         Text helperText = CreateAnchoredText(overlay.transform, string.Empty, 18, FontStyle.Bold, muted, 900, 30, 0f, -340f);
         CreateGrimoireIngredientCardGrid(overlay.transform, entry, 0f, 10f);
         inventory.MarkGrimoireEntryCardsSeen(entry);
@@ -1008,7 +995,7 @@ public partial class BingoPrototype
         Text titleText = CreateAnchoredText(overlay.transform, string.Empty, 48, FontStyle.Bold, gold, 980, 60, -160f, 320f);
         Text progressText = CreateAnchoredText(overlay.transform, string.Empty, 27, FontStyle.Bold, Color.white, 520, 40, -408f, 262f);
         CreateProgressBar(overlay.transform, owned, entry.Cards.Count, 360, 24, -408f, 226f);
-        CreateRewardBadgeRow(overlay.transform, entry.Reward, 350f, 262f);
+        CreateRewardBadgeRow(overlay.transform, inventory.WithRankBonus(entry.Reward), 350f, 262f);
         Text helperText = CreateAnchoredText(overlay.transform, string.Empty, 18, FontStyle.Bold, new Color(0.84f, 0.82f, 0.94f), 900, 30, 0f, -340f);
         CreateBookOfShadowsIngredientCardGrid(overlay.transform, entry, 0f, -10f);
         inventory.MarkBookOfShadowsEntryCardsSeen(entry);
@@ -1438,7 +1425,7 @@ public partial class BingoPrototype
                     "grimoire_entry_reward",
                     "grimoire",
                     "entry",
-                    entry.Reward,
+                    inventory.WithRankBonus(entry.Reward),
                     entry.EntryNumber));
             RefreshPowerUpDisplays();
         }
@@ -1456,7 +1443,7 @@ public partial class BingoPrototype
                     "grimoire_completion_reward",
                     "grimoire",
                     "completion",
-                    CardAlbumCatalog.GrimoireOneCompletionReward));
+                    inventory.WithRankBonus(CardAlbumCatalog.GrimoireOneCompletionReward)));
             RefreshPowerUpDisplays();
         }
 
@@ -1473,7 +1460,7 @@ public partial class BingoPrototype
                     "book_of_shadows_entry_reward",
                     "book_of_shadows",
                     "entry",
-                    entry.Reward,
+                    inventory.WithRankBonus(entry.Reward),
                     entry.EntryNumber,
                     entry.SetNumber));
             RefreshPowerUpDisplays();
@@ -1492,7 +1479,7 @@ public partial class BingoPrototype
                     "book_of_shadows_completion_reward",
                     "book_of_shadows",
                     "completion",
-                    CardAlbumCatalog.BookOfShadowsCompletionReward));
+                    inventory.WithRankBonus(CardAlbumCatalog.BookOfShadowsCompletionReward)));
             RefreshPowerUpDisplays();
         }
 
@@ -1597,7 +1584,7 @@ public partial class BingoPrototype
             Color color = complete ? new Color(0.12f, 0.42f, 0.16f) : new Color(0.24f, 0.14f, 0.26f);
             GameObject slot = CreateAnchoredPanel(parent, $"LibraryPotion_{entry.EntryNumber}", color, slotWidth, slotHeight, slotX, slotY);
             CreateAnchoredText(slot.transform, $"Potion {entry.EntryNumber}", 13, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), slotWidth - 10f, 18, 0f, 11f);
-            CreateAnchoredText(slot.transform, $"{owned}/{entry.Cards.Count} | {CardAlbumCatalog.BuildCompactRewardLine(entry.Reward)}", 9, FontStyle.Bold, Color.white, slotWidth - 10f, 18, 0f, -8f);
+            CreateAnchoredText(slot.transform, $"{owned}/{entry.Cards.Count} | {CardAlbumCatalog.BuildCompactRewardLine(inventory.WithRankBonus(entry.Reward))}", 9, FontStyle.Bold, Color.white, slotWidth - 10f, 18, 0f, -8f);
         }
     }
 

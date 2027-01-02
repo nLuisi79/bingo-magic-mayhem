@@ -203,7 +203,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - Open Player Profile.
 - Confirm player name/avatar/rank/level/mana/crystals/album/room/basic stat placeholders appear.
 - Confirm Rank matches the level table in `LOCKED_DECISIONS.md` in the Den, profile and rank list.
-- Confirm the rank list says the rank bonus is not active yet.
+- Confirm Rank Perks (Profile) pages through all ranks, and a rank-up gift can be collected once. Settings > Beta QA Resets > Jump to Next Rank moves up one rank.
 - Confirm sound/notification/login/avatar/frame/dauber controls are placeholder-safe.
 - Change avatar, frame, dauber, Sound, and Notifications selections; restart Play Mode and confirm they persist.
 - Use Fresh New Player and confirm avatar/frame/dauber return to defaults while Sound/Notifications remain unchanged.

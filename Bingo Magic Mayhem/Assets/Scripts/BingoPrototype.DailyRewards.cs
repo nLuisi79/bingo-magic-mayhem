@@ -218,6 +218,7 @@ public partial class BingoPrototype
             PrototypeAnalyticsPayloadFactory.CreateDailyBonusClaimedJson(reward, inventory.DailyBonusStreak));
         coven.AddPrototypeChatLine($"Daily bonus collected: {reward.Summary}");
         RefreshPowerUpDisplays();
+        BuildPlayerDenUi(); // so the mana and crystals at the top show the reward
         BuildDailyBonusUi();
     }
 

@@ -276,6 +276,107 @@ public partial class BingoPrototype
         }
     }
 
+    private EconomyTuning.PlayerRankEntry GetCurrentRank()
+    {
+        return EconomyTuning.Current.PlayerRanks[BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel)];
+    }
+
+    private void BuildRankPerksUi()
+    {
+        int waiting = inventory.GetWaitingRankGift();
+        BuildRankPerksUi(waiting >= 0 ? waiting : BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel));
+    }
+
+    // One page per rank, with arrows, so players can see what each rank ahead brings.
+    private void BuildRankPerksUi(int rankIndex)
+    {
+        RemoveRankPerksModal();
+        EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
+        EconomyTuning.PlayerRankEntry rank = ranks[rankIndex];
+        int currentRank = BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel);
+        Color gold = new Color(1f, 0.9f, 0.32f);
+        Color muted = new Color(0.86f, 0.82f, 0.95f);
+        Color violet = new Color(0.35f, 0.12f, 0.62f);
+        GameObject panel = CreateModalShell("RankPerksModal", 1220, 690, new Color(0.055f, 0.025f, 0.095f));
+        CreateAnchoredText(panel.transform, $"{rank.Title.ToUpperInvariant()} PERKS", 42, FontStyle.Bold, gold, 820, 56, 0f, 300f);
+
+        string levels = rankIndex + 1 < ranks.Length ? $"Levels {rank.StartLevel}-{ranks[rankIndex + 1].StartLevel - 1}" : $"Level {rank.StartLevel} and up";
+        string standing = rankIndex == currentRank ? "This is your rank" : rankIndex < currentRank ? "Reached" : $"You are level {rewards.CurrentLevel}";
+        CreateAnchoredText(panel.transform, $"{levels}  |  {standing}", 21, FontStyle.Bold, rankIndex == currentRank ? new Color(0.6f, 1f, 0.55f) : muted, 820, 32, 0f, 256f);
+        if (rankIndex > 0)
+        {
+            CreateAnchoredButton(panel.transform, "<", 30, 70, 56, violet, -540f, 286f).onClick.AddListener(() => BuildRankPerksUi(rankIndex - 1));
+        }
+
+        if (rankIndex + 1 < ranks.Length)
+        {
+            CreateAnchoredButton(panel.transform, ">", 30, 70, 56, violet, 540f, 286f).onClick.AddListener(() => BuildRankPerksUi(rankIndex + 1));
+        }
+
+        string percent = $"+{rank.BonusPercent}%";
+        string giftNote = rank.GiftMana > 0 ? $"{rank.GiftCrystals:N0} crystals\n{rank.GiftPowerUps} power-ups" : "Starts at\n" + ranks[1].Title;
+        GameObject gift = CreateRankPerkTile(panel.transform, 0, "RANK-UP GIFT", rank.GiftMana > 0 ? $"{rank.GiftMana:N0} mana" : "-", giftNote, rank.GiftMana > 0);
+        CreateRankPerkTile(panel.transform, 1, "DAILY MANA", $"+{rank.DailyMana}", "With every\nDaily Bonus", rank.DailyMana > 0);
+        CreateRankPerkTile(panel.transform, 2, "DAILY BONUS", percent, "More mana", rank.BonusPercent > 0);
+        CreateRankPerkTile(panel.transform, 3, "DAILY SPIN", percent, "More mana", rank.BonusPercent > 0);
+        CreateRankPerkTile(panel.transform, 4, "ALBUM REWARDS", percent, "More mana\nand crystals", rank.BonusPercent > 0);
+        CreateRankPerkTile(panel.transform, 5, "FRIEND MANA", $"x{rank.FriendManaPerDay}", "Friends a day", true);
+        string cardsOpen = System.Array.Find(ranks, entry => entry.CardGiftsPerDay > 0)?.Title ?? "a later rank";
+        CreateRankPerkTile(panel.transform, 6, "CARD GIFTS", rank.CardGiftsPerDay > 0 ? $"x{rank.CardGiftsPerDay}" : "Locked", rank.CardGiftsPerDay > 0 ? "Cards a day" : $"Opens at\n{cardsOpen}", rank.CardGiftsPerDay > 0);
+        CreateRankPerkTile(panel.transform, 7, "TRAIL REWARDS", percent, "Coming soon", false);
+        CreateRankPerkTile(panel.transform, 8, "PURCHASES", percent, "Extra when the\nstore opens", false);
+        CreateRankPerkTile(panel.transform, 9, "AVATAR AND FRAME", rank.Look, rankIndex == 0 ? "Yours now" : "Art coming soon", rankIndex == 0);
+
+        if (rank.GiftMana > 0 && rankIndex <= currentRank)
+        {
+            bool canClaim = inventory.CanClaimRankGift(rankIndex);
+            Button collect = CreateAnchoredButton(gift.transform, canClaim ? "Collect" : "Collected", 18, 180, 40, canClaim ? new Color(0.12f, 0.55f, 0.08f) : new Color(0.45f, 0.42f, 0.48f), 0f, -76f);
+            collect.interactable = canClaim;
+            collect.onClick.AddListener(() => ClaimRankGiftFromPerks(rankIndex));
+        }
+
+        CreateAnchoredText(panel.transform, $"{rewards.GetLevelProgressText()}  |  {rewards.GetNextRankHintText()}", 19, FontStyle.Bold, muted, 900, 30, 0f, -236f);
+        CreateAnchoredButton(panel.transform, "All Ranks", 20, 220, 48, violet, -130f, -296f).onClick.AddListener(BuildRankInfoUi);
+        CreateAnchoredButton(panel.transform, "Back", 20, 220, 48, violet, 130f, -296f).onClick.AddListener(RemoveRankPerksModal);
+    }
+
+    private GameObject CreateRankPerkTile(Transform parent, int slot, string title, string value, string note, bool active)
+    {
+        float x = -456f + slot % 5 * 228f;
+        float y = slot < 5 ? 122f : -104f;
+        Color ink = active ? new Color(0.18f, 0.08f, 0.32f) : new Color(0.36f, 0.32f, 0.42f);
+        GameObject tile = CreateAnchoredPanel(parent, $"RankPerk_{slot}", active ? new Color(0.96f, 0.86f, 0.62f) : new Color(0.7f, 0.66f, 0.72f), 216, 210, x, y);
+        CreateAnchoredText(tile.transform, title, 17, FontStyle.Bold, new Color(0.35f, 0.12f, 0.62f), 204, 26, 0f, 82f);
+        CreateAnchoredText(tile.transform, value, value.Length > 8 ? 24 : 36, FontStyle.Bold, ink, 206, 50, 0f, 34f);
+        CreateAnchoredText(tile.transform, note, 16, FontStyle.Bold, ink, 200, 44, 0f, -22f);
+        return tile;
+    }
+
+    private void ClaimRankGiftFromPerks(int rankIndex)
+    {
+        if (inventory.TryClaimRankGift(rankIndex))
+        {
+            BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.WheelWin);
+            RefreshPowerUpDisplays();
+            // Redraw what is behind the perks too, so the mana, crystals and gift button are up to date.
+            BuildPlayerDenUi();
+            BuildPlayerProfileUi(PlayerProfileTabIds.Profile);
+        }
+
+        BuildRankPerksUi(rankIndex);
+    }
+
+    private void RemoveRankPerksModal()
+    {
+        Transform existing = contentRoot != null ? contentRoot.Find("RankPerksModal") : null;
+        if (existing != null)
+        {
+            existing.name = "RankPerksModal_Closing"; // Destroy waits until the end of the frame
+            existing.gameObject.SetActive(false);
+            Destroy(existing.gameObject);
+        }
+    }
+
     private void BuildRankInfoUi()
     {
         RemoveRankInfoModal();
@@ -293,7 +394,7 @@ public partial class BingoPrototype
 
         GameObject note = CreateAnchoredPanel(panel.transform, "RankBenefitsNote", new Color(0.12f, 0.06f, 0.2f), 820, 60, 0f, 118f);
         CreateAnchoredText(note.transform, "Your rank goes up as you level up.", 18, FontStyle.Bold, muted, 780, 24, 0f, 10f);
-        CreateAnchoredText(note.transform, "The bonus for each rank is coming soon and is not active yet.", 14, FontStyle.Bold, muted, 780, 22, 0f, -14f);
+        CreateAnchoredText(note.transform, "The bonus adds to daily bonus mana, daily spin mana and album rewards. Each rank also has its own perks.", 14, FontStyle.Bold, muted, 780, 22, 0f, -14f);
 
         EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
         int currentRank = BingoRewardTracker.GetRankIndexForLevel(profile.Level);
@@ -439,7 +540,7 @@ public partial class BingoPrototype
         chromeView.CloseRequested += RemoveRelicWallModal;
 
         CreateRelicSection(panel.transform, "Identity", -360f, 66f);
-        CreateRelicBadge(panel.transform, "Aura Rank", "TBD", true, -470f, 66f);
+        CreateRelicBadge(panel.transform, "Rank", GetCurrentRank().Title, true, -470f, 66f);
         CreateRelicBadge(panel.transform, "Avatar Frame", PrototypeAvatarFrames[selectedPrototypeFrameIndex].DisplayName, true, -360f, 66f);
         CreateRelicBadge(panel.transform, "Dauber", PrototypeDaubers[selectedPrototypeDauberIndex].DisplayName, true, -250f, 66f);
 

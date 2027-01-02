@@ -27,7 +27,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     private static int DailyBonusManaPerRestoredRoom => EconomyTuning.Current.DailyBonus.ManaPerRestoredRoom;
     private static int PrototypeDailyHelpRequestLimit => EconomyTuning.Current.Social.DailyHelpRequestLimit;
     private static int[] DailyBonusStreakSaveCosts => EconomyTuning.Current.DailyBonus.StreakSaveCrystalCosts;
-    private static PrototypeRewardGrant[] DailySpinPrototypeRewards => BuildDailySpinRewards();
+    private PrototypeRewardGrant[] DailySpinPrototypeRewards => BuildDailySpinRewards();
     private static readonly DateTime PrototypeGlobalAlbumSeasonStartUtc = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc);
     public static int GameplayPowerUpCrystalCost => EconomyTuning.Current.PowerUps.CrystalCost;
     // The rare timed pick. Unlike the standard sigils it is never in the normal bank, Pandora or bundle pools.
@@ -528,6 +528,64 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return collected;
     }
 
+    // The player level lives in BingoRewardTracker; the game connects it here so rewards can follow the player's rank.
+    public Func<int> LevelSource = () => 1;
+    private int CurrentRankIndex => BingoRewardTracker.GetRankIndexForLevel(LevelSource());
+    private EconomyTuning.PlayerRankEntry CurrentRank => EconomyTuning.Current.PlayerRanks[CurrentRankIndex];
+    private const string RankGiftsClaimedKey = SavePrefix + "RankGiftsClaimed"; // one bit per rank
+
+    // Only for the reward sources listed on EconomyTuning.PlayerRanks. Rounds up, so small rewards still grow.
+    public int WithRankBonus(int amount)
+    {
+        return amount + (int)((Math.Max(0, amount) * (long)CurrentRank.BonusPercent + 99) / 100);
+    }
+
+    public AlbumRewardDefinition WithRankBonus(AlbumRewardDefinition reward)
+    {
+        return new AlbumRewardDefinition(WithRankBonus(reward.Mana), WithRankBonus(reward.Crystals), reward.PowerUps, reward.ClairvoyanceHours, reward.Note);
+    }
+
+    public bool IsRankGiftClaimed(int rankIndex)
+    {
+        return (DurablePrefs.GetInt(RankGiftsClaimedKey, 0) & (1 << rankIndex)) != 0;
+    }
+
+    public bool CanClaimRankGift(int rankIndex)
+    {
+        EconomyTuning.PlayerRankEntry rank = EconomyTuning.Current.PlayerRanks[rankIndex];
+        return rankIndex <= CurrentRankIndex && !IsRankGiftClaimed(rankIndex) && rank.GiftMana + rank.GiftCrystals + rank.GiftPowerUps > 0;
+    }
+
+    // The lowest rank with a gift waiting, or -1.
+    public int GetWaitingRankGift()
+    {
+        for (int index = 0; index <= CurrentRankIndex; index++)
+        {
+            if (CanClaimRankGift(index))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    public bool TryClaimRankGift(int rankIndex)
+    {
+        if (!CanClaimRankGift(rankIndex))
+        {
+            return false;
+        }
+
+        EconomyTuning.PlayerRankEntry rank = EconomyTuning.Current.PlayerRanks[rankIndex];
+        DurablePrefs.SetInt(RankGiftsClaimedKey, DurablePrefs.GetInt(RankGiftsClaimedKey, 0) | (1 << rankIndex));
+        AddMana(rank.GiftMana);
+        AddCrystals(rank.GiftCrystals);
+        AwardPowerUpBundle(rank.GiftPowerUps);
+        Save();
+        return true;
+    }
+
     public bool CanClaimDailyBonus() => daily.CanClaimBonus();
 
     public bool HasMissedDailyBonusStreak() => daily.HasMissedStreak();
@@ -586,11 +644,11 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         }
 
         EconomyTuning.DailyBonusDayEntry entry = days[Mathf.Clamp(day, 1, days.Length) - 1];
-        int mana = entry.Mana + (entry.AddScaledMana ? scaledMana : 0);
+        int mana = WithRankBonus(entry.Mana + (entry.AddScaledMana ? scaledMana : 0)) + CurrentRank.DailyMana;
         return new DailyBonusRewardDefinition(day, mana, entry.Crystals, entry.ItemName ?? "", entry.ItemQuantity, entry.Label ?? "");
     }
 
-    private static PrototypeRewardGrant[] BuildDailySpinRewards()
+    private PrototypeRewardGrant[] BuildDailySpinRewards()
     {
         EconomyTuning.DailySpinRewardEntry[] entries = EconomyTuning.Current.DailySpinRewards ?? Array.Empty<EconomyTuning.DailySpinRewardEntry>();
         PrototypeRewardGrant[] grants = new PrototypeRewardGrant[entries.Length];
@@ -603,7 +661,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
                 items.Add(new PrototypeRewardItem(entry.ItemName, entry.ItemQuantity));
             }
 
-            grants[index] = new PrototypeRewardGrant("Daily Spin", entry.Mana, entry.Crystals, 0, 0, items);
+            grants[index] = new PrototypeRewardGrant("Daily Spin", WithRankBonus(entry.Mana), entry.Crystals, 0, 0, items);
         }
 
         return grants;
@@ -1553,10 +1611,10 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     public string GetAlbumCompletionHookText()
     {
         string grimoireStatus = IsGrimoireAlbumComplete()
-            ? $"Grimoire complete. Reward: {CardAlbumCatalog.BuildCompactRewardLine(CardAlbumCatalog.GrimoireOneCompletionReward)}. Duplicate Jokers ready: {GetGrimoireDuplicateCount()}."
-            : $"Grimoire reward: {CardAlbumCatalog.BuildCompactRewardLine(CardAlbumCatalog.GrimoireOneCompletionReward)}. Duplicates: {GetGrimoireDuplicateCount()}.";
+            ? $"Grimoire complete. Reward: {CardAlbumCatalog.BuildCompactRewardLine(WithRankBonus(CardAlbumCatalog.GrimoireOneCompletionReward))}. Duplicate Jokers ready: {GetGrimoireDuplicateCount()}."
+            : $"Grimoire reward: {CardAlbumCatalog.BuildCompactRewardLine(WithRankBonus(CardAlbumCatalog.GrimoireOneCompletionReward))}. Duplicates: {GetGrimoireDuplicateCount()}.";
         string shadowsStatus = BookOfShadowsPurchased
-            ? $"Book of Shadows reward: {CardAlbumCatalog.BuildCompactRewardLine(CardAlbumCatalog.BookOfShadowsCompletionReward)}."
+            ? $"Book of Shadows reward: {CardAlbumCatalog.BuildCompactRewardLine(WithRankBonus(CardAlbumCatalog.BookOfShadowsCompletionReward))}."
             : "Book of Shadows locked until purchased.";
         return grimoireStatus + "\n" + shadowsStatus;
     }
@@ -1833,6 +1891,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     private void ApplyAlbumReward(AlbumRewardDefinition reward)
     {
+        reward = WithRankBonus(reward);
         AddMana(reward.Mana);
         AddCrystals(reward.Crystals);
         AddClairvoyanceMinutesWithoutSave(reward.ClairvoyanceHours * 60);
@@ -2357,6 +2416,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.DeleteKey(SavePrefix + "ManaCauldronNextFillAtTicks");
         DurablePrefs.DeleteKey(SavePrefix + "BookOfShadowsPurchased");
         DurablePrefs.DeleteKey(SavePrefix + "JokerWildCards");
+        DurablePrefs.DeleteKey(RankGiftsClaimedKey);
         DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonIndex");
         DurablePrefs.DeleteKey(SavePrefix + "AlbumSeasonNotice");
         DurablePrefs.DeleteKey(SavePrefix + "DailyBonusStreak");

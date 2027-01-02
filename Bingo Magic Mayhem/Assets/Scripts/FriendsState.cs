@@ -39,7 +39,9 @@ public sealed class FriendsState
     public IReadOnlyCollection<string> SentRequests => sentRequests;
     public int SentManaTodayCount => sentManaToday.Count;
     public int ReceivedManaTodayCount => receivedManaToday.Count;
-    public int DailyManaLimit => EconomyTuning.Current.Social.FriendDailyManaLimit;
+    // The game replaces this with the limit for the player's rank.
+    public Func<int> DailyManaLimitSource = () => EconomyTuning.Current.Social.FriendDailyManaLimit;
+    public int DailyManaLimit => DailyManaLimitSource();
     public int ManaAmount => EconomyTuning.Current.Social.FriendManaAmount;
 
     public bool IsBlocked(string name) => blocked.Contains(name);

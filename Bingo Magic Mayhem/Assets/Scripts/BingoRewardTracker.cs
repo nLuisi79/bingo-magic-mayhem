@@ -99,6 +99,14 @@ public sealed class BingoRewardTracker
         NextSimulatedBingoCall = 14;
     }
 
+    // QA: jumps straight to the start of a level.
+    public void SetLevelForTesting(int level)
+    {
+        PlayerXp = GetTotalXpForLevel(level);
+        ResetRound();
+        Save();
+    }
+
     // Called once when a paid round starts. A round keeps its XP share to the end, even past midnight.
     public void BeginRound()
     {

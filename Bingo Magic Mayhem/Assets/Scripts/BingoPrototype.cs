@@ -51,7 +51,7 @@ public partial class BingoPrototype : MonoBehaviour
     private const string PrototypeXUrl = "https://x.com/bingomagicmayhem";
     private static int SocialFreebieExpirationDays => EconomyTuning.Current.Social.FreebieExpirationDays;
     private static int PrototypeFriendManaAmount => EconomyTuning.Current.Social.FriendManaAmount;
-    private static int PrototypeFriendDailyManaLimit => EconomyTuning.Current.Social.FriendDailyManaLimit;
+    private int PrototypeFriendDailyManaLimit => friendsState.DailyManaLimit;
     private const char PrototypeFriendSaveSeparator = '|';
     private const string PrototypeCovenDiscoverySaveKey = "BMM.Prototype.CovenDiscovery.Requests";
     private const string PrototypeLocalHostPlayerId = "prototype_local_host";
@@ -299,6 +299,7 @@ public partial class BingoPrototype : MonoBehaviour
         InstallTesterTools();
         EnsureRuntimeState();
         await InitializeInfrastructureAsync();
+        rewards.Load(); // first: a new album season can pay rewards during inventory.Load, and those follow the rank
         inventory.Load();
         inventory.ReconcileSequentialRoomRestores();
         coven.Load();
@@ -312,7 +313,6 @@ public partial class BingoPrototype : MonoBehaviour
         }
 
         ApplySavedManaBetForActiveRoom();
-        rewards.Load();
         EnsureUiHost();
         BuildWorldMapUi();
         prototypeStateLoaded = true;
@@ -374,6 +374,9 @@ public partial class BingoPrototype : MonoBehaviour
         {
             rewards = new BingoRewardTracker(roomRules);
         }
+
+        inventory.LevelSource = () => rewards.CurrentLevel;
+        friendsState.DailyManaLimitSource = () => GetCurrentRank().FriendManaPerDay;
 
         if (prototypeMultiplayerRuntime == null)
         {

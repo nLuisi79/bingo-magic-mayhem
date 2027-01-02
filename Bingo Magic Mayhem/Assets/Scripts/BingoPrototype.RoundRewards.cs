@@ -142,7 +142,7 @@ public partial class BingoPrototype
     private string BuildRoundRankSummary(RewardPreview preview)
     {
         return IsRoundRankUp(preview)
-            ? $"{BingoRewardTracker.GetRankTitleForLevel(preview.EndLevel)}\nLevel {preview.EndLevel}"
+            ? $"{BingoRewardTracker.GetRankTitleForLevel(preview.EndLevel)}\nGift in your profile"
             : $"Level {preview.EndLevel}\n{preview.LevelProgressText}";
     }
 

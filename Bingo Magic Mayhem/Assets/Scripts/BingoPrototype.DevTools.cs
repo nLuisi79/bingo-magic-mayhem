@@ -719,6 +719,19 @@ public partial class BingoPrototype
             return "Your next round starts with a Wild Sigil in the power-up bank. Daub to charge it.";
         });
 
+        AddBetaQaButton(panel.transform, "Jump to Next Rank", 0f, -198f, returnToMap, () =>
+        {
+            EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
+            int next = BingoRewardTracker.GetRankIndexForLevel(rewards.CurrentLevel) + 1;
+            if (next >= ranks.Length)
+            {
+                return "Already at the top rank.";
+            }
+
+            rewards.SetLevelForTesting(ranks[next].StartLevel);
+            return $"Now {ranks[next].Title}, level {ranks[next].StartLevel}. The rank gift is in your profile.";
+        });
+
         Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), 0f, -252f);
         back.onClick.AddListener(() => BuildDevSettingsUi(returnToMap, devSettingsReturnToDen));
     }

@@ -201,7 +201,7 @@ public partial class BingoPrototype
     {
         int sendRemaining = Mathf.Max(0, PrototypeFriendDailyManaLimit - friendsState.SentManaTodayCount);
         int receiveRemaining = Mathf.Max(0, PrototypeFriendDailyManaLimit - friendsState.ReceivedManaTodayCount);
-        return $"Daily mana: give {PrototypeFriendManaAmount} to {sendRemaining} more friend(s), claim from {receiveRemaining} more friend(s). Current cap {PrototypeFriendDailyManaLimit}/day each way is a temporary Aura-rank placeholder.";
+        return $"Daily mana: give {PrototypeFriendManaAmount} to {sendRemaining} more friend(s), claim from {receiveRemaining} more friend(s). {GetCurrentRank().Title} rank: {PrototypeFriendDailyManaLimit} a day each way.";
     }
 
     private void CreateIncomingFriendRequestRow(Transform parent, string friendName, float y)
@@ -323,7 +323,7 @@ public partial class BingoPrototype
                 lastFriendStatusSummary = "Daily friend mana receive limit reached for this prototype.";
                 break;
             default:
-                lastFriendStatusSummary = $"Received {PrototypeFriendManaAmount} mana from {friendName}. Inventory grant waits for Aura-rank limits to be locked.";
+                lastFriendStatusSummary = $"Received {PrototypeFriendManaAmount} mana from {friendName}. Test friends do not add to your mana yet.";
                 TrackPrototypeAnalytics(
                     PrototypeAnalyticsEvents.FriendManaReceived,
                     PrototypeAnalyticsPayloadFactory.CreateFriendManaJson(

@@ -135,7 +135,7 @@ public partial class BingoPrototype
         Text auraValueText = CreateProfileSummaryRow(progress.transform, "Rank", profile.RankTitle, 160f, -46f);
         Text auraRankNoteText = CreateAnchoredText(progress.transform, string.Empty, 15, FontStyle.Bold, muted, 600, 66, 0f, -118f);
 
-        Button rank = CreateAnchoredButton(parent, "All Ranks", 18, 210, 42, new Color(0.35f, 0.12f, 0.62f), -330f, -218f);
+        Button rank = CreateAnchoredButton(parent, inventory.GetWaitingRankGift() >= 0 ? "Rank Gift Ready!" : "Rank Perks", 18, 210, 42, inventory.GetWaitingRankGift() >= 0 ? new Color(0.12f, 0.55f, 0.08f) : new Color(0.35f, 0.12f, 0.62f), -330f, -218f);
         PlayerProfileSummaryTabView summaryView = parent.gameObject.AddComponent<PlayerProfileSummaryTabView>();
         summaryView.ResetRuntimeBindings();
         summaryView.Initialize(
@@ -149,7 +149,7 @@ public partial class BingoPrototype
             roomsValueText,
             auraValueText,
             rank);
-        summaryView.AuraRanksRequested += BuildRankInfoUi;
+        summaryView.AuraRanksRequested += BuildRankPerksUi;
         summaryView.Apply(BuildPlayerProfileSummaryDisplayModel(profile));
     }
 

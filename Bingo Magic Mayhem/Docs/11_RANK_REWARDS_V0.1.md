@@ -8,6 +8,32 @@ Updated 2026-12-31: Rank comes from Level, using the level ranges and bonus perc
 
 This document gives account rank progression one clean review surface. It should be read with `LOCKED_DECISIONS.md`, `09_OPEN_DECISIONS.md`, and `10_VERIFIED_PROJECT_STATE.md`.
 
+## Current perks (2027-01-01)
+
+The product owner listed the perks. The amounts are drafts in `PlayerRanks` in `economy_tuning.json`. This section replaces the chest contents, comfort bonus and capacity columns further down.
+
+| Rank | Bonus | Daily mana | Friend mana / day | Card gifts / day | Rank-up gift | Avatar or frame |
+|---|---:|---:|---:|---:|---|---|
+| Novice | 0% | 0 | 3 | 0 | - | Starter avatar |
+| Apprentice | 2% | 25 | 5 | 0 | 1,000 mana, 50 crystals, 2 power-ups | New frame |
+| Spellbinder | 4% | 50 | 7 | 1 | 2,000 mana, 75 crystals, 3 power-ups | New avatar |
+| Mage | 5% | 75 | 10 | 1 | 3,000 mana, 100 crystals, 4 power-ups | New frame |
+| Thaumaturge | 10% | 100 | 12 | 1 | 4,500 mana, 150 crystals, 5 power-ups | New avatar |
+| Mystic | 12% | 125 | 15 | 2 | 6,000 mana, 200 crystals, 6 power-ups | New frame |
+| Enchanter | 15% | 150 | 18 | 2 | 8,000 mana, 250 crystals, 8 power-ups | New avatar |
+| Wizard | 20% | 200 | 20 | 2 | 10,000 mana, 300 crystals, 10 power-ups | New frame |
+| Spellmaster | 25% | 250 | 25 | 3 | 13,000 mana, 400 crystals, 12 power-ups | New avatar |
+| Archmage | 30% | 300 | 30 | 3 | 16,000 mana, 500 crystals, 15 power-ups | New frame |
+| Grand Archmage | 35% | 350 | 35 | 3 | 20,000 mana, 650 crystals, 18 power-ups | New avatar |
+| Paragon | 40% | 400 | 40 | 4 | 25,000 mana, 800 crystals, 22 power-ups | Avatar + frame |
+| Ascendant | 45% | 450 | 45 | 4 | 30,000 mana, 1,000 crystals, 26 power-ups | Avatar + frame |
+| Sorcerer Supreme | 50% | 500 | 50 | 5 | 50,000 mana, 1,500 crystals, 30 power-ups | Avatar + frame |
+
+- The bonus applies to Daily Bonus mana, Daily Spin mana, and album reward mana and crystals. It rounds up.
+- Waiting on other systems: Enchanted Trail rewards, purchases, and avatar and frame art.
+- Friend mana limits follow rank, but test friends do not add mana yet.
+- Still open: whether these amounts are right, and whether card gifts should open at Spellbinder (Level 50) or earlier.
+
 ## Purpose
 
 Rank rewards should make long-term players feel recognized and gently supported without creating an unfair gameplay advantage.
