@@ -25,7 +25,7 @@ public sealed class CellRewardTracker
                     continue;
                 }
 
-                CellReward reward = CellReward.Roll(selectedCardCount, manaBetPerCard, progression.Level, rareMultiplier);
+                CellReward reward = CellReward.Roll(selectedCardCount, progression.GetPrizeBet(manaBetPerCard), progression.Level, rareMultiplier);
                 AddReward(cardIndex, reward, slot);
             }
         }

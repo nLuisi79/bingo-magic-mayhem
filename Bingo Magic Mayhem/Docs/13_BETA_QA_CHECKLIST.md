@@ -83,6 +83,7 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - In a realm's 4th room, confirm the Magic Reserve starts drained, each blackout adds 2% with 1 or 2 cards, 3% with 4 and 5% with 6, and the amount is kept for the next game and after a restart.
 - Confirm a spin is earned when the reserve fills and when 4 cards black out in one game (2 spins for all 6), and not for a single blackout otherwise.
 - On room entry, confirm the reward-square and rare-find chances shown rise with more cards and with a higher bet.
+- Jump to the next rank in Beta QA, then confirm the highest bet in a room went up, the perks page shows it, and the chances at the highest bet stayed the same.
 - Confirm every Bingo still earns an ingredient, and that uncommon and key ingredients arrive one at a time and only now and then.
 - Confirm multiple spins stack before collection.
 - Confirm rewards are not granted until Collect.

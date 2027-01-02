@@ -2,7 +2,7 @@ using NUnit.Framework;
 
 public sealed class RoomBetTests
 {
-    // Realm 2 standard room: 50-300 mana per card, steps of 25.
+    // Realm 2 standard room: 50-150 mana per card, steps of 25.
     private static RoomProgressionProfile Realm2 => RoomProgressionProfile.Create(2, 1, 0);
 
     [Test]

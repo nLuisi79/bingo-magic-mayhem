@@ -317,8 +317,8 @@ public partial class BingoPrototype
         string giftNote = rank.GiftMana > 0 ? $"{rank.GiftCrystals:N0} crystals\n{rank.GiftPowerUps} power-ups" : "Starts at\n" + ranks[1].Title;
         GameObject gift = CreateRankPerkTile(panel.transform, 0, "RANK-UP GIFT", rank.GiftMana > 0 ? $"{rank.GiftMana:N0} mana" : "-", giftNote, rank.GiftMana > 0);
         CreateRankPerkTile(panel.transform, 1, "DAILY MANA", $"+{rank.DailyMana}", "With every\nDaily Bonus", rank.DailyMana > 0);
-        CreateRankPerkTile(panel.transform, 2, "DAILY BONUS", percent, "More mana", rank.BonusPercent > 0);
-        CreateRankPerkTile(panel.transform, 3, "DAILY SPIN", percent, "More mana", rank.BonusPercent > 0);
+        CreateRankPerkTile(panel.transform, 2, "MAX BET", $"x{rank.MaxBetPercent / 100f:0.##}", "Mana per card\nin every room", true);
+        CreateRankPerkTile(panel.transform, 3, "BONUS AND SPIN", percent, "More daily mana", rank.BonusPercent > 0);
         CreateRankPerkTile(panel.transform, 4, "ALBUM REWARDS", percent, "More mana\nand crystals", rank.BonusPercent > 0);
         CreateRankPerkTile(panel.transform, 5, "FRIEND MANA", $"x{rank.FriendManaPerDay}", "Friends a day", true);
         string cardsOpen = System.Array.Find(ranks, entry => entry.CardGiftsPerDay > 0)?.Title ?? "a later rank";

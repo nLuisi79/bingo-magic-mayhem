@@ -186,10 +186,16 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return Mathf.Clamp(scaledAmount, 0, ManaCauldronCapacity);
     }
 
+    // The room with the bet range this player's rank allows.
+    public RoomProgressionProfile GetPlayerProgression(RoomDefinition room)
+    {
+        return room.Progression.WithMaxBetPercent(CurrentRank.MaxBetPercent);
+    }
+
     public int GetSavedManaBetForRoom(RoomDefinition room)
     {
         int savedBet = DurablePrefs.GetInt(GetRoomManaBetKey(room), room.Progression.MinManaBet);
-        return Mathf.Clamp(savedBet, room.Progression.MinManaBet, room.Progression.MaxManaBet);
+        return RoomBet.Clamp(savedBet, GetPlayerProgression(room));
     }
 
     public int GetSavedManaBetForActiveRoom()
@@ -200,7 +206,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     public void SaveManaBetForActiveRoom(int manaBetPerCard)
     {
         RoomDefinition room = RealmContentCatalog.ActivePrototypeRoom;
-        int clampedBet = Mathf.Clamp(manaBetPerCard, room.Progression.MinManaBet, room.Progression.MaxManaBet);
+        int clampedBet = RoomBet.Clamp(manaBetPerCard, GetPlayerProgression(room));
         DurablePrefs.SetInt(GetRoomManaBetKey(room), clampedBet);
         DurablePrefs.Save();
     }
@@ -475,8 +481,10 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return true;
     }
 
-    public void ContributeRoomJackpotFromSpend(int manaSpent)
+    // Only the part of a bet every rank can make grows the pot (LOCKED: rank must not improve jackpot values).
+    public void ContributeRoomJackpotFromEntry(int cardCount, int manaBetPerCard)
     {
+        int manaSpent = RoomBet.EntryCost(cardCount, Mathf.Min(manaBetPerCard, ActiveProgression.MaxManaBet));
         if (manaSpent <= 0)
         {
             return;

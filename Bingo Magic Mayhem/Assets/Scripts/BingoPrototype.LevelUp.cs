@@ -147,7 +147,7 @@ public partial class BingoPrototype
         string cards = now.CardGiftsPerDay == before.CardGiftsPerDay
             ? string.Empty
             : before.CardGiftsPerDay == 0 ? "   |   Card gifts are now open!" : $"   |   Card gifts a day: {before.CardGiftsPerDay} > {now.CardGiftsPerDay}";
-        return $"Daily mana: {before.DailyMana} > {now.DailyMana}   |   Daily and album bonus: {before.BonusPercent}% > {now.BonusPercent}%\n"
+        return $"Max bet: x{before.MaxBetPercent / 100f:0.##} > x{now.MaxBetPercent / 100f:0.##}   |   Daily mana: {before.DailyMana} > {now.DailyMana}   |   Daily and album bonus: {before.BonusPercent}% > {now.BonusPercent}%\n"
             + $"Friend mana a day: {before.FriendManaPerDay} > {now.FriendManaPerDay}   |   Rank points per level: {before.PointsPerLevel} > {now.PointsPerLevel}{cards}";
     }
 }

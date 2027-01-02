@@ -75,6 +75,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Exact unlock rules for special rooms in later realms.
 - How often special rooms appear.
 - Full list of Realm 2+ gameplay types.
+- Whether jackpots, daily mana and restore mana should grow alongside the higher bets that rank allows.
 - Whether higher realms increase max bet, room pool, ingredient requirements, XP rewards, or jackpot pot floors.
 - How realm restoration affects cauldron, rewards, and unlocks.
 

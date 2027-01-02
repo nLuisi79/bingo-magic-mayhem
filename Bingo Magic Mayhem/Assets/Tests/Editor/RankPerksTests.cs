@@ -86,11 +86,52 @@ public sealed class RankPerksTests
         EconomyTuning.PlayerRankEntry[] ranks = EconomyTuning.Current.PlayerRanks;
         for (int index = 1; index < ranks.Length; index++)
         {
+            Assert.Greater(ranks[index].MaxBetPercent, ranks[index - 1].MaxBetPercent, ranks[index].Title);
             Assert.Greater(ranks[index].DailyMana, ranks[index - 1].DailyMana, ranks[index].Title);
             Assert.Greater(ranks[index].FriendManaPerDay, ranks[index - 1].FriendManaPerDay, ranks[index].Title);
             Assert.GreaterOrEqual(ranks[index].CardGiftsPerDay, ranks[index - 1].CardGiftsPerDay, ranks[index].Title);
             Assert.Greater(ranks[index].GiftMana, ranks[index - 1].GiftMana, ranks[index].Title);
         }
+    }
+
+    [Test]
+    public void RankRaisesTheHighestBetInEveryRoom()
+    {
+        RoomDefinition first = RealmContentCatalog.AllRealms[0].Rooms[0];
+        Assert.AreEqual(75, inventory.GetPlayerProgression(first).MaxManaBet);
+        level = 1000;
+        foreach (RealmDefinition realm in RealmContentCatalog.AllRealms)
+        {
+            foreach (RoomDefinition room in realm.Rooms)
+            {
+                RoomProgressionProfile player = inventory.GetPlayerProgression(room);
+                Assert.AreEqual(room.Progression.MaxManaBet * 20, player.MaxManaBet, room.Name);
+                Assert.AreEqual(room.Progression.MinManaBet, player.MinManaBet, room.Name);
+            }
+        }
+    }
+
+    // LOCKED: rank must not improve odds or jackpot values.
+    [Test]
+    public void BettingMoreThanksToRankNeverImprovesOddsOrThePot()
+    {
+        RoomDefinition room = RealmContentCatalog.AllRealms[0].Rooms[2];
+        RoomProgressionProfile novice = inventory.GetPlayerProgression(room);
+        int noviceBest = novice.MaxManaBet;
+        int startingPot = inventory.CurrentRoomJackpotPot;
+        inventory.ContributeRoomJackpotFromEntry(4, noviceBest);
+        int noviceGain = inventory.CurrentRoomJackpotPot - startingPot;
+
+        level = 1000;
+        RoomProgressionProfile top = inventory.GetPlayerProgression(room);
+        Assert.AreEqual(RewardChances.GetRewardSquareChance(4, noviceBest, novice), RewardChances.GetRewardSquareChance(4, top.MaxManaBet, top), 0.0001f);
+        Assert.AreEqual(RewardChances.GetRareFindMultiplier(4, noviceBest, novice), RewardChances.GetRareFindMultiplier(4, top.MaxManaBet, top), 0.0001f);
+        Assert.AreEqual(novice.GetPrizeBet(noviceBest), top.GetPrizeBet(top.MaxManaBet));
+        Assert.AreEqual(RoomBet.PotionMultiplier(noviceBest, novice), RoomBet.PotionMultiplier(top.MaxManaBet, top));
+
+        int before = inventory.CurrentRoomJackpotPot;
+        inventory.ContributeRoomJackpotFromEntry(4, top.MaxManaBet);
+        Assert.AreEqual(noviceGain, inventory.CurrentRoomJackpotPot - before);
     }
 
     [Test]

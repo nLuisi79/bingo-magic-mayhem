@@ -720,7 +720,7 @@ public partial class BingoPrototype : MonoBehaviour
             return;
         }
 
-        inventory.ContributeRoomJackpotFromSpend(entryCost);
+        inventory.ContributeRoomJackpotFromEntry(selectedCardCount, manaBetPerCard);
         MarkPreviousRealmRestoredClosedAfterRoundStart();
         pendingRewardPreview = null;
         lastJackpotEarnedCardIndex = -1;

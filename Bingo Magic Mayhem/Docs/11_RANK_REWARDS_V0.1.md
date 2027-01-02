@@ -29,6 +29,7 @@ The product owner listed the perks. The amounts are drafts in `PlayerRanks` in `
 | Ascendant | 45% | 450 | 45 | 4 | 30,000 mana, 1,000 crystals, 26 power-ups | Avatar + frame |
 | Sorcerer Supreme | 50% | 500 | 50 | 5 | 50,000 mana, 1,500 crystals, 30 power-ups | Avatar + frame |
 
+- Rank raises the highest bet per card in every room (product owner, 2027-01-02): x1, x1.5, x2, x2.5, x3, x4, x5, x6, x8, x10, x12.5, x15, x17.5, x20, in rank order. Draft amounts (`MaxBetPercent`).
 - The bonus applies to Daily Bonus mana, Daily Spin mana, and album reward mana and crystals. It rounds up.
 - Waiting on other systems: Enchanted Trail rewards, purchases, and avatar and frame art.
 - Friend mana limits follow rank, but test friends do not add mana yet.

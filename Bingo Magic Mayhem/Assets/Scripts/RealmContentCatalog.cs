@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 public sealed class RealmDefinition
 {
@@ -97,6 +98,25 @@ public sealed class RoomProgressionProfile
     public float NoBingoIngredientDropChance { get; private set; }
     public float CellRewardChance { get; private set; }
     public int RestoreManaReward { get; private set; }
+
+    // This room for a player whose rank raises the highest bet. Chances follow the bet's share of this range, so a higher
+    // rank bets more mana but is never luckier (LOCKED: rank must not improve odds).
+    public RoomProgressionProfile WithMaxBetPercent(int percent)
+    {
+        RoomProgressionProfile player = (RoomProgressionProfile)MemberwiseClone();
+        player.MaxManaBet = Mathf.Max(MaxManaBet, MaxManaBet * percent / 100 / BetStep * BetStep);
+        // About 12 taps from the lowest bet to the highest, however wide the range gets.
+        player.BetStep = BetStep * Mathf.Max(1, Mathf.CeilToInt((player.MaxManaBet - MinManaBet) / (BetStep * 12f)));
+        return player;
+    }
+
+    // The bet on the scale CellReward's minimum bets use.
+    public int GetPrizeBet(int manaBetPerCard)
+    {
+        EconomyTuning.RoomProgressionSettings tuning = EconomyTuning.Current.RoomProgression;
+        int multiplier = Level % 4 == 0 ? tuning.SpecialPrizeBetMultiplier : tuning.StandardPrizeBetMultiplier;
+        return Mathf.RoundToInt(Mathf.Lerp(MinManaBet, MinManaBet * multiplier, RewardChances.GetBetShare(manaBetPerCard, this)));
+    }
 
     // realmIndex is the 1-based realm number; constants come from EconomyTuning.RoomProgression.
     public static RoomProgressionProfile Create(int realmIndex, int roomIndex, int roomOffset)

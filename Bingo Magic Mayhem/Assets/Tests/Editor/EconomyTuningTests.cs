@@ -42,7 +42,7 @@ public sealed class EconomyTuningTests
         RoomProgressionProfile special = RoomProgressionProfile.Create(4, 4, 3);
         Assert.AreEqual(16, special.Level);
         Assert.AreEqual(100, special.MinManaBet);
-        Assert.AreEqual(800, special.MaxManaBet);
+        Assert.AreEqual(400, special.MaxManaBet);
         Assert.AreEqual(50, special.BetStep);
         Assert.AreEqual(1375, special.MinimumJackpotPot);
         Assert.AreEqual(0.17f, special.JackpotContributionRate, 0.0001f);
@@ -53,7 +53,7 @@ public sealed class EconomyTuningTests
 
         RoomProgressionProfile first = RoomProgressionProfile.Create(1, 1, 0);
         Assert.AreEqual(25, first.MinManaBet);
-        Assert.AreEqual(150, first.MaxManaBet);
+        Assert.AreEqual(75, first.MaxManaBet);
         Assert.AreEqual(25, first.BetStep);
         Assert.AreEqual(250, first.MinimumJackpotPot);
         Assert.AreEqual(1000, first.RestoreManaReward);

@@ -468,7 +468,7 @@ public partial class BingoPrototype
 
     private RoomProgressionProfile GetActiveProgression()
     {
-        return RealmContentCatalog.ActivePrototypeRoom.Progression;
+        return inventory.GetPlayerProgression(RealmContentCatalog.ActivePrototypeRoom);
     }
 
     private string FormatPercent(float value)
