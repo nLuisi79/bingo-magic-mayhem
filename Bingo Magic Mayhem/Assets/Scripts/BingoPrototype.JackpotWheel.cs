@@ -133,15 +133,16 @@ public partial class BingoPrototype
 
         jackpotWheelFlow.ClearLatestSpinResult();
 
-        if (!inventory.TryConsumeJackpotSpin())
+        int targetSegment = JackpotWheelRules.GetSegmentForRoll(Random.Range(0, 100));
+        JackpotWheelSpinResult pendingResult = ResolveJackpotSpinReward(targetSegment);
+        if (!inventory.TryConsumeJackpotSpin(pendingResult.ManaAward, pendingResult.ResetPot))
         {
             jackpotSpinResultText = "No jackpot spins are available.";
             BuildJackpotSpinUi();
             return;
         }
 
-        int targetSegment = JackpotWheelRules.GetSegmentForRoll(Random.Range(0, 100));
-        JackpotWheelSpinResult pendingResult = ResolveJackpotSpinReward(targetSegment);
+        WebBridge.FlushIfDirty(force: true);
         if (!jackpotWheelFlow.TryBeginSpin(inventory.PendingJackpotSpins + 1, targetSegment, pendingResult))
         {
             jackpotSpinResultText = "No jackpot spins are available.";

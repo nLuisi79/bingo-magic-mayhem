@@ -86,7 +86,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Final ingredient counts for every room after spreadsheet tuning.
 - How special-room ingredient odds differ from standard rooms.
 - Whether potion restoration rewards should include cards, chests, power-ups, cosmetics, or currencies.
-- Final Brew Again reward. Draft: 25% of the room's restore mana, no card pack (`RoomProgression.BrewAgainManaFraction` in `economy_tuning.json`).
+- Final Brew Again reward. Draft: 25% of the room's restore mana (`RoomProgression.BrewAgainManaFraction` in `economy_tuning.json`) plus the cards every potion gives (LOCKED).
 
 ## Wild Daubs (idea recorded 2026-12-29)
 
@@ -121,13 +121,16 @@ Still to decide:
 
 - Exact Grimoire completion rewards after spreadsheet updates.
 - Exact Book of Shadows completion rewards after spreadsheet updates.
+- What buying the Book of Shadows adds, now that its cards are won either way. Draft: its page and full-book rewards can only be claimed once it is purchased.
 - Per-potion reward values.
+- How much Stardust a card's stars are worth when turned in at the Bewitchment Bazaar. The product owner plans this and set the amounts aside for later (2027-01-02); not built.
+- What duplicate Book of Shadows cards do. Nothing yet: they are counted, and cleared at the season reset.
 - Whether duplicate cards have uses before full Grimoire completion.
 - Joker Wild card rules.
 - What later seasons contain. For now every season reuses the current sets (product owner, 2026-12-30).
 - Whether Book of Shadows must be bought again each season. For now it stays unlocked.
 - Whether completed potions with an unclaimed reward should pay out by themselves at season end. For now they do.
-- Card pack opening quantities and rarities.
+- Card pack rarities. Packs hold 5 cards (LOCKED); draft: all 5 are regular cards.
 - Card gifting/trading limits, eligibility, cooldowns, recipient model, and restrictions.
 - Whether special cards/purchased systems are represented in the same Library UI.
 

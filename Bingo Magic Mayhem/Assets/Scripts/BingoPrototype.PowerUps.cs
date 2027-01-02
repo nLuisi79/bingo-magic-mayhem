@@ -646,6 +646,7 @@ public partial class BingoPrototype
             }
         }
 
+        HoldRoundPrizesSoFar();
         BingoMagicMayhem.Audio.GameAudio.Play(reachedJackpot ? BingoMagicMayhem.Audio.GameSound.Jackpot : totalNewBingos > 0 ? BingoMagicMayhem.Audio.GameSound.Bingo : BingoMagicMayhem.Audio.GameSound.FreeDaub);
         if (totalNewBingos > 0)
         {

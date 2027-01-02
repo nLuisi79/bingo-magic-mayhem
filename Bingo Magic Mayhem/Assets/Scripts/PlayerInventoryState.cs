@@ -299,6 +299,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         albumSeasonIndex = DurablePrefs.GetInt(SavePrefix + "AlbumSeasonIndex", hasCards ? 0 : CurrentAlbumSeasonIndex);
         AlbumSeasonNotice = DurablePrefs.GetString(SavePrefix + "AlbumSeasonNotice", "");
         StartNewAlbumSeasonIfDue();
+        CollectPrizesLeftByLastSession();
     }
 
     public void RefreshActiveRoomState()
@@ -384,6 +385,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     public void ResetRoomProgressKeepingInventory()
     {
+        ForgetUnclaimedPrizes();
         ClearRoomRestoreKeys();
         ClearRoomIngredientKeys();
         ClearRoomJackpotPotKeys();
@@ -836,6 +838,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return DailyBonusRewardDefinition.Empty;
         }
 
+        lastAwardedAlbumCards.Clear(); // the reveal shows only this bonus
         int cycleDay = daily.RegisterBonusClaim();
         DailyBonusRewardDefinition reward = GetDailyBonusRewardForDay(cycleDay);
         ApplyDailyBonusReward(reward);
@@ -1059,17 +1062,101 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     public void Redeem(RewardPreview preview)
     {
-        lastAwardedAlbumCards.Clear();
-        AddMana(preview.ManaReward);
-        AddIngredientDrops(preview.IngredientDrops);
-        AddCellRewardCounts(preview.CollectedCellRewards);
-        AddJackpotSpins(preview.JackpotSpinsEarned);
-        if (preview.BlackoutReserve != null)
+        GrantRound(UnclaimedRound.From(preview));
+    }
+
+    // ---- Prizes won but not collected yet ----
+    // LOCKED (product owner, 2027-01-02): a prize that was won never disappears because the app closed. Round and wheel
+    // prizes are written to the save as they are won, and the next launch collects whatever was left.
+
+    private const string UnclaimedRoundKey = SavePrefix + "UnclaimedRound";
+    private const string UnclaimedWheelManaKey = SavePrefix + "UnclaimedWheelMana";
+    private const string UnclaimedWheelPotRoomKey = SavePrefix + "UnclaimedWheelPotRoom"; // the room whose pot was won
+
+    // What the last launch collected for the player, one prize per line. Empty when there was nothing.
+    public string RecoveredPrizesText { get; private set; } = "";
+
+    public void HoldRound(RewardPreview preview)
+    {
+        DurablePrefs.SetString(UnclaimedRoundKey, JsonUtility.ToJson(UnclaimedRound.From(preview)));
+        DurablePrefs.Save();
+    }
+
+    // Returns what was collected, or null.
+    public UnclaimedRound CollectUnclaimedRound()
+    {
+        string saved = DurablePrefs.GetString(UnclaimedRoundKey, "");
+        UnclaimedRound round = saved.Length > 0 ? JsonUtility.FromJson<UnclaimedRound>(saved) : null;
+        if (round != null)
         {
-            DurablePrefs.SetInt(GetBlackoutReserveKey(RealmContentCatalog.ActivePrototypeRoom), preview.BlackoutReserve.EndPercent);
+            GrantRound(round);
+        }
+
+        return round;
+    }
+
+    private void GrantRound(UnclaimedRound round)
+    {
+        // Cleared in the same save that adds the prizes, so they can be neither lost nor paid twice.
+        DurablePrefs.DeleteKey(UnclaimedRoundKey);
+        lastAwardedAlbumCards.Clear();
+        AddMana(round.Mana);
+        for (int index = 0; index < round.IngredientNames.Count; index++)
+        {
+            AddIngredient(round.IngredientNames[index], round.IngredientCounts[index]);
+        }
+
+        AddCellRewardCounts(round.GetCellRewards());
+        AddJackpotSpins(round.JackpotSpins);
+        if (round.BlackoutReservePercent >= 0)
+        {
+            DurablePrefs.SetInt(SavePrefix + "BlackoutReserve." + round.RoomId, round.BlackoutReservePercent);
         }
 
         Save();
+    }
+
+    private void CollectPrizesLeftByLastSession()
+    {
+        UnclaimedRound round = CollectUnclaimedRound();
+        int wheelMana = DurablePrefs.GetInt(UnclaimedWheelManaKey, 0);
+        if (wheelMana > 0)
+        {
+            string potRoomId = DurablePrefs.GetString(UnclaimedWheelPotRoomKey, "");
+            foreach (RoomDefinition room in RealmContentCatalog.AllRooms)
+            {
+                if (room.Id == potRoomId && room.Id != RealmContentCatalog.ActivePrototypeRoom.Id)
+                {
+                    DurablePrefs.SetInt(GetRoomJackpotPotKey(room), room.Progression.MinimumJackpotPot);
+                }
+            }
+
+            if (potRoomId == RealmContentCatalog.ActivePrototypeRoom.Id)
+            {
+                ResetRoomJackpotPot();
+            }
+
+            GrantJackpotMana(wheelMana);
+        }
+
+        RecoveredPrizesText = UnclaimedRound.Describe(round, wheelMana);
+    }
+
+    public void ClearRecoveredPrizes()
+    {
+        RecoveredPrizesText = "";
+    }
+
+    private void ForgetUnclaimedPrizes()
+    {
+        DurablePrefs.DeleteKey(UnclaimedRoundKey);
+        ClearUnclaimedWheelPrize();
+    }
+
+    private static void ClearUnclaimedWheelPrize()
+    {
+        DurablePrefs.DeleteKey(UnclaimedWheelManaKey);
+        DurablePrefs.DeleteKey(UnclaimedWheelPotRoomKey);
     }
 
     public int GetBlackoutReservePercent()
@@ -1077,7 +1164,8 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         return Mathf.Clamp(DurablePrefs.GetInt(GetBlackoutReserveKey(RealmContentCatalog.ActivePrototypeRoom), 0), 0, BlackoutReserve.FullPercent - 1);
     }
 
-    public bool TryConsumeJackpotSpin()
+    // The prize is saved together with the spin it used, before the wheel turns; GrantJackpotMana pays it on Collect.
+    public bool TryConsumeJackpotSpin(int prizeMana = 0, bool winsPot = false)
     {
         if (PendingJackpotSpins <= 0)
         {
@@ -1085,6 +1173,12 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         }
 
         PendingJackpotSpins--;
+        DurablePrefs.SetInt(UnclaimedWheelManaKey, DurablePrefs.GetInt(UnclaimedWheelManaKey, 0) + Mathf.Max(0, prizeMana));
+        if (winsPot)
+        {
+            DurablePrefs.SetString(UnclaimedWheelPotRoomKey, RealmContentCatalog.ActivePrototypeRoom.Id);
+        }
+
         Save();
         return true;
     }
@@ -1097,12 +1191,14 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     public void GrantJackpotMana(int amount)
     {
+        ClearUnclaimedWheelPrize();
         AddMana(amount);
         Save();
     }
 
     public void GrantJackpotSpecialMana(int amount)
     {
+        ClearUnclaimedWheelPrize();
         AddMana(amount);
         ResetRoomJackpotPot();
         Save();
@@ -1354,8 +1450,41 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     public string GetRestoreRewardText()
     {
         return ActiveRoomRestored
-            ? $"+{GetBrewAgainManaReward()} Mana"
-            : $"+{ActiveProgression.RestoreManaReward} Mana\n+1 Card Pack";
+            ? $"+{GetBrewAgainManaReward()} Mana\n{GetPotionCardText()}"
+            : $"+{ActiveProgression.RestoreManaReward} Mana\n{GetPotionCardText()}";
+    }
+
+    private static string GetPotionCardText()
+    {
+        EconomyTuning.RoomProgressionSettings tuning = EconomyTuning.Current.RoomProgression;
+        return $"+{tuning.PotionCardPacks} Card Pack ({tuning.CardPackSize})\n+{tuning.PotionGildedCards} Gilded Card";
+    }
+
+    private void AwardPotionCards()
+    {
+        lastAwardedAlbumCards.Clear(); // the reveal shows only this potion's cards
+        AwardCardPacks(EconomyTuning.Current.RoomProgression.PotionCardPacks);
+        AddCellRewardCount("Gilded Card", EconomyTuning.Current.RoomProgression.PotionGildedCards);
+    }
+
+    private void AwardCardPacks(int packs)
+    {
+        AddCellRewardCount("Regular Card", packs * EconomyTuning.Current.RoomProgression.CardPackSize);
+    }
+
+    // Only a first restore can finish a realm, so this is paid once per realm.
+    private void AwardRealmCardsIfFinished()
+    {
+        foreach (RoomDefinition room in RealmContentCatalog.ActivePrototypeRealm.Rooms)
+        {
+            if (!IsRoomRestored(room))
+            {
+                return;
+            }
+        }
+
+        AwardCardPacks(EconomyTuning.Current.RoomProgression.RealmCardPacks);
+        AddCellRewardCount("Ancient Card", EconomyTuning.Current.RoomProgression.RealmAncientCards);
     }
 
     public int GetBrewAgainManaReward()
@@ -1380,6 +1509,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
         SpendActiveRoomIngredientSet();
         AddMana(GetBrewAgainManaReward());
+        AwardPotionCards();
         Save();
         return true;
     }
@@ -1426,13 +1556,13 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return false;
         }
 
-        lastAwardedAlbumCards.Clear(); // the reveal shows only this restore's card pack
         SpendActiveRoomIngredientSet();
         ActiveRoomRestored = true;
         DurablePrefs.SetInt(GetRoomRestoreKey(RealmContentCatalog.ActivePrototypeRoom), 1);
         RefreshManaCauldronCapacity();
         AddMana(ActiveProgression.RestoreManaReward);
-        AddCellRewardCount("Regular Card", 1);
+        AwardPotionCards();
+        AwardRealmCardsIfFinished();
         Save();
         return true;
     }
@@ -2049,13 +2179,23 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         }
     }
 
-    private void AddIngredientDrops(IReadOnlyList<IngredientDrop> drops)
+
+    // Save() only writes the active room's ingredients, so any other room's go straight to the save.
+    private void AddIngredient(string name, int quantity)
     {
-        for (int index = 0; index < drops.Count; index++)
+        IReadOnlyList<IngredientRequirement> active = RealmContentCatalog.ActivePrototypeRoom.Ingredients;
+        for (int index = 0; index < active.Count; index++)
         {
-            IngredientDrop drop = drops[index];
-            ingredients[drop.Name] = GetIngredientCount(drop.Name) + drop.Quantity;
+            if (active[index].Name == name)
+            {
+                ingredients[name] = GetIngredientCount(name) + quantity;
+                return;
+            }
         }
+
+        string key = SavePrefix + "Ingredient." + name;
+        ingredients[name] = DurablePrefs.GetInt(key, 0) + quantity;
+        DurablePrefs.SetInt(key, ingredients[name]);
     }
 
     private void ApplyAlbumReward(AlbumRewardDefinition reward)
@@ -2262,7 +2402,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
             if (reward.Kind == CellRewardKind.ClairvoyanceMinutes)
             {
-                AddClairvoyanceMinutes(reward.Quantity);
+                AddClairvoyanceMinutesWithoutSave(reward.Quantity);
                 continue;
             }
 
@@ -2324,6 +2464,12 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return true;
         }
 
+        if (name == "Card Pack")
+        {
+            AwardCardPacks(amount);
+            return true;
+        }
+
         AlbumCardTier tier;
         if (name == "Regular Card")
         {
@@ -2344,10 +2490,33 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
         for (int index = 0; index < amount; index++)
         {
-            AwardGrimoireCard(tier);
+            if (tier == AlbumCardTier.Regular)
+            {
+                AwardRegularCard();
+            }
+            else
+            {
+                AwardGrimoireCard(tier);
+            }
         }
 
         return true;
+    }
+
+    // LOCKED (product owner, 2027-01-02): Book of Shadows cards share one pot with the Grimoire's regular cards, whether
+    // or not the book was purchased. Every draw is truly random, so duplicates can turn up from the start.
+    private void AwardRegularCard()
+    {
+        int grimoireCards = CardAlbumCatalog.CountByTier(AlbumCardTier.Regular);
+        int shadowsCards = CardAlbumCatalog.CountBookOfShadowsInSet(CardAlbumCatalog.BookOfShadowsSets[GetActiveBookOfShadowsSetNumber() - 1]);
+        if (UnityEngine.Random.Range(0, grimoireCards + shadowsCards) < grimoireCards)
+        {
+            AwardGrimoireCard(AlbumCardTier.Regular);
+        }
+        else
+        {
+            AwardBookOfShadowsCard();
+        }
     }
 
     private void AddGrimoireCardCopyWithoutSave(string cardId)
@@ -2363,7 +2532,6 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     private void AwardGrimoireCard(AlbumCardTier tier)
     {
         List<AlbumCardDefinition> pool = new List<AlbumCardDefinition>();
-        List<AlbumCardDefinition> missing = new List<AlbumCardDefinition>();
         IReadOnlyList<AlbumCardDefinition> cards = CardAlbumCatalog.AllCards;
         for (int index = 0; index < cards.Count; index++)
         {
@@ -2374,10 +2542,6 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             }
 
             pool.Add(card);
-            if (GetGrimoireCardCopies(card.Id) == 0)
-            {
-                missing.Add(card);
-            }
         }
 
         if (pool.Count == 0)
@@ -2385,9 +2549,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return;
         }
 
-        AlbumCardDefinition awarded = missing.Count > 0
-            ? missing[UnityEngine.Random.Range(0, missing.Count)]
-            : pool[UnityEngine.Random.Range(0, pool.Count)];
+        AlbumCardDefinition awarded = pool[UnityEngine.Random.Range(0, pool.Count)];
         int previousCopies = GetGrimoireCardCopies(awarded.Id);
         grimoireCardCopies[awarded.Id] = previousCopies + 1;
         bool isNew = previousCopies == 0;
@@ -2405,7 +2567,6 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         int activeSetIndex = Mathf.Clamp(GetActiveBookOfShadowsSetNumber() - 1, 0, sets.Count - 1);
         BookOfShadowsSetDefinition activeSet = sets[activeSetIndex];
         List<BookOfShadowsCardDefinition> pool = new List<BookOfShadowsCardDefinition>();
-        List<BookOfShadowsCardDefinition> missing = new List<BookOfShadowsCardDefinition>();
 
         for (int entryIndex = 0; entryIndex < activeSet.Entries.Count; entryIndex++)
         {
@@ -2414,10 +2575,6 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             {
                 BookOfShadowsCardDefinition card = cards[cardIndex];
                 pool.Add(card);
-                if (GetBookOfShadowsCardCopies(card.Id) == 0)
-                {
-                    missing.Add(card);
-                }
             }
         }
 
@@ -2426,9 +2583,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             return;
         }
 
-        BookOfShadowsCardDefinition awarded = missing.Count > 0
-            ? missing[UnityEngine.Random.Range(0, missing.Count)]
-            : pool[UnityEngine.Random.Range(0, pool.Count)];
+        BookOfShadowsCardDefinition awarded = pool[UnityEngine.Random.Range(0, pool.Count)];
         int previousCopies = GetBookOfShadowsCardCopies(awarded.Id);
         bookOfShadowsCardCopies[awarded.Id] = previousCopies + 1;
         bool isNew = previousCopies == 0;
@@ -2573,6 +2728,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     private void ClearSavedKeys()
     {
+        ForgetUnclaimedPrizes();
         DurablePrefs.DeleteKey(SavePrefix + "Mana");
         DurablePrefs.DeleteKey(SavePrefix + "Crystals");
         DurablePrefs.DeleteKey(SavePrefix + "ActivePowerUps");
@@ -2850,6 +3006,7 @@ public sealed class AwardedAlbumCardRecord
     }
 
     public string AlbumName { get; }
+    public bool IsBookOfShadows => AlbumName == "Book of Shadows";
     public string CardName { get; }
     public string PotionName { get; }
     public string RarityLabel { get; }

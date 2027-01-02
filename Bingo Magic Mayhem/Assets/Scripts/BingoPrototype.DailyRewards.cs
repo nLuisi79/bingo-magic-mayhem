@@ -212,7 +212,7 @@ public partial class BingoPrototype
     {
         if (reward.Label == "Daily Chest") return "CHEST";
         if (reward.Crystals > 0) return "<>";
-        if (reward.ItemName == "Regular Card") return "CARD";
+        if (reward.ItemName == "Card Pack") return "PACK";
         if (reward.ItemName == "Clairvoyance") return "EYE";
         if (reward.ItemName.Contains("Sigil")) return "SIGIL";
         return "*";
@@ -228,10 +228,20 @@ public partial class BingoPrototype
         RefreshPowerUpDisplays();
         int streakPoints = rewards.AddRankPoints(EconomyTuning.Current.RankPoints.GetDailyStreakPoints(inventory.DailyBonusStreak));
         streakMilestoneText = streakPoints > 0 ? $"{inventory.DailyBonusStreak}-day streak! +{streakPoints:N0} rank points" : string.Empty;
-        ShowWaitingLevelUps(() => // a streak can be what reaches the next rank
+        System.Action showBonus = () =>
         {
             BuildPlayerDenUi(); // so the mana and crystals at the top show the reward
             BuildDailyBonusUi();
+        };
+        ShowWaitingLevelUps(() => // a streak can be what reaches the next rank
+        {
+            if (inventory.LastAwardedAlbumCards.Count > 0)
+            {
+                ShowPotionCardPack(showBonus);
+                return;
+            }
+
+            showBonus();
         });
     }
 

@@ -125,7 +125,7 @@ public partial class BingoPrototype
         Text manaValueText = CreateProfileSummaryRow(progress.transform, "Mana", profile.Mana.ToString("N0"), -160f, 82f);
         Text crystalsValueText = CreateProfileSummaryRow(progress.transform, "Crystals", profile.Crystals.ToString("N0"), 160f, 82f);
         Text albumValueText = CreateProfileSummaryRow(progress.transform, "Album", $"{inventory.GetOwnedGrimoireCardCount()}/{CardAlbumCatalog.TotalCards} Grimoire", -160f, 18f);
-        Text bookValueText = CreateProfileSummaryRow(progress.transform, "Book", inventory.BookOfShadowsPurchased ? $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked", 160f, 18f);
+        Text bookValueText = CreateProfileSummaryRow(progress.transform, "Book", $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}", 160f, 18f);
         Text roomsValueText = CreateProfileSummaryRow(progress.transform, "Rooms", $"{inventory.GetRestoredRoomCount()} restored", -160f, -46f);
         Text auraValueText = CreateProfileSummaryRow(progress.transform, "Rank", profile.RankTitle, 160f, -46f);
         Text auraRankNoteText = CreateAnchoredText(progress.transform, string.Empty, 15, FontStyle.Bold, muted, 600, 66, 0f, -118f);
@@ -523,7 +523,7 @@ public partial class BingoPrototype
             profile.Mana.ToString("N0"),
             profile.Crystals.ToString("N0"),
             $"{inventory.GetOwnedGrimoireCardCount()}/{CardAlbumCatalog.TotalCards} Grimoire",
-            inventory.BookOfShadowsPurchased ? $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked",
+            $"{inventory.GetOwnedBookOfShadowsCardCount()}/{CardAlbumCatalog.BookOfShadowsTotalCards}",
             $"{inventory.GetRestoredRoomCount()} restored",
             profile.RankTitle);
     }

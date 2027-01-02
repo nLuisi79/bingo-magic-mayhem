@@ -180,7 +180,7 @@ public partial class BingoPrototype
         Color gold = new Color(1f, 0.9f, 0.32f);
         Text titleText = CreateAnchoredText(panel.transform, string.Empty, 44, FontStyle.Bold, gold, 980, 58, 0f, 286f);
         Text subtitleText = CreateAnchoredText(panel.transform, string.Empty, 19, FontStyle.Bold, new Color(0.86f, 0.84f, 0.94f), 920, 30, 0f, 238f);
-        Text overflowText = CreateAnchoredText(panel.transform, string.Empty, 20, FontStyle.Bold, Color.white, 360, 34, 0f, -182f);
+        Text overflowText = CreateAnchoredText(panel.transform, string.Empty, 20, FontStyle.Bold, Color.white, 360, 34, 430f, -266f);
         overflowText.gameObject.SetActive(false);
         Button continueButton = CreateAnchoredButton(panel.transform, "Continue", 24, 280, 56, new Color(0.12f, 0.55f, 0.08f), 0f, -266f);
         CardRevealPanelView panelView = panel.GetComponent<CardRevealPanelView>();
@@ -193,29 +193,43 @@ public partial class BingoPrototype
         panelView.Initialize(titleText, subtitleText, overflowText, continueButton);
         panelView.ContinueRequested += onContinue;
 
-        int visibleCount = Mathf.Min(cards.Count, 5);
+        const int cardsPerRow = 6;
+        int visibleCount = Mathf.Min(cards.Count, cardsPerRow * 2);
+        bool hasShadowsCard = false;
+        for (int index = 0; index < cards.Count; index++)
+        {
+            hasShadowsCard |= cards[index].IsBookOfShadows;
+        }
+
         panelView.Apply(new CardRevealPanelDisplayModel
         {
-            TitleText = "ADDED TO GRIMOIRE",
+            TitleText = hasShadowsCard ? "ADDED TO YOUR BOOKS" : "ADDED TO GRIMOIRE",
             SubtitleText = "Open the Library to find NEW cards marked in their potion set.",
             OverflowText = cards.Count > visibleCount ? $"+{cards.Count - visibleCount} more card wins" : string.Empty,
             ContinueButtonText = "Continue"
         });
 
         UiSequence sequence = panel.AddComponent<UiSequence>();
-        float startX = -(visibleCount - 1) * 126f;
+        bool twoRows = visibleCount > 5;
+        int firstRowCount = twoRows ? (visibleCount + 1) / 2 : visibleCount;
         for (int index = 0; index < visibleCount; index++)
         {
-            AwardedAlbumCardRecord card = cards[index];
-            float x = startX + index * 252f;
-            GameObject tile = CreateCardRevealTile(panel.transform, card, x, 38f);
-            AddCardFlip(sequence, tile, 0.35f + index * 0.18f);
+            bool firstRow = index < firstRowCount;
+            int rowCount = firstRow ? firstRowCount : visibleCount - firstRowCount;
+            int column = firstRow ? index : index - firstRowCount;
+            float x = (column - (rowCount - 1) * 0.5f) * (twoRows ? 200f : 252f);
+            float rowY = !twoRows ? 38f : firstRow ? 108f : -118f;
+            // The flip sets the tile's own scale, so the smaller size goes on a holder.
+            GameObject holder = CreateAnchoredPanel(panel.transform, $"CardSlot_{index}", Color.clear, 210, 300, x, rowY);
+            holder.transform.localScale = Vector3.one * (twoRows ? 0.7f : 1f);
+            GameObject tile = CreateCardRevealTile(holder.transform, cards[index], 0f, 0f);
+            AddCardFlip(sequence, tile, 0.35f + index * (twoRows ? 0.1f : 0.18f));
         }
     }
 
     private GameObject CreateCardRevealTile(Transform parent, AwardedAlbumCardRecord card, float x, float y)
     {
-        Color cardColor = GetRevealCardColor(card.RarityLabel);
+        Color cardColor = card.IsBookOfShadows ? new Color(0.4f, 0.13f, 0.34f) : GetRevealCardColor(card.RarityLabel);
         GameObject tile = CreateAnchoredPanel(parent, $"CardReveal_{card.CardName}", cardColor, 210, 300, x, y);
         Text starsText = CreateAnchoredText(tile.transform, string.Empty, 30, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 180, 40, 0f, 104f);
         Text cardNameText = CreateAnchoredText(tile.transform, string.Empty, 24, FontStyle.Bold, Color.white, 176, 86, 0f, 32f);
@@ -236,7 +250,7 @@ public partial class BingoPrototype
         {
             StarsText = BuildStarText(card.Stars),
             CardName = card.CardName,
-            RarityText = card.RarityLabel,
+            RarityText = card.IsBookOfShadows ? card.AlbumName : card.RarityLabel,
             PotionName = card.PotionName,
             StatusText = card.IsNew ? string.Empty : (card.Copies > 1 ? $"Duplicate x{card.Copies}" : string.Empty)
         });

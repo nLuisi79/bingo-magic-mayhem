@@ -100,6 +100,7 @@ public partial class BingoPrototype
         }
         string placedPowerUpText = TriggerPlacedPowerUpSigil(key, cardIndex);
         UpdateCardBingoProgress(cardIndex);
+        HoldRoundPrizesSoFar();
         AddXp(daubXp, xpReason);
         TrackPowerUpReleaseFromDaub();
 

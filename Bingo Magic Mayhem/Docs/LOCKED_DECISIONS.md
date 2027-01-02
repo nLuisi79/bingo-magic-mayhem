@@ -124,6 +124,9 @@ These decisions should not be contradicted without explicit user approval.
 - Rooms should have 5-7 ingredient types.
 - Standard rooms should mostly have common ingredients, with some uncommon and 1-2 rare/key ingredients.
 - Special rooms should have fewer common ingredients and more uncommon/key ingredients.
+- A card pack is 5 cards (product owner, 2027-01-02). Single cards are only won in games, by daubing their square; every other source gives packs, plus the gilded and ancient cards below.
+- Every potion made, first restore or Brew Again, gives a card pack and a gilded card. Finishing a whole realm gives a card pack and an ancient card on top, once per realm (product owner, 2027-01-02).
+- A prize that was won never disappears because the app closed, the connection dropped or Collect was not pressed (product owner, 2027-01-02). It is saved as it is won and added at the next launch.
 - Restored rooms keep giving ingredients. Each new full set can be brewed again (Brew Again) for a reward smaller than the first restore; the room stays restored and nothing new unlocks. Approved 2026-12-29.
 
 ## Player Starting State
@@ -148,11 +151,13 @@ These decisions should not be contradicted without explicit user approval.
 - Grimoire includes regular, gilded, and ancient cards according to spreadsheet/star-system data.
 - Book of Shadows is premium/purchased.
 - Book of Shadows contains only regular cards.
+- Book of Shadows cards come from the same pot as the Grimoire's regular cards, whether or not the book is purchased (product owner, 2027-01-02).
 - Book of Shadows has three 30-day sets inside the same 90-day Grimoire event.
 - Timers for Grimoire and Book of Shadows begin simultaneously.
 - When the 90 days end, a new season starts right away. Until new sets exist, it reuses the current sets and both books start empty.
 - Potion completions reward mana, crystals, and power-ups.
 - Full album completion rewards much larger mana, crystals, and power-ups.
+- Every card draw is truly random, so duplicates can turn up from the start (product owner, 2027-01-02). Missing cards get no priority.
 - Grimoire duplicate cards convert into Joker Wild cards at completion/reset.
 - Card wins should reveal what card was added.
 - Newly won cards should be marked NEW in the album until viewed.

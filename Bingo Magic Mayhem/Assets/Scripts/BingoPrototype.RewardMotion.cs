@@ -1,4 +1,5 @@
 using BingoMagicMayhem.UI.Common;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -89,7 +90,7 @@ public partial class BingoPrototype
 
     // ---- Potion restore ----
 
-    private void ShowPotionCelebration(string unlockedText, string titleText, int manaReward, bool givesCardPack, System.Action onContinue)
+    private void ShowPotionCelebration(string unlockedText, string titleText, int manaReward, bool finishesRealm, System.Action onContinue)
     {
         RoomDefinition room = RealmContentCatalog.ActivePrototypeRoom;
         Color gold = new Color(1f, 0.9f, 0.32f);
@@ -117,13 +118,23 @@ public partial class BingoPrototype
         AddPopIn(sequence, title.gameObject, 0.8f);
         AddPopIn(sequence, potionName.gameObject, 0.95f);
 
-        Text mana = CreatePotionRewardTile(modal.transform, "MANA", "*  0", givesCardPack ? -150f : 0f);
+        EconomyTuning.RoomProgressionSettings tuning = EconomyTuning.Current.RoomProgression;
+        var cardTiles = new List<(string Label, int Count)>
+        {
+            ("CARD PACK", tuning.PotionCardPacks + (finishesRealm ? tuning.RealmCardPacks : 0)),
+            ("GILDED CARD", tuning.PotionGildedCards),
+            ("ANCIENT CARD", finishesRealm ? tuning.RealmAncientCards : 0)
+        };
+        cardTiles.RemoveAll(tile => tile.Count <= 0);
+        float tileX = -150f * cardTiles.Count;
+        Text mana = CreatePotionRewardTile(modal.transform, "MANA", "*  0", tileX);
         AddPopIn(sequence, mana.transform.parent.gameObject, 1.2f);
         AddCountUp(sequence, mana, manaReward, "*  +{0}", 1.3f);
-        if (givesCardPack)
+        for (int index = 0; index < cardTiles.Count; index++)
         {
-            Text cards = CreatePotionRewardTile(modal.transform, "CARD PACK", "+1", 150f);
-            AddPopIn(sequence, cards.transform.parent.gameObject, 1.35f);
+            tileX += 300f;
+            Text cards = CreatePotionRewardTile(modal.transform, cardTiles[index].Label, $"+{cardTiles[index].Count}", tileX);
+            AddPopIn(sequence, cards.transform.parent.gameObject, 1.35f + index * 0.15f);
         }
 
         if (!string.IsNullOrEmpty(unlockedText))
@@ -138,7 +149,7 @@ public partial class BingoPrototype
         next.onClick.AddListener(() =>
         {
             next.interactable = false;
-            if (givesCardPack && inventory.LastAwardedAlbumCards.Count > 0)
+            if (inventory.LastAwardedAlbumCards.Count > 0)
             {
                 ShowPotionCardPack(onContinue);
                 return;
@@ -150,7 +161,7 @@ public partial class BingoPrototype
         sequence.AddCue(1f, () => next.interactable = true);
     }
 
-    // Opens the restore's card pack. Covers the whole screen; the next screen clears it away.
+    // Turns over the cards just won. Covers the whole screen; the next screen clears it away.
     private void ShowPotionCardPack(System.Action onContinue)
     {
         GameObject modal = CreateAnchoredPanel(contentRoot, PotionCardPackModalName, new Color(0.05f, 0.02f, 0.12f, 1f), 12000f, 12000f, 0f, 0f);

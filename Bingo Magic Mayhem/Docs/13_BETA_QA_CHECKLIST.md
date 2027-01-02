@@ -151,6 +151,8 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 
 - Open Library/Grimoire.
 - Confirm Grimoire and Book of Shadows are separate.
+- Win a prize square, then close the game before the round ends. Reopen it and confirm "Your prizes are safe" lists the prizes. Repeat on the round summary before Collect, and on the jackpot wheel before Collect.
+- Play until a round wins a card. Confirm the card reveal shows it and the book's count goes up by the same number, including after closing and reopening the game.
 - Confirm card states are readable: missing, owned, duplicate, selected, and NEW where applicable.
 - Open card gifts.
 - Confirm only extra regular Grimoire duplicates are giftable in the prototype.

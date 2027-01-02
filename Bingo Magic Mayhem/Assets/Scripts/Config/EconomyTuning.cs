@@ -166,7 +166,7 @@ public sealed class EconomyTuning
             new DailyBonusDayEntry { Crystals = 20, Label = "Crystals" },
             new DailyBonusDayEntry { ItemName = "Single Sigil", ItemQuantity = 1, Label = "Power-Up" },
             new DailyBonusDayEntry { ItemName = "Clairvoyance", ItemQuantity = 15, Label = "Timed Boost" },
-            new DailyBonusDayEntry { ItemName = "Regular Card", ItemQuantity = 1, Label = "Card" },
+            new DailyBonusDayEntry { ItemName = "Card Pack", ItemQuantity = 1, Label = "Card Pack" },
             new DailyBonusDayEntry { ItemName = "Pandora Sigil", ItemQuantity = 1, Label = "Curiosity" },
             new DailyBonusDayEntry { AddScaledMana = true, Mana = 250, Crystals = 25, ItemName = "Pandora Sigil", ItemQuantity = 1, Label = "Daily Chest" },
         };
@@ -235,6 +235,7 @@ public sealed class EconomyTuning
         public float RareBonusWith2Cards = 0.1f;
         public float RareBonusWith4Cards = 0.25f;
         public float RareBonusWith6Cards = 0.5f;
+
     }
 
     // How long rooms take (LOCKED: weeks, not minutes). Games are counted with 4 cards at the lowest bet; the highest bet
@@ -302,9 +303,16 @@ public sealed class EconomyTuning
         public int RestoreManaBase = 1000;
         public int RestoreManaPerRealm = 1000; // keeps pace with the bets, which also rise evenly by realm
         public int RestoreManaPerRoom = 250;
-        // Brewing a restored room's potion again pays this share of its restore mana and no card pack.
-        // TODO(product): draft value; the final Brew Again reward is open (Docs/OPEN_DECISIONS.md).
+        // Brewing a restored room's potion again pays this share of its restore mana, plus the same cards.
+        // TODO(product): draft value; the final Brew Again mana is open (Docs/OPEN_DECISIONS.md).
         public float BrewAgainManaFraction = 0.25f;
+        // LOCKED (product owner, 2027-01-02): every potion made gives a card pack and a gilded card, and finishing a
+        // realm gives a card pack and an ancient card on top.
+        public int CardPackSize = 5; // regular cards (product owner, 2027-01-02)
+        public int PotionCardPacks = 1;
+        public int PotionGildedCards = 1;
+        public int RealmCardPacks = 1;
+        public int RealmAncientCards = 1;
     }
 
     [Serializable]

@@ -136,6 +136,7 @@ public partial class BingoPrototype : MonoBehaviour
     private PrototypeMultiplayerRuntime prototypeMultiplayerRuntime;
     private PrototypeMultiplayerPresentationState prototypeMultiplayerPresentationState;
     private RewardPreview pendingRewardPreview;
+    private string heldRoundProgress = "";
     private BingoRoundEndDecision activePrototypeRoundEndDecision;
     private bool prototypeRoundEndPublished;
 
@@ -318,7 +319,7 @@ public partial class BingoPrototype : MonoBehaviour
         EnsureUiHost();
         BuildWorldMapUi();
         prototypeStateLoaded = true;
-        ShowWaitingLevelUpsOnWorldMap();
+        ShowRecoveredPrizesThenLevelUps();
     }
 
     private async Task InitializeInfrastructureAsync()
@@ -720,6 +721,8 @@ public partial class BingoPrototype : MonoBehaviour
             return;
         }
 
+        inventory.CollectUnclaimedRound(); // normally nothing: Collect already took it
+        heldRoundProgress = "0|0|False"; // nothing won yet
         inventory.ContributeRoomJackpotFromEntry(selectedCardCount, manaBetPerCard);
         MarkPreviousRealmRestoredClosedAfterRoundStart();
         pendingRewardPreview = null;

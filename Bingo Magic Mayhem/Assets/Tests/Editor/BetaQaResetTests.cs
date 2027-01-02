@@ -75,7 +75,8 @@ public sealed class BetaQaResetTests
 
         Assert.IsTrue(inventory.TryRestoreActiveRoom());
 
-        Assert.AreEqual(1, inventory.LastAwardedAlbumCards.Count);
+        Assert.AreEqual(6, inventory.LastAwardedAlbumCards.Count, "a 5-card pack and a gilded card");
+        Assert.AreEqual("Gilded", inventory.LastAwardedAlbumCards[5].RarityLabel);
     }
 
     [Test]
@@ -89,13 +90,12 @@ public sealed class BetaQaResetTests
 
         inventory.DevFillActiveRoomIngredients();
         Assert.AreEqual("Potion Ready", inventory.GetRestoreStatusText());
-        Assert.AreEqual("+250 Mana", inventory.GetRestoreRewardText());
+        Assert.AreEqual("+250 Mana\n+1 Card Pack (5)\n+1 Gilded Card", inventory.GetRestoreRewardText());
         int mana = inventory.Mana;
-        int cards = inventory.GetInventoryRewardCount("Regular Card");
         Assert.IsTrue(inventory.TryBrewActiveRoomAgain());
 
         Assert.AreEqual(mana + 250, inventory.Mana);
-        Assert.AreEqual(cards, inventory.GetInventoryRewardCount("Regular Card"), "no card pack");
+        Assert.AreEqual(6, inventory.LastAwardedAlbumCards.Count, "a card pack and a gilded card every time");
         Assert.IsTrue(inventory.IsRoomRestored(RealmContentCatalog.ActivePrototypeRoom));
         Assert.IsFalse(inventory.CanBrewActiveRoomAgain(), "one set makes one potion");
 
@@ -103,6 +103,36 @@ public sealed class BetaQaResetTests
         reloaded.Load();
         Assert.AreEqual(mana + 250, reloaded.Mana);
         Assert.IsFalse(reloaded.CanBrewActiveRoomAgain());
+    }
+
+    [Test]
+    public void FinishingARealmAddsACardPackAndAnAncientCardOnce()
+    {
+        for (int room = 0; room < 4; room++)
+        {
+            RealmContentCatalog.SetActivePrototypeRoom(0, room);
+            inventory.RefreshActiveRoomState();
+            inventory.DevFillActiveRoomIngredients();
+            Assert.IsTrue(inventory.TryRestoreActiveRoom());
+            Assert.AreEqual(room == 3 ? 12 : 6, inventory.LastAwardedAlbumCards.Count);
+        }
+
+        Assert.AreEqual("Ancient", inventory.LastAwardedAlbumCards[11].RarityLabel);
+        inventory.DevFillActiveRoomIngredients();
+        Assert.IsTrue(inventory.TryBrewActiveRoomAgain());
+        Assert.AreEqual(6, inventory.LastAwardedAlbumCards.Count, "a realm is only finished once");
+        RealmContentCatalog.SetActivePrototypeRoom(0, 0);
+    }
+
+    [Test]
+    public void TheDailyBonusCardDayGivesAWholePack()
+    {
+        for (int day = 1; day <= 5; day++)
+        {
+            inventory.ClaimDailyBonus();
+            Assert.AreEqual(day == 5 ? 5 : 0, inventory.LastAwardedAlbumCards.Count);
+            inventory.DevAdvanceDailyBonusDay();
+        }
     }
 
     // Prototype Settings "Unlock Next Realm" used to restore only the last room, which never completed the realm.

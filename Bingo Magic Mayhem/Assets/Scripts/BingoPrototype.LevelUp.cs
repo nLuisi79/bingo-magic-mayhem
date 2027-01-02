@@ -21,6 +21,40 @@ public partial class BingoPrototype
         ShowLevelUpCelebration(inventory.GetWaitingPrize(), () => ShowWaitingLevelUps(onDone));
     }
 
+    // The last session closed before its prizes were collected: show what was added, turn over any cards, then carry on.
+    private void ShowRecoveredPrizesThenLevelUps()
+    {
+        string prizes = inventory.RecoveredPrizesText;
+        if (prizes.Length == 0)
+        {
+            ShowWaitingLevelUpsOnWorldMap();
+            return;
+        }
+
+        inventory.ClearRecoveredPrizes();
+        GameObject modal = CreateAnchoredPanel(contentRoot, "RecoveredPrizesModal", new Color(0.05f, 0.02f, 0.12f, 0.985f), 12000f, 12000f, 0f, 0f);
+        modal.transform.SetAsLastSibling();
+        CreateAnchoredText(modal.transform, "YOUR PRIZES ARE SAFE", 54, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 1200f, 74f, 0f, 250f);
+        CreateAnchoredText(modal.transform, "The game closed before you could collect these, so we added them for you.", 24, FontStyle.Bold, Color.white, 1200f, 40f, 0f, 180f);
+        CreateAnchoredText(modal.transform, prizes, 34, FontStyle.Bold, new Color(0.7f, 0.95f, 0.75f), 1000f, 240f, 0f, 20f);
+        System.Action finish = () =>
+        {
+            BuildWorldMapUi();
+            ShowWaitingLevelUpsOnWorldMap();
+        };
+        Button next = CreateAnchoredButton(modal.transform, "Continue", 24, 280f, 58f, new Color(0.12f, 0.55f, 0.08f), 0f, -200f);
+        next.onClick.AddListener(() =>
+        {
+            if (inventory.LastAwardedAlbumCards.Count > 0)
+            {
+                ShowPotionCardPack(finish);
+                return;
+            }
+
+            finish();
+        });
+    }
+
     // For a prize left waiting when the game was closed, shown on the world map.
     private void ShowWaitingLevelUpsOnWorldMap()
     {

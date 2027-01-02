@@ -45,10 +45,10 @@ public partial class BingoPrototype
         CreateAnchoredPanel(panel.transform, "LibraryTotals", new Color(0.14f, 0.07f, 0.18f), 1000, 76, 0f, 186f);
         CreateLibraryStat(panel.transform, "Grimoire Cards", $"{albumOwnedCards}/{CardAlbumCatalog.TotalCards}", -310f, 186f);
         CreateLibraryStat(panel.transform, "Potions", $"{BuildCompletedGrimoireEntryCount()}/{CardAlbumCatalog.GrimoireOneEntries.Count}", -60f, 186f);
-        CreateLibraryStat(panel.transform, "Book of Shadows", inventory.BookOfShadowsPurchased ? $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards}" : "Locked", 210f, 186f);
+        CreateLibraryStat(panel.transform, "Book of Shadows", $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards}", 210f, 186f);
 
         CreateCollectionBookTile(panel.transform, "GRIMOIRE", "Free Album", $"{albumOwnedCards}/{CardAlbumCatalog.TotalCards} cards collected\n{inventory.GetAlbumSeasonSummaryText()}\nFull reward: {CardAlbumCatalog.BuildRewardLine(inventory.WithRankBonus(CardAlbumCatalog.GrimoireOneCompletionReward))}", true, -300f, -38f, BuildGrimoireIndexUi);
-        CreateCollectionBookTile(panel.transform, "BOOK OF SHADOWS", inventory.BookOfShadowsPurchased ? "Purchased" : "Premium Album", inventory.BookOfShadowsPurchased ? $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards} cards collected\n{inventory.GetBookOfShadowsSeasonSummaryText()}\nFull reward: {CardAlbumCatalog.BuildRewardLine(inventory.WithRankBonus(CardAlbumCatalog.BookOfShadowsCompletionReward))}" : "Purchase/access rules can be finalized later.\nPrototype unlocks the active monthly set.\nRegular cards only.", inventory.BookOfShadowsPurchased, 300f, -38f, () =>
+        CreateCollectionBookTile(panel.transform, "BOOK OF SHADOWS", inventory.BookOfShadowsPurchased ? "Purchased" : "Premium Album", inventory.BookOfShadowsPurchased ? $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards} cards collected\n{inventory.GetBookOfShadowsSeasonSummaryText()}\nFull reward: {CardAlbumCatalog.BuildRewardLine(inventory.WithRankBonus(CardAlbumCatalog.BookOfShadowsCompletionReward))}" : $"{bookOfShadowsOwnedCards}/{CardAlbumCatalog.BookOfShadowsTotalCards} cards collected\nEvery card you win is kept.\nUnlock the book to claim its rewards.", inventory.BookOfShadowsPurchased, 300f, -38f, () =>
         {
             if (!inventory.BookOfShadowsPurchased)
             {

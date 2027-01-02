@@ -166,8 +166,9 @@ public partial class BingoPrototype
             RefreshCalledBallDisplays();
         }
 
-        RewardPreview preview = RewardPreview.Build(playerCards, rewards, cellRewards, selectedCardCount, manaBetPerCard, reason, fortuneDoublePrizeActive, placedSigilBonusBingos, inventory.GetBlackoutReservePercent());
+        RewardPreview preview = BuildRoundRewardPreview(reason);
         pendingRewardPreview = preview;
+        HoldRoundPrizes(preview); // exactly what the summary shows, until Collect
         TrackPrototypeAnalytics(
             PrototypeAnalyticsEvents.RoundCompleted,
             PrototypeAnalyticsPayloadFactory.CreateRoundCompletedJson(
@@ -186,6 +187,30 @@ public partial class BingoPrototype
             BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.RoundComplete);
             ShowRewardPreview(preview);
         });
+    }
+
+    private RewardPreview BuildRoundRewardPreview(string reason)
+    {
+        return RewardPreview.Build(playerCards, rewards, cellRewards, selectedCardCount, manaBetPerCard, reason, fortuneDoublePrizeActive, placedSigilBonusBingos, inventory.GetBlackoutReservePercent());
+    }
+
+    // Called after every daub: whatever the round has won so far goes into the save, in case the app closes.
+    private void HoldRoundPrizesSoFar()
+    {
+        string progress = $"{cellRewards.CollectedRewards.Count}|{GetTotalBingos()}|{fortuneDoublePrizeActive}";
+        if (rewardPreviewShown || progress == heldRoundProgress)
+        {
+            return;
+        }
+
+        heldRoundProgress = progress;
+        HoldRoundPrizes(BuildRoundRewardPreview("The game closed early."));
+    }
+
+    private void HoldRoundPrizes(RewardPreview preview)
+    {
+        inventory.HoldRound(preview);
+        WebBridge.FlushIfDirty(force: true); // a browser tab can close at any moment
     }
 
     private void StartFinalBallCountdown(string reason)
@@ -433,7 +458,7 @@ public partial class BingoPrototype
             opensRoom ? $"{RealmContentCatalog.ActivePrototypeRealm.Rooms[nextRoomIndex].Name} is now open!" : string.Empty,
             "POTION RESTORED!",
             restoreMana,
-            true,
+            false,
             BuildRealmMapUi);
     }
 

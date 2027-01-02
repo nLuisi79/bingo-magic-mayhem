@@ -24,7 +24,7 @@
             { "AddScaledMana": false, "Mana": 0, "Crystals": 20, "ItemName": "", "ItemQuantity": 0, "Label": "Crystals" },
             { "AddScaledMana": false, "Mana": 0, "Crystals": 0, "ItemName": "Single Sigil", "ItemQuantity": 1, "Label": "Power-Up" },
             { "AddScaledMana": false, "Mana": 0, "Crystals": 0, "ItemName": "Clairvoyance", "ItemQuantity": 15, "Label": "Timed Boost" },
-            { "AddScaledMana": false, "Mana": 0, "Crystals": 0, "ItemName": "Regular Card", "ItemQuantity": 1, "Label": "Card" },
+            { "AddScaledMana": false, "Mana": 0, "Crystals": 0, "ItemName": "Card Pack", "ItemQuantity": 1, "Label": "Card Pack" },
             { "AddScaledMana": false, "Mana": 0, "Crystals": 0, "ItemName": "Pandora Sigil", "ItemQuantity": 1, "Label": "Curiosity" },
             { "AddScaledMana": true, "Mana": 250, "Crystals": 25, "ItemName": "Pandora Sigil", "ItemQuantity": 1, "Label": "Daily Chest" }
         ]
@@ -112,7 +112,12 @@
         "RestoreManaBase": 1000,
         "RestoreManaPerRealm": 1000,
         "RestoreManaPerRoom": 250,
-        "BrewAgainManaFraction": 0.25
+        "BrewAgainManaFraction": 0.25,
+        "CardPackSize": 5,
+        "PotionCardPacks": 1,
+        "PotionGildedCards": 1,
+        "RealmCardPacks": 1,
+        "RealmAncientCards": 1
     },
     "Social": {
         "DailyHelpRequestLimit": 7,

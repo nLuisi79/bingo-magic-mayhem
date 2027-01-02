@@ -165,6 +165,12 @@ public sealed class CellReward
     public int MinimumRoomLevel { get; }
     public float Weight { get; }
 
+    // Null when the catalog no longer has it.
+    public static CellReward Find(string name)
+    {
+        return Catalog.Find(reward => reward.Name == name);
+    }
+
     // Gilded and ancient cards, and the rarer power-ups.
     public bool IsRareFind => Weight <= 5f;
 
