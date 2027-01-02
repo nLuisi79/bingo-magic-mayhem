@@ -3,18 +3,19 @@ using BingoMagicMayhem.Rounds;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Two different power-ups live here:
+// Three different power-ups live here:
 // - Wild Sigil (standard): drops on a square; daubing that square lets the player tap any one open square, untimed.
-// - Telekinetic Sigil (rare): a timed choice of one uncalled number, with an optional paid upgrade that daubs it on every board.
+// - Telekinetic Sigil (rare): a timed choice of one uncalled number, daubed on the board the player taps.
+// - Astral Projection Sigil (purchased packages only): the same timed choice, daubed on every board that has the number.
 // Rules and open questions: Docs/OPEN_DECISIONS.md, Wild Daubs.
 public partial class BingoPrototype
 {
     private const string TelekineticSigilName = PlayerInventoryState.TelekineticSigilName;
+    private const string AstralProjectionSigilName = PlayerInventoryState.AstralProjectionSigilName;
     private const string WildPickHighlightName = "WildPickHighlight";
     private const float WildPickRoundEndSeconds = 4.5f;
 
     private static float WildDaubPickSeconds => EconomyTuning.Current.PowerUps.WildDaubPickSeconds;
-    private static int WildDaubAllBoardsCrystalCost => EconomyTuning.Current.PowerUps.WildDaubAllBoardsCrystalCost;
 
     private bool wildPickActive;
     private bool wildPickAllBoards;
@@ -24,12 +25,15 @@ public partial class BingoPrototype
     private string testerQueuedPowerUp = "";
     private GameObject wildPickBar;
     private Text wildPickText;
-    private Button wildPickAllBoardsButton;
 
-    private void BeginWildPick()
+    private static bool IsTimedPick(string powerUpName) => powerUpName == TelekineticSigilName || powerUpName == AstralProjectionSigilName;
+
+    private bool CanOfferAstralProjection() => selectedCardCount >= 2 && inventory.GetInventoryRewardCount(AstralProjectionSigilName) > 0;
+
+    private void BeginWildPick(bool allBoards)
     {
         wildPickActive = true;
-        wildPickAllBoards = false;
+        wildPickAllBoards = allBoards;
         wildPickSecondsLeft = WildDaubPickSeconds;
         wildPickLastTick = 0;
         ShowPowerUpBurst("PICK A NUMBER");
@@ -85,7 +89,7 @@ public partial class BingoPrototype
         }
     }
 
-    // The player ran out of time: the game picks an open number, so the wild is never lost. Nothing is charged.
+    // The player ran out of time: the game picks an open number, so the sigil is never lost.
     private void ResolveUnusedWildPick()
     {
         if (!wildPickActive)
@@ -102,7 +106,8 @@ public partial class BingoPrototype
         List<Vector3Int> targets = new List<Vector3Int>();
         if (open.Count > 0)
         {
-            targets.Add(open[Random.Range(0, open.Count)]);
+            Vector3Int picked = open[Random.Range(0, open.Count)];
+            targets = FreeDaubRules.GetWildTargets(playerCards, picked.x, picked.y, picked.z, wildPickAllBoards);
         }
 
         FinishWildPick(targets);
@@ -110,26 +115,14 @@ public partial class BingoPrototype
 
     private void ChooseWildDaub(int cardIndex, int row, int column)
     {
-        List<Vector3Int> targets = FreeDaubRules.GetWildTargets(playerCards, cardIndex, row, column, wildPickAllBoards);
-        int cost = FreeDaubRules.GetWildCost(targets.Count, WildDaubAllBoardsCrystalCost);
-        if (!inventory.TrySpendCrystals(cost))
-        {
-            wildPickAllBoards = false;
-            RefreshWildPickDisplay();
-            return;
-        }
-
-        FinishWildPick(targets);
-        if (cost > 0 && statusText != null && !roundEndCoordinator.CountdownActive)
-        {
-            statusText.text += $" Spent {cost} crystals.";
-        }
+        FinishWildPick(FreeDaubRules.GetWildTargets(playerCards, cardIndex, row, column, wildPickAllBoards));
     }
 
     private void FinishWildPick(List<Vector3Int> targets)
     {
+        string powerUpName = wildPickAllBoards ? AstralProjectionSigilName : TelekineticSigilName;
         EndWildPick();
-        ApplyWildMarks(TelekineticSigilName, targets);
+        ApplyWildMarks(powerUpName, targets);
         if (CanAutoReleasePowerUpBank())
         {
             StartCoroutine(UsePowerUpBankAfterDaub());
@@ -169,23 +162,10 @@ public partial class BingoPrototype
         }
     }
 
-    private void ToggleWildAllBoards()
-    {
-        if (!wildPickActive)
-        {
-            return;
-        }
-
-        wildPickAllBoards = !wildPickAllBoards && inventory.Crystals >= WildDaubAllBoardsCrystalCost;
-        RefreshWildPickDisplay();
-    }
-
     private void BuildWildPickBar(Transform parent)
     {
         wildPickBar = CreateAnchoredPanel(parent, "WildPickBar", new Color(0.3f, 0.08f, 0.5f), 1010, 62, 0f, -409f);
-        wildPickText = CreateAnchoredText(wildPickBar.transform, "", 22, FontStyle.Bold, Color.white, 650, 56, -165f, 0f);
-        wildPickAllBoardsButton = CreateAnchoredButton(wildPickBar.transform, "", 18, 310, 50, Color.black, 340f, 0f);
-        wildPickAllBoardsButton.onClick.AddListener(ToggleWildAllBoards);
+        wildPickText = CreateAnchoredText(wildPickBar.transform, "", 22, FontStyle.Bold, Color.white, 970, 56, 0f, 0f);
         RefreshWildPickDisplay();
     }
 
@@ -208,21 +188,10 @@ public partial class BingoPrototype
             return;
         }
 
-        int cost = WildDaubAllBoardsCrystalCost;
-        bool canAfford = inventory.Crystals >= cost;
         int seconds = Mathf.Max(0, Mathf.CeilToInt(wildPickSecondsLeft));
         wildPickText.text = wildPickAllBoards
-            ? $"TELEKINETIC  {seconds}s   Tap a number. Pink ones are on 2+ boards."
+            ? $"ASTRAL PROJECTION  {seconds}s   Tap a number to daub it on every board. Purple ones are on 2+ boards."
             : $"TELEKINETIC  {seconds}s   Tap any glowing number to daub it free.";
-
-        wildPickAllBoardsButton.gameObject.SetActive(selectedCardCount > 1);
-        wildPickAllBoardsButton.interactable = canAfford;
-        wildPickAllBoardsButton.GetComponentInChildren<Text>().text = wildPickAllBoards
-            ? $"ALL BOARDS ON: {cost} crystals"
-            : canAfford ? $"All boards: {cost} crystals" : $"All boards: need {cost} crystals";
-        wildPickAllBoardsButton.GetComponent<Image>().color = wildPickAllBoards
-            ? new Color(0.78f, 0.14f, 0.58f)
-            : new Color(0.08f, 0.42f, 0.62f);
     }
 
     private void RefreshWildPickHighlights()
@@ -250,7 +219,7 @@ public partial class BingoPrototype
                     bool reachesMoreBoards = wildPickAllBoards
                         && FreeDaubRules.GetWildTargets(playerCards, cardIndex, row, column, true).Count > 1;
                     ShowWildPickHighlight(button.transform, reachesMoreBoards
-                        ? new Color(0.95f, 0.2f, 0.75f, 0.55f)
+                        ? new Color(0.5f, 0.22f, 1f, 0.6f)
                         : new Color(0.35f, 0.75f, 1f, 0.6f));
                 }
             }

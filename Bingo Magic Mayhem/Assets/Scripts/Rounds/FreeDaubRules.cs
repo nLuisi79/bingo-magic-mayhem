@@ -20,7 +20,7 @@ namespace BingoMagicMayhem.Rounds
         }
 
         // The squares a wild daub marks, as (card, row, column): the chosen one, plus the same number on every
-        // other board when the player upgraded the wild to all boards.
+        // other board for an Astral Projection Sigil.
         public static List<Vector3Int> GetWildTargets(PlayerCardSet cards, int cardIndex, int row, int column, bool allBoards)
         {
             List<Vector3Int> targets = new List<Vector3Int> { new Vector3Int(cardIndex, row, column) };
@@ -46,12 +46,6 @@ namespace BingoMagicMayhem.Rounds
             }
 
             return targets;
-        }
-
-        // The upgrade is only charged when it does more than the free wild would.
-        public static int GetWildCost(int targetCount, int allBoardsCost)
-        {
-            return targetCount > 1 ? allBoardsCost : 0;
         }
     }
 }

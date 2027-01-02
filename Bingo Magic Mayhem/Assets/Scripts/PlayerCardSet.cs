@@ -210,6 +210,41 @@ public sealed class PlayerCardSet
         targetMarks[2, 2] = true;
     }
 
+    // True when daubing this square would finish a line, or the whole card in a Blackout room. Whether its number has been
+    // called makes no difference, so it never gives away a call. A card that already has its jackpot has nothing left to win.
+    public bool IsLastSquareBeforeBingo(int cardIndex, int row, int column, bool blackout)
+    {
+        if (cardIndex < 0 || cardIndex >= Marks.Count || IsMarked(cardIndex, row, column)
+            || GetBingoCount(cardIndex) >= BingoRoomRules.JackpotBingosPerCard)
+        {
+            return false;
+        }
+
+        if (blackout)
+        {
+            return CountMarkedPlayable(cardIndex) == BingoRoomRules.BlackoutPlayableSquares - 1;
+        }
+
+        const int size = BingoRoomRules.BoardSize;
+        bool[,] marks = Marks[cardIndex];
+        int rowMarks = 0;
+        int columnMarks = 0;
+        int downMarks = 0;
+        int upMarks = 0;
+        for (int step = 0; step < size; step++)
+        {
+            rowMarks += marks[row, step] ? 1 : 0;
+            columnMarks += marks[step, column] ? 1 : 0;
+            downMarks += marks[step, step] ? 1 : 0;
+            upMarks += marks[step, size - 1 - step] ? 1 : 0;
+        }
+
+        return rowMarks == size - 1
+            || columnMarks == size - 1
+            || (row == column && downMarks == size - 1)
+            || (row + column == size - 1 && upMarks == size - 1);
+    }
+
     // Each finished line on the card (x = row, y = column): rows, then columns, then the two diagonals.
     public List<List<Vector2Int>> GetCompletedLines(int cardIndex)
     {

@@ -8,7 +8,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The timed wild pick and its paid all-boards upgrade. Rules: Docs/OPEN_DECISIONS.md, Wild Daubs.
+// The timed picks: Telekinetic Sigil (one board) and Astral Projection Sigil (every board). Rules: Docs/OPEN_DECISIONS.md, Wild Daubs.
 public sealed class WildDaubTests
 {
     private string root;
@@ -67,7 +67,7 @@ public sealed class WildDaubTests
     public void ARegularWildDaubsOneBoardForFree()
     {
         int crystals = inventory.Crystals;
-        Call("BeginWildPick");
+        Call("BeginWildPick", false);
         Assert.IsTrue(Field<GameObject>("wildPickBar").activeSelf);
 
         Call("DaubVisibleCardCell", 0, 0, 0);
@@ -80,46 +80,61 @@ public sealed class WildDaubTests
     }
 
     [Test]
-    public void TheUpgradeDaubsEveryBoardWithThatNumberAndChargesOnce()
+    public void AstralProjectionDaubsEveryBoardWithThatNumber()
     {
         int crystals = inventory.Crystals;
-        Call("BeginWildPick");
-        Call("ToggleWildAllBoards");
-        Assert.AreEqual(crystals, inventory.Crystals, "turning it on costs nothing yet");
-
+        Call("ApplyPowerUpEffect", PlayerInventoryState.AstralProjectionSigilName);
         Call("DaubVisibleCardCell", 0, 0, 0);
 
         Assert.IsTrue(cards.IsMarked(0, 0, 0));
         Assert.IsTrue(cards.IsMarked(1, 3, 0));
-        Assert.AreEqual(crystals - EconomyTuning.Current.PowerUps.WildDaubAllBoardsCrystalCost, inventory.Crystals);
-    }
-
-    [Test]
-    public void TheUpgradeIsFreeWhenTheNumberIsOnOneBoard()
-    {
-        int crystals = inventory.Crystals;
-        Call("BeginWildPick");
-        Call("ToggleWildAllBoards");
-        Call("DaubVisibleCardCell", 2, 0, 0);
-
-        Assert.IsTrue(cards.IsMarked(2, 0, 0));
         Assert.AreEqual(crystals, inventory.Crystals);
+        Assert.IsFalse(Field<bool>("wildPickActive"));
     }
 
     [Test]
-    public void TheUpgradeNeedsEnoughCrystals()
+    public void AstralProjectionNeverComesFromPlayOrCrystals()
     {
-        Assert.IsTrue(inventory.TrySpendCrystals(inventory.Crystals));
-        Call("BeginWildPick");
-        Call("ToggleWildAllBoards");
-        Assert.IsFalse(Field<bool>("wildPickAllBoards"));
+        string astral = PlayerInventoryState.AstralProjectionSigilName;
+        foreach (var powerUp in PlayerInventoryState.GameplayPowerUps)
+        {
+            Assert.AreNotEqual(astral, powerUp.Name, "this list feeds the bank, Pandora and bundles");
+        }
+
+        Assert.IsNull(CellReward.Find(astral), "not a prize square");
+
+        int crystals = inventory.Crystals;
+        Set("selectedCardCount", 4);
+        Set("bankPowerUpName", astral);
+        Set("bankPowerUpCharge", 4);
+        Call("UsePowerUpBank");
+        Assert.AreEqual(crystals, inventory.Crystals, "no stock, so nothing is bought");
+        Assert.IsFalse(Field<bool>("wildPickActive"));
+        Assert.AreNotEqual(astral, Field<string>("bankPowerUpName"));
+    }
+
+    [Test]
+    public void AnOwnedAstralProjectionTakesATurnInTheBankWithTwoOrMoreCards()
+    {
+        string astral = PlayerInventoryState.AstralProjectionSigilName;
+        Set("selectedCardCount", 4);
+        Call("RefillBankPowerUpBag");
+        CollectionAssert.DoesNotContain(Field<List<string>>("bankPowerUpBag"), astral, "none owned");
+
+        inventory.AddInventoryReward(astral, 1);
+        Call("RefillBankPowerUpBag");
+        CollectionAssert.Contains(Field<List<string>>("bankPowerUpBag"), astral);
+
+        Set("selectedCardCount", 1);
+        Call("RefillBankPowerUpBag");
+        CollectionAssert.DoesNotContain(Field<List<string>>("bankPowerUpBag"), astral);
     }
 
     [Test]
     public void ACalledNumberIsANormalDaubAndKeepsTheWild()
     {
         Assert.IsTrue(round.RegisterAuthoritativeCall(1, 0f));
-        Call("BeginWildPick");
+        Call("BeginWildPick", false);
         Call("DaubVisibleCardCell", 0, 0, 0);
 
         Assert.IsTrue(cards.IsMarked(0, 0, 0));
@@ -132,8 +147,7 @@ public sealed class WildDaubTests
         Assert.IsTrue(round.RegisterAuthoritativeCall(1, 0f));
         int crystals = inventory.Crystals;
         int marked = CountMarked();
-        Call("BeginWildPick");
-        Call("ToggleWildAllBoards");
+        Call("BeginWildPick", false);
         Call("TickWildPick", 1f);
         Assert.AreEqual(marked, CountMarked(), "there is still time");
 
@@ -150,7 +164,7 @@ public sealed class WildDaubTests
     public void AChosenSquareStillTriggersItsSigil()
     {
         Field<Dictionary<string, string>>("placedPowerUpSigils")["0:0:0"] = "Fortune Sigil";
-        Call("BeginWildPick");
+        Call("BeginWildPick", false);
         Call("DaubVisibleCardCell", 0, 0, 0);
 
         Assert.IsTrue(Field<bool>("fortuneDoublePrizeActive"));
@@ -161,7 +175,7 @@ public sealed class WildDaubTests
     public void OnlyNumbersThePlayerMayChooseGlow()
     {
         Assert.IsTrue(round.RegisterAuthoritativeCall(1, 0f));
-        Call("BeginWildPick");
+        Call("BeginWildPick", false);
         Dictionary<string, Button> cells = Field<Dictionary<string, Button>>("visibleCardCells");
         Assert.IsNull(cells["0:0:0"].transform.Find("WildPickHighlight"), "called");
         Assert.IsNull(cells["0:2:2"].transform.Find("WildPickHighlight"), "free space");
@@ -209,7 +223,7 @@ public sealed class WildDaubTests
     public void ThePickIsUsedBeforeAWaitingWildSigil()
     {
         Set("wildSigilTapsReady", 1);
-        Call("BeginWildPick");
+        Call("BeginWildPick", false);
         Call("DaubVisibleCardCell", 2, 0, 0);
         Assert.IsFalse(Field<bool>("wildPickActive"));
         Assert.AreEqual(1, Field<int>("wildSigilTapsReady"));

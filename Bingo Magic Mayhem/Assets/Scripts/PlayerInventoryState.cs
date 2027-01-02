@@ -32,6 +32,10 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     public static int GameplayPowerUpCrystalCost => EconomyTuning.Current.PowerUps.CrystalCost;
     // The rare timed pick. Unlike the standard sigils it is never in the normal bank, Pandora or bundle pools.
     public const string TelekineticSigilName = "Telekinetic Sigil";
+    // LOCKED (product owner, 2027-01-02): only comes from purchased packages. It is left out of the list below on purpose,
+    // so no bank offer, crystal purchase, prize square, Pandora or bundle can ever give one.
+    // TODO(product): the name is a first idea, and the packages that hold it do not exist yet (Docs/OPEN_DECISIONS.md).
+    public const string AstralProjectionSigilName = "Astral Projection Sigil";
     public static readonly GameplayPowerUpTuning[] GameplayPowerUps =
     {
         new GameplayPowerUpTuning("Single Sigil", 1, 0, 1, 16, true),
@@ -1272,6 +1276,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             + $"Fortune Sigil: {GetInventoryRewardCount("Fortune Sigil")}\n"
             + $"Wild Sigil: {GetInventoryRewardCount("Wild Sigil")}\n"
             + $"{TelekineticSigilName}: {GetInventoryRewardCount(TelekineticSigilName)}\n"
+            + $"{AstralProjectionSigilName}: {GetInventoryRewardCount(AstralProjectionSigilName)}\n"
             + $"Presto Sigil: {GetInventoryRewardCount("Presto Sigil")}";
     }
 
@@ -1586,7 +1591,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
         int cardCount = GetCellRewardCount("Regular Card") + GetCellRewardCount("Gilded Card") + GetCellRewardCount("Ancient Card");
         int powerUpCount = GetCellRewardCount("Single Sigil") + GetCellRewardCount("Multi Sigil") + GetCellRewardCount("Arcane Spark")
-            + GetCellRewardCount("Fortune Sigil") + GetCellRewardCount("Wild Sigil") + GetCellRewardCount(TelekineticSigilName) + GetCellRewardCount("Presto Sigil") + GetCellRewardCount("Pandora Sigil");
+            + GetCellRewardCount("Fortune Sigil") + GetCellRewardCount("Wild Sigil") + GetCellRewardCount(TelekineticSigilName) + GetCellRewardCount(AstralProjectionSigilName) + GetCellRewardCount("Presto Sigil") + GetCellRewardCount("Pandora Sigil");
         return $"Cards {cardCount}\nPandora {GetCellRewardCount("Pandora Sigil")}\nPower-Ups {powerUpCount}";
     }
 
@@ -2163,6 +2168,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             + GetCellRewardCount("Fortune Sigil")
             + GetCellRewardCount("Wild Sigil")
             + GetCellRewardCount(TelekineticSigilName)
+            + GetCellRewardCount(AstralProjectionSigilName)
             + GetCellRewardCount("Presto Sigil");
     }
 

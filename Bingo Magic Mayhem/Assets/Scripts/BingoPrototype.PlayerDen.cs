@@ -666,6 +666,7 @@ public partial class BingoPrototype
             + inventory.GetInventoryRewardCount("Fortune Sigil")
             + inventory.GetInventoryRewardCount("Wild Sigil")
             + inventory.GetInventoryRewardCount(TelekineticSigilName)
+            + inventory.GetInventoryRewardCount(AstralProjectionSigilName)
             + inventory.GetInventoryRewardCount("Presto Sigil");
         int totalCards = inventory.GetInventoryRewardCount("Regular Card")
             + inventory.GetInventoryRewardCount("Gilded Card")
@@ -704,6 +705,7 @@ public partial class BingoPrototype
         CreateCabinetInventoryRow(panel.transform, "Fortune Sigil", "Doubles active card winnings", inventory.GetInventoryRewardCount("Fortune Sigil"), 254f, 58f);
         CreateCabinetInventoryRow(panel.transform, "Wild Sigil", "Daub it, then tap any open square", inventory.GetInventoryRewardCount("Wild Sigil"), -118f, -2f);
         CreateCabinetInventoryRow(panel.transform, TelekineticSigilName, "Rare: pick any number, against the clock", inventory.GetInventoryRewardCount(TelekineticSigilName), -118f, -62f);
+        CreateCabinetInventoryRow(panel.transform, AstralProjectionSigilName, "Pick a number on every board", inventory.GetInventoryRewardCount(AstralProjectionSigilName), 254f, -62f);
         CreateCabinetInventoryRow(panel.transform, "Presto Sigil", "Turns its daub into an extra bingo", inventory.GetInventoryRewardCount("Presto Sigil"), 254f, -2f);
 
         CreateCabinetSection(panel.transform, "Curiosities", -398f, -196f, 320, 164, new Color(0.17f, 0.08f, 0.07f));

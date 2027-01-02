@@ -129,7 +129,6 @@
         "CrystalCost": 10,
         "WildDaubOfferChance": 0.06666667,
         "WildDaubPickSeconds": 8.0,
-        "WildDaubAllBoardsCrystalCost": 25,
         "ClairvoyanceActivationMinutes": 15
     },
     "PlayerLevels": {

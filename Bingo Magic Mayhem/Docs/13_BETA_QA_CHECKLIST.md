@@ -65,6 +65,8 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - Start a standard round.
 - Confirm daubs, bingos, reward preview, and round completion still function.
 - Confirm final called ball countdown remains visible.
+- From Beta QA Resets, queue the Astral Projection Sigil and play 2+ cards. Numbers on more than one board glow purple. Confirm the chosen number is daubed on every board that has it and no crystals are spent.
+- Confirm a square turns see-through red when it is the last one needed for a bingo, and clears once the line is finished.
 - After the countdown, confirm the cards that landed bingos are labelled, their lines light up one at a time, the other cards are dimmed, and See My Rewards opens the round summary. With no bingos the summary opens straight away.
 - Confirm gameplay does not expose Den and Map buttons together in contradiction of the locked navigation model.
 

@@ -738,7 +738,13 @@ public partial class BingoPrototype
             return "Rank up shown on the world map.";
         });
 
-        Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), 0f, -252f);
+        AddBetaQaButton(panel.transform, "Next Power-Up: Astral Projection Sigil", 180f, -252f, returnToMap, () =>
+        {
+            QueuePowerUpForTesting(AstralProjectionSigilName);
+            return "Astral Projection Sigil is next in the bank. Play 2+ cards and daub.";
+        });
+
+        Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 20, 230, 46, new Color(0.35f, 0.12f, 0.62f), -180f, -252f);
         back.onClick.AddListener(() => BuildDevSettingsUi(returnToMap, devSettingsReturnToDen));
     }
 

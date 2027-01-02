@@ -44,6 +44,7 @@ These decisions should not be contradicted without explicit user approval.
 - Standard rounds do not end after the first bingo.
 - Standard rounds do not end just because a jackpot state is reached.
 - Rounds can end from room bingo pool exhaustion, ball limit, room objective, or all active human cards reaching max reward state.
+- A square that is the last one needed for a bingo is tinted see-through red, whether or not its number has been called (product owner, 2027-01-02). In Blackout rooms only the last open square of the card is tinted.
 - A bingo/blackout should not be credited until the needed square has actually been daubed.
 - Final called ball should include a visible countdown so the user has a chance to daub it.
 
@@ -91,6 +92,7 @@ These decisions should not be contradicted without explicit user approval.
 - Fortune Sigil: drops and must be daubed; applies x2 winnings to active cards.
 - Wild Sigil: standard; drops and must be daubed; the player then taps any one open square.
 - Telekinetic Sigil: rare; a timed pick of any uncalled number. The draft rules are in OPEN_DECISIONS.md, Wild Daubs.
+- Astral Projection Sigil (working name): the same timed pick, daubed on every board that has the number. It is its own sigil, not an upgrade, and only comes from purchased packages (product owner, 2027-01-02).
 - Presto Sigil: drops and must be daubed; counts that cell as an extra bingo without changing other squares.
 - Pandora Sigil is the only chest-style gameplay sigil.
 - Board-earned Pandora Sigil goes to inventory for later.

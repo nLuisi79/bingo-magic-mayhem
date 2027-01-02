@@ -26,6 +26,14 @@ public partial class BingoPrototype
         statusText.text = string.Empty; // it lists the rewards, which come next
         GameAudio.Play(GameSound.Bingo);
 
+        foreach (Button cell in visibleCardCells.Values)
+        {
+            if (cell != null)
+            {
+                RefreshNearBingoTint(cell.transform, false); // the round is over, so only finished bingos matter now
+            }
+        }
+
         List<GameObject> cardOverlays = new List<GameObject>();
         int totalBingos = 0;
         foreach (KeyValuePair<int, Text> entry in visibleCardBingoTexts)

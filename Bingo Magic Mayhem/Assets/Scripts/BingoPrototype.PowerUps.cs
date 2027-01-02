@@ -135,7 +135,8 @@ public partial class BingoPrototype
 
         string next = bankPowerUpBag[0];
         bankPowerUpBag.RemoveAt(0);
-        return next;
+        // The bag can outlast a round, so check again: this one is never offered for crystals.
+        return next == AstralProjectionSigilName && !CanOfferAstralProjection() ? DrawNextBankPowerUp() : next;
     }
 
     private void RefillBankPowerUpBag()
@@ -145,6 +146,11 @@ public partial class BingoPrototype
         if (selectedCardCount >= 2 && Random.value < WildDaubBankOfferChance)
         {
             eligible.Add(TelekineticSigilName);
+        }
+
+        if (CanOfferAstralProjection())
+        {
+            eligible.Add(AstralProjectionSigilName); // owned ones take a turn in the bank like any other sigil
         }
 
         while (eligible.Count > 0)
@@ -201,7 +207,7 @@ public partial class BingoPrototype
         return inventory.AutoDropPowerUps
             && IsPowerUpBankReady()
             && !string.IsNullOrEmpty(bankPowerUpName)
-            && !(wildPickActive && bankPowerUpName == TelekineticSigilName)
+            && !(wildPickActive && IsTimedPick(bankPowerUpName))
             && inventory.GetInventoryRewardCount(bankPowerUpName) > 0;
     }
 
@@ -228,7 +234,7 @@ public partial class BingoPrototype
         }
 
         string powerUpName = bankPowerUpName;
-        if (wildPickActive && powerUpName == TelekineticSigilName)
+        if (wildPickActive && IsTimedPick(powerUpName))
         {
             SetGameplayPowerUpEventText("Finish this pick first");
             return;
@@ -243,6 +249,11 @@ public partial class BingoPrototype
                 RefreshPowerUpDisplays();
                 return;
             }
+        }
+        else if (powerUpName == AstralProjectionSigilName)
+        {
+            SelectNextBankPowerUp("Next power-up charging"); // only from purchased packages, never for crystals
+            return;
         }
         else if (!inventory.TrySpendCrystals(PlayerInventoryState.GameplayPowerUpCrystalCost))
         {
@@ -303,9 +314,9 @@ public partial class BingoPrototype
             return true;
         }
 
-        if (powerUpName == TelekineticSigilName)
+        if (IsTimedPick(powerUpName))
         {
-            BeginWildPick();
+            BeginWildPick(powerUpName == AstralProjectionSigilName);
             return true;
         }
 
@@ -783,6 +794,7 @@ public partial class BingoPrototype
         if (powerUpName == "Fortune Sigil") return "x2";
         if (powerUpName == "Wild Sigil") return "WILD";
         if (powerUpName == TelekineticSigilName) return "TELE";
+        if (powerUpName == AstralProjectionSigilName) return "ASTRAL";
         if (powerUpName == "Presto Sigil") return "BINGO";
         if (powerUpName == "Pandora Sigil") return "BOX";
         return "PU";
@@ -796,6 +808,7 @@ public partial class BingoPrototype
         if (powerUpName == "Fortune Sigil") return "x2";
         if (powerUpName == "Wild Sigil") return "W";
         if (powerUpName == TelekineticSigilName) return "TK";
+        if (powerUpName == AstralProjectionSigilName) return "AP";
         if (powerUpName == "Presto Sigil") return "P";
         if (powerUpName == "Pandora Sigil") return "BX";
         return "PU";
@@ -827,6 +840,7 @@ public partial class BingoPrototype
         if (powerUpName == "Fortune Sigil") return "Fortune";
         if (powerUpName == "Wild Sigil") return "Wild";
         if (powerUpName == TelekineticSigilName) return "Telekinetic";
+        if (powerUpName == AstralProjectionSigilName) return "Astral";
         if (powerUpName == "Presto Sigil") return "Presto";
         if (powerUpName == "Pandora Sigil") return "Pandora";
         return powerUpName;

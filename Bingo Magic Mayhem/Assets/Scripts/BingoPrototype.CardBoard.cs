@@ -226,6 +226,7 @@ public partial class BingoPrototype
             CreatePlacedPowerUpBadge(cellObject.transform, GetPowerUpCellInitials(placedPowerUpName), boardCellSize);
         }
 
+        RefreshNearBingoTint(cellObject.transform, playerCards.IsLastSquareBeforeBingo(cardIndex, row, column, IsBlackoutRoom()));
         visibleCardCells[visibleKey] = button;
     }
 
@@ -353,6 +354,34 @@ public partial class BingoPrototype
         image.preserveAspect = true;
         image.raycastTarget = false;
         mark.transform.SetAsFirstSibling();
+    }
+
+    // See-through red on a square that is the last one needed for a bingo. It sits behind the number and the prize badge.
+    private static void RefreshNearBingoTint(Transform cellTransform, bool show)
+    {
+        Transform existing = cellTransform.Find("NearBingoTint");
+        if (existing != null)
+        {
+            existing.gameObject.SetActive(show);
+            return;
+        }
+
+        if (!show)
+        {
+            return;
+        }
+
+        GameObject tint = new GameObject("NearBingoTint");
+        tint.transform.SetParent(cellTransform, false);
+        RectTransform rect = tint.AddComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        Image image = tint.AddComponent<Image>();
+        image.color = new Color(0.95f, 0.06f, 0.1f, 0.72f);
+        image.raycastTarget = false;
+        tint.transform.SetAsFirstSibling();
     }
 
     private string GetVisibleCellLabelText(int cardIndex, int row, int column, int value, bool isMarked)

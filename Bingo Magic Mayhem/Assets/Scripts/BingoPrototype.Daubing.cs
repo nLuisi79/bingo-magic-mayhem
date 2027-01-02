@@ -482,6 +482,7 @@ public partial class BingoPrototype
                 }
 
                 RefreshDaubMark(button.transform, isMarked);
+                RefreshNearBingoTint(button.transform, playerCards.IsLastSquareBeforeBingo(cardIndex, row, column, IsBlackoutRoom()));
             }
         }
     }
