@@ -163,8 +163,9 @@ public partial class BingoPrototype
         if (!powerUps.ClairvoyanceActive && HasMissedDaubs())
         {
             allCalledVisible = true;
-            RefreshCalledBallDisplays();
         }
+
+        RefreshCalledBallDisplays(); // always, or an open list keeps numbers that were daubed in the last seconds
 
         RewardPreview preview = BuildRoundRewardPreview(reason);
         pendingRewardPreview = preview;
@@ -369,7 +370,7 @@ public partial class BingoPrototype
         }
 
         int baseMaxCalls = roomRules.GetMaxBallCalls(selectedCardCount, GetActiveProgression().GetPrizeBet(manaBetPerCard)); // rank never adds balls
-        return Mathf.Max(24, baseMaxCalls - GetPowerUpAssistedCallPenalty());
+        return Mathf.Max(EconomyTuning.Current.StandardRounds.MinCalls, baseMaxCalls - GetPowerUpAssistedCallPenalty());
     }
 
     private int GetPowerUpAssistedCallPenalty()
@@ -380,7 +381,7 @@ public partial class BingoPrototype
         }
 
         int averageAssistedMarks = Mathf.CeilToInt((float)powerUpAssistedMarks / selectedCardCount);
-        return Mathf.Clamp(averageAssistedMarks * 2, 0, 18);
+        return averageAssistedMarks * EconomyTuning.Current.StandardRounds.FewerCallsPerFreeDaub;
     }
 
     private bool IsStandardCoverageLimitReached()

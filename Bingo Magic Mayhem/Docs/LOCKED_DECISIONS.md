@@ -88,12 +88,12 @@ These decisions should not be contradicted without explicit user approval.
 
 - Single Sigil: one random square on each active card.
 - Multi Sigil: two random squares on each active card.
-- Arcane Spark: drops and must be daubed; later should feel like lightning across active cards.
+- Arcane Spark: drops on one card and must be daubed (one card is a draft, 2027-01-02); later should feel like lightning across active cards.
 - Fortune Sigil: drops and must be daubed; applies x2 winnings to active cards.
 - Wild Sigil: standard; drops and must be daubed; the player then taps any one open square.
 - Telekinetic Sigil: rare; a timed pick of any uncalled number. The draft rules are in OPEN_DECISIONS.md, Wild Daubs.
 - Astral Projection Sigil (working name): the same timed pick, daubed on every board that has the number. It is its own sigil, not an upgrade, and only comes from purchased packages (product owner, 2027-01-02).
-- Presto Sigil: drops and must be daubed; counts that cell as an extra bingo without changing other squares.
+- Presto Sigil: drops on one card and must be daubed (one card is a draft, 2027-01-02); counts that cell as an extra bingo without changing other squares.
 - Pandora Sigil is the only chest-style gameplay sigil.
 - Board-earned Pandora Sigil goes to inventory for later.
 - Inventory-loaded Pandora Sigil opens during gameplay and grants random gameplay power-ups.
@@ -127,6 +127,8 @@ These decisions should not be contradicted without explicit user approval.
 - Standard rooms should mostly have common ingredients, with some uncommon and 1-2 rare/key ingredients.
 - Special rooms should have fewer common ingredients and more uncommon/key ingredients.
 - A card pack is 5 cards (product owner, 2027-01-02). Single cards are only won in games, by daubing their square; every other source gives packs, plus the gilded and ancient cards below.
+- Some rounds end without a bingo, even with 4 cards (product owner, 2027-01-02). The ball counts are drafts in `StandardRounds`.
+- A round never gives an ancient card, and a gilded card from a round is rare (product owner, 2027-01-02). At most one gilded square is placed per round (draft).
 - Every potion made, first restore or Brew Again, gives a card pack and a gilded card. Finishing a whole realm gives a card pack and an ancient card on top, once per realm (product owner, 2027-01-02).
 - A prize that was won never disappears because the app closed, the connection dropped or Collect was not pressed (product owner, 2027-01-02). It is saved as it is won and added at the next launch.
 - Restored rooms keep giving ingredients. Each new full set can be brewed again (Brew Again) for a reward smaller than the first restore; the room stays restored and nothing new unlocks. Approved 2026-12-29.

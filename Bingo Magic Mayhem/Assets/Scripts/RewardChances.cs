@@ -21,7 +21,7 @@ public static class RewardChances
         return Mathf.Min(tuning.MaxSquareChance, progression.CellRewardChance * (1f + bonus));
     }
 
-    // How many times likelier a prize is to be a rare one (gilded and ancient cards, rare power-ups).
+    // How many times likelier a prize is to be a rare one (gilded cards, rare power-ups).
     public static float GetRareFindMultiplier(int cardCount, int manaBetPerCard, RoomProgressionProfile progression)
     {
         EconomyTuning.RewardChanceSettings tuning = EconomyTuning.Current.RewardChances;

@@ -442,6 +442,11 @@ public partial class BingoPrototype
             playerCards.RefreshBingoProgress(cardIndex);
         }
 
+        if (allCalledVisible)
+        {
+            RefreshCalledHistoryPanel(); // a number daubed late is no longer missed
+        }
+
         if (visibleCardBingoTexts.TryGetValue(cardIndex, out Text bingoText))
         {
             bingoText.text = GetCardBingoText(cardIndex);
@@ -781,15 +786,19 @@ public partial class BingoPrototype
             calledNumberText.text = roundFlow.History.Count > 0 ? $"{GetBingoLetter(roundFlow.History[0])}-{roundFlow.History[0]}" : "Starting";
         }
 
+        RefreshCalledHistoryPanel();
+        for (int index = 0; index < callQueueTexts.Count; index++)
+        {
+            callQueueTexts[index].text = GetCallQueueLabel(index);
+        }
+    }
+
+    private void RefreshCalledHistoryPanel()
+    {
         if (calledHistoryText != null)
         {
             calledHistoryText.text = GetCalledHistoryPanelText();
             calledHistoryText.fontSize = GetCalledHistoryPanelFontSize();
-        }
-
-        for (int index = 0; index < callQueueTexts.Count; index++)
-        {
-            callQueueTexts[index].text = GetCallQueueLabel(index);
         }
     }
 
@@ -820,6 +829,11 @@ public partial class BingoPrototype
 
     private bool IsMissedDaubNumber(int number)
     {
+        if (roundFlow.IsActive && roundFlow.History.Count > 0 && roundFlow.History[0] == number)
+        {
+            return false; // just called, so the player still has time
+        }
+
         for (int cardIndex = 0; cardIndex < playerCards.Count; cardIndex++)
         {
             for (int row = 0; row < BoardSize; row++)

@@ -14,7 +14,9 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Whether the rank bonus (2% to 50%) should also boost the Mana Cauldron and level-up prizes. It now boosts Daily Bonus mana, Daily Spin mana and album rewards.
 - Final promotion of `11_RANK_REWARDS_V0.1.md` from working draft to locked rank reward data.
 - Final rank-up chest power-up quantities, Clairvoyance durations, star frequency, cosmetic unlocks, card gift/trade eligibility, rounding rules, and implementation timing.
-- Final jackpot odds by card count and bet size.
+- Final jackpot odds by card count and bet size. Fewer balls made 5/5 cards very rare in standard rooms: a simulation gives about 1 in 1,000 to 3,000 four-card rounds. The product owner still wants a jackpot about every 8 to 10 plays for someone playing 30 to 40 games a day (2027-01-02), so regular rooms need another way to earn spins. Proposed, not approved: a meter filled by bingos, about 7% each, which gives a spin about every 8 to 11 plays with 4 cards. Ideas: a spin for fewer bingos on one card, or a meter like the 4th room's.
+- Final ball counts in standard rooms. Draft (`StandardRounds`): 33 to 36 by card count, up to 2 more by bet, and 3 fewer for each free daub per card, never under 20. Simulated with 4 cards at the lowest bet: no bingo in about 30% of rounds without power-ups and about 15% with them on Auto all round.
+- Where ancient cards come from besides finishing a realm (10 realms in the launch). Each Grimoire potion set has 3 ancient cards, so a 90-day album cannot be finished from realms alone.
 - Final room jackpot pot minimums beyond early rooms.
 - Final jackpot pot contribution rates.
 - Blackout meter name and amounts. Drafts: "Magic Reserve", "Power of Four" and "Total Eclipse" (names in `BlackoutReserve.cs`); a blackout adds 2% with 1 card, 3% with 4 and 5% with 6 (suggested by the product owner; 2% with 2 cards is a guess), 6 blackouts in one game earn 2 spins, and 72 balls are called (`BlackoutReserve` in `economy_tuning.json`). Each 4th room keeps its own meter, because each has its own pot.
@@ -75,7 +77,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Exact unlock rules for special rooms in later realms.
 - How often special rooms appear.
 - Full list of Realm 2+ gameplay types.
-- Whether 6 cards should pay back less. A simulation (no power-ups) puts Bingo mana at about 120% of the entry cost with 6 cards in standard rooms, 91% with 4, 47% with 2 and 28% with 1, so 6-card players rarely run short of mana.
+- Whether 6 cards should pay back less. A simulation at the lowest bet puts Bingo mana at about 37% of the entry cost with 6 cards in standard rooms, 32% with 4, 27% with 2 and 24% with 1 without power-ups, and about 72%, 68%, 61% and 56% with power-ups on Auto all round.
 - Whether album reward mana should also grow with potions. It is fixed today.
 - Whether higher realms increase max bet, room pool, ingredient requirements, XP rewards, or jackpot pot floors.
 - How realm restoration affects cauldron, rewards, and unlocks.

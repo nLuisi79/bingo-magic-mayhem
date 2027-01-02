@@ -40,6 +40,77 @@ public sealed class RewardChancesTests
     }
 
     [Test]
+    public void RoundsNeverHoldAnAncientCardAndRarelyAGildedOne()
+    {
+        const int rounds = 4000;
+        RoomProgressionProfile room = RealmContentCatalog.AllRealms[9].Rooms[2].Progression;
+        var cards = new PlayerCardSet();
+        cards.Generate(6);
+        int roundsWithGilded = 0;
+        for (int round = 0; round < rounds; round++)
+        {
+            var tracker = new CellRewardTracker();
+            tracker.GenerateForCards(cards, 6, room.MaxManaBet, room);
+            int gilded = 0;
+            for (int cell = 0; cell < 6 * 25; cell++)
+            {
+                if (tracker.TryGetReward($"{cell / 25}:{cell / 5 % 5}:{cell % 5}", out CellReward reward))
+                {
+                    Assert.AreNotEqual("Ancient Card", reward.Name);
+                    gilded += reward.Name == "Gilded Card" ? 1 : 0;
+                }
+            }
+
+            Assert.LessOrEqual(gilded, 1, "one round");
+            roundsWithGilded += gilded;
+        }
+
+        Assert.Greater(roundsWithGilded, 0);
+        Assert.Less(roundsWithGilded, rounds / 5, "the best odds in the game, before the square has to be daubed");
+    }
+
+    [TestCase(4, 0.15f, 0.45f)]
+    [TestCase(6, 0.04f, 0.25f)]
+    public void SomeRoundsEndWithoutABingo(int cardCount, float least, float most)
+    {
+        const int rounds = 1500;
+        int calls = new BingoRoomRules().GetMaxBallCalls(cardCount, 25);
+        int without = 0;
+        for (int round = 0; round < rounds; round++)
+        {
+            var cards = new PlayerCardSet();
+            cards.Generate(cardCount);
+            var called = new bool[76];
+            for (int call = 0; call < calls;)
+            {
+                int number = UnityEngine.Random.Range(1, 76);
+                if (!called[number])
+                {
+                    called[number] = true;
+                    call++;
+                }
+            }
+
+            for (int cell = 0; cell < cardCount * 25; cell++)
+            {
+                if (cell % 25 != 12 && called[cards.GetNumber(cell / 25, cell / 5 % 5, cell % 5)])
+                {
+                    cards.Mark(cell / 25, cell / 5 % 5, cell % 5);
+                }
+            }
+
+            for (int card = 0; card < cardCount; card++)
+            {
+                cards.RefreshBingoProgress(card);
+            }
+
+            without += cards.GetTotalBingos() == 0 ? 1 : 0;
+        }
+
+        Assert.That((float)without / rounds, Is.InRange(least, most));
+    }
+
+    [Test]
     public void HigherBetsRaiseScarceIngredientChancesByThePotionMultiplier()
     {
         RoomDefinition room = RealmContentCatalog.AllRealms[1].Rooms[0];

@@ -65,8 +65,11 @@ Use this checklist after each narrow implementation pass to catch routing, claim
 - Start a standard round.
 - Confirm daubs, bingos, reward preview, and round completion still function.
 - Confirm final called ball countdown remains visible.
-- From Beta QA Resets, queue the Astral Projection Sigil and play 2+ cards. Numbers on more than one board glow purple. Confirm the chosen number is daubed on every board that has it and no crystals are spent.
+- Settings > Add Power-Ups lists all nine power-ups, including Telekinetic and Astral Projection. Check +1, +5, Play Next (it is first in the next round) and +1 of Each.
+- From Add Power-Ups or Beta QA Resets, queue the Astral Projection Sigil and play 2+ cards. Numbers on more than one board glow purple. Confirm the chosen number is daubed on every board that has it and no crystals are spent.
 - Confirm a square turns see-through red when it is the last one needed for a bingo, and clears once the line is finished.
+- Open All Called Numbers and daub a number late, including the last ball. It must leave Missed Daubs at once, and the list after the round must only show squares that are still open.
+- Play 10 four-card rounds in a standard room. Expect one or more without a bingo, no ancient card from a round, and at most one gilded card in a round. Arcane Spark and Presto should drop on one card only.
 - After the countdown, confirm the cards that landed bingos are labelled, their lines light up one at a time, the other cards are dimmed, and See My Rewards opens the round summary. With no bingos the summary opens straight away.
 - Confirm gameplay does not expose Den and Map buttons together in contradiction of the locked navigation model.
 

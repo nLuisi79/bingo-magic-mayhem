@@ -15,6 +15,7 @@ public sealed class CellRewardTracker
 
         float squareChance = RewardChances.GetRewardSquareChance(selectedCardCount, manaBetPerCard, progression);
         float rareMultiplier = RewardChances.GetRareFindMultiplier(selectedCardCount, manaBetPerCard, progression);
+        int gildedLeft = EconomyTuning.Current.RewardChances.MaxGildedSquaresPerRound;
         for (int cardIndex = 0; cardIndex < cards.Count; cardIndex++)
         {
             int rewardSlots = GetRewardSlotCount(selectedCardCount);
@@ -26,6 +27,10 @@ public sealed class CellRewardTracker
                 }
 
                 CellReward reward = CellReward.Roll(selectedCardCount, progression.GetPrizeBet(manaBetPerCard), progression.Level, rareMultiplier);
+                if (reward.Name == "Gilded Card" && --gildedLeft < 0)
+                {
+                    reward = CellReward.Find("Crystals");
+                }
                 AddReward(cardIndex, reward, slot);
             }
         }
@@ -136,8 +141,9 @@ public sealed class CellReward
         new CellReward("Multi Sigil", "S+", CellRewardKind.Inventory, 1, 50, 2, 2, 7f),
         new CellReward("Fortune Sigil", "x2", CellRewardKind.Inventory, 1, 75, 2, 2, 5f),
         new CellReward("Arcane Spark", "SPRK", CellRewardKind.Inventory, 1, 100, 3, 3, 4f),
-        new CellReward("Gilded Card", "GILD", CellRewardKind.Inventory, 1, 100, 3, 3, 3f),
-        new CellReward("Ancient Card", "ANCT", CellRewardKind.Inventory, 1, 150, 3, 4, 1.4f),
+        new CellReward("Gilded Card", "GILD", CellRewardKind.Inventory, 1, 100, 3, 3, EconomyTuning.Current.RewardChances.GildedSquareWeight),
+        // LOCKED: a round never gives an ancient card. Weight 0 keeps it only so older unclaimed prizes still load.
+        new CellReward("Ancient Card", "ANCT", CellRewardKind.Inventory, 1, 150, 3, 4, 0f),
         new CellReward("Wild Sigil", "WILD", CellRewardKind.Inventory, 1, 200, 4, 4, 0.55f),
         // TODO(product): draft; same rare odds the Wild Sigil has.
         new CellReward(PlayerInventoryState.TelekineticSigilName, "TELE", CellRewardKind.Inventory, 1, 200, 4, 4, 0.55f),
@@ -171,7 +177,7 @@ public sealed class CellReward
         return Catalog.Find(reward => reward.Name == name);
     }
 
-    // Gilded and ancient cards, and the rarer power-ups.
+    // Gilded cards and the rarer power-ups.
     public bool IsRareFind => Weight <= 5f;
 
     public static CellReward Roll(int selectedCardCount, int manaBetPerCard, int roomLevel, float rareMultiplier)
@@ -213,7 +219,8 @@ public sealed class CellReward
 
     private bool IsEligible(int selectedCardCount, int manaBetPerCard, int roomLevel)
     {
-        return selectedCardCount >= MinimumCards
+        return Weight > 0f
+            && selectedCardCount >= MinimumCards
             && manaBetPerCard >= MinimumBet
             && roomLevel >= MinimumRoomLevel;
     }

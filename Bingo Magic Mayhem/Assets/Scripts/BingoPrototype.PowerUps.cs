@@ -337,9 +337,13 @@ public partial class BingoPrototype
 
     private void PlacePowerUpSigilOnCards(string powerUpName)
     {
+        // Each of these pays its whole prize when daubed, so one copy on every card would pay it up to 6 times.
+        bool oneCardOnly = powerUpName == "Arcane Spark" || powerUpName == "Presto Sigil";
+        int firstCard = oneCardOnly ? Random.Range(0, playerCards.Count) : 0;
         int placedCount = 0;
-        for (int cardIndex = 0; cardIndex < playerCards.Count; cardIndex++)
+        for (int offset = 0; offset < playerCards.Count && !(oneCardOnly && placedCount > 0); offset++)
         {
+            int cardIndex = (firstCard + offset) % playerCards.Count;
             if (!TryGetRandomPowerUpDropCell(cardIndex, out Vector2Int cell))
             {
                 continue;

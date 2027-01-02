@@ -219,6 +219,56 @@ public sealed class WildDaubTests
         Assert.IsFalse(cards.IsMarked(3, 1, 0), "both wilds are spent");
     }
 
+    [TestCase("Arcane Spark")]
+    [TestCase("Presto Sigil")]
+    public void SparkAndPrestoDropOnOneCardOnly(string sigil)
+    {
+        Call("ApplyPowerUpEffect", sigil);
+        Dictionary<string, string> dropped = Field<Dictionary<string, string>>("placedPowerUpSigils");
+        Assert.AreEqual(1, dropped.Count);
+        CollectionAssert.Contains(dropped.Values, sigil);
+    }
+
+    [Test]
+    public void TheMissedListOnlyHoldsNumbersThatAreStillOpen()
+    {
+        Set("allCalledVisible", true);
+        Text list = Field<Text>("calledHistoryText");
+        Assert.IsTrue(round.RegisterAuthoritativeCall(1, 0f));
+        Call("RefreshCalledBallDisplays");
+        StringAssert.DoesNotContain("MISSED", list.text, "the ball was only just called");
+
+        Assert.IsTrue(round.RegisterAuthoritativeCall(75, 0f));
+        Call("RefreshCalledBallDisplays");
+        StringAssert.Contains("B-1 Card 1,2", list.text);
+
+        Call("DaubVisibleCardCell", 0, 0, 0);
+        StringAssert.Contains("B-1 Card 2", list.text);
+        Call("DaubVisibleCardCell", 1, 3, 0);
+        StringAssert.DoesNotContain("MISSED", list.text);
+    }
+
+    [Test]
+    public void TheSettingsPageAddsEveryPowerUpIncludingTelekineticAndAstral()
+    {
+        var method = typeof(BingoPrototype).GetMethod("GetPowerUpsForTesting", BindingFlags.NonPublic | BindingFlags.Static);
+        var names = (List<string>)method.Invoke(null, null);
+        Assert.AreEqual(PlayerInventoryState.GameplayPowerUps.Length + 1, names.Count);
+        CollectionAssert.Contains(names, PlayerInventoryState.TelekineticSigilName);
+        CollectionAssert.Contains(names, PlayerInventoryState.AstralProjectionSigilName);
+
+        foreach (string name in names)
+        {
+            int before = inventory.GetInventoryRewardCount(name);
+            inventory.AddInventoryReward(name, 5);
+            Assert.AreEqual(before + 5, inventory.GetInventoryRewardCount(name), name);
+
+            Call("QueuePowerUpForTesting", name);
+            Call("SelectNextBankPowerUp", "Next");
+            Assert.AreEqual(name, Field<string>("bankPowerUpName"));
+        }
+    }
+
     [Test]
     public void ThePickIsUsedBeforeAWaitingWildSigil()
     {

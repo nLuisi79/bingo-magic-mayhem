@@ -25,6 +25,7 @@ public sealed class EconomyTuning
     };
     public JackpotWheelSettings JackpotWheel = new JackpotWheelSettings();
     public BlackoutReserveSettings BlackoutReserve = new BlackoutReserveSettings();
+    public StandardRoundSettings StandardRounds = new StandardRoundSettings();
     public RewardChanceSettings RewardChances = new RewardChanceSettings();
     public IngredientPaceSettings IngredientPace = new IngredientPaceSettings();
     public IngredientMultiplierSettings IngredientMultiplier = new IngredientMultiplierSettings();
@@ -221,6 +222,20 @@ public sealed class EconomyTuning
         public int MaxBallCalls = 72;
     }
 
+    // Balls called in a standard room, so some rounds end without a Bingo even with 4 cards (product owner, 2027-01-02).
+    // TODO(product): draft values; see Docs/OPEN_DECISIONS.md.
+    [Serializable]
+    public sealed class StandardRoundSettings
+    {
+        public int CallsWith1Card = 33;
+        public int CallsWith2Cards = 34;
+        public int CallsWith4Cards = 35;
+        public int CallsWith6Cards = 36;
+        // Free daubs shorten the round by about what they are worth, down to MinCalls.
+        public int MinCalls = 20;
+        public int FewerCallsPerFreeDaub = 3; // for each free daub per card, on average
+    }
+
     // Bets and card counts raise every chance (product owner, 2027-01-02). Bonuses add up on top of 1 card at the lowest
     // bet: 0.2 = 20% likelier. TODO(product): every amount is a draft; see Docs/OPEN_DECISIONS.md.
     [Serializable]
@@ -235,7 +250,9 @@ public sealed class EconomyTuning
         public float RareBonusWith2Cards = 0.1f;
         public float RareBonusWith4Cards = 0.25f;
         public float RareBonusWith6Cards = 0.5f;
-
+        // Next to the other prizes in CellReward's list (crystals are 16). Ancient cards never come from a round (LOCKED).
+        public float GildedSquareWeight = 0.35f;
+        public int MaxGildedSquaresPerRound = 1;
     }
 
     // How long rooms take (LOCKED: weeks, not minutes). Games are counted with 4 cards at the lowest bet; the highest bet
@@ -254,8 +271,8 @@ public sealed class EconomyTuning
         public float KeyIngredientShare = 1f;
         // At most this share of Bingos drops an uncommon, rare or key ingredient, so common ones always keep coming.
         public float MaxScarceShare = 0.6f;
-        // Simulated averages for 4 cards, no power-ups; a blackout card counts as 5 Bingos.
-        public float StandardRoomBingosPerGame = 3.6f;
+        // Simulated averages for 4 cards (standard rooms with about 3 power-ups); a blackout card counts as 5 Bingos.
+        public float StandardRoomBingosPerGame = 1.5f;
         public float BlackoutRoomBingosPerGame = 6.2f;
     }
 

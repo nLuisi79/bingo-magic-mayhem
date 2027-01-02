@@ -67,8 +67,8 @@ public partial class BingoPrototype
         Button wheelspin = CreateAnchoredButton(panel.transform, "+1 Wheelspin", 18, 220, 42, new Color(0.35f, 0.08f, 0.48f), -250f, -30f);
         wheelspin.onClick.AddListener(() => GrantPrototypeJackpotSpin(returnToMap));
 
-        Button powerUps = CreateAnchoredButton(panel.transform, "+1 Each Power-Up", 18, 240, 42, new Color(0.14f, 0.4f, 0.42f), 0f, -30f);
-        powerUps.onClick.AddListener(() => GrantPrototypePowerUpSet(returnToMap));
+        Button powerUps = CreateAnchoredButton(panel.transform, "Add Power-Ups", 18, 240, 42, new Color(0.14f, 0.4f, 0.42f), 0f, -30f);
+        powerUps.onClick.AddListener(() => BuildPowerUpControlsUi(returnToMap, ""));
 
         Button unlock = CreateAnchoredButton(panel.transform, "Unlock Next Realm", 18, 230, 42, new Color(0.28f, 0.34f, 0.08f), 260f, -30f);
         unlock.onClick.AddListener(() => UnlockNextRealmForTesting(returnToMap));
@@ -778,13 +778,70 @@ public partial class BingoPrototype
         inventory.DevResetSocialHelpRequests();
     }
 
-    private void GrantPrototypePowerUpSet(bool returnToMap)
+    // Every power-up in the game, including the Astral Projection Sigil, which play itself never gives.
+    private void BuildPowerUpControlsUi(bool returnToMap, string status)
     {
-        for (int index = 0; index < PlayerInventoryState.GameplayPowerUps.Length; index++)
+        RemoveDevSettingsModal();
+        GameObject panel = CreateAnchoredPanel(contentRoot, "DevSettingsModal", new Color(0.1f, 0.04f, 0.16f, 0.98f), 780, 600, 0f, -18f);
+        Color muted = new Color(0.85f, 0.82f, 0.95f);
+        Color add = new Color(0.14f, 0.4f, 0.42f);
+        CreateAnchoredText(panel.transform, "ADD POWER-UPS", 32, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 700, 44, 0f, 262f);
+        CreateAnchoredText(panel.transform, "Play Next adds one and puts it first in your next round. Changes this device's test save only.", 15, FontStyle.Bold, muted, 720, 24, 0f, 226f);
+        CreateAnchoredText(panel.transform, string.IsNullOrEmpty(status) ? "Choose a power-up." : status, 17, FontStyle.Bold, Color.white, 720, 26, 0f, 196f);
+
+        List<string> names = GetPowerUpsForTesting();
+        for (int index = 0; index < names.Count; index++)
         {
-            inventory.AddInventoryReward(PlayerInventoryState.GameplayPowerUps[index].Name, 1);
+            string powerUpName = names[index];
+            float y = 156f - index * 41f;
+            Text label = CreateAnchoredText(panel.transform, powerUpName, 18, FontStyle.Bold, Color.white, 250, 36, -225f, y);
+            label.alignment = TextAnchor.MiddleLeft;
+            CreateAnchoredText(panel.transform, $"x{inventory.GetInventoryRewardCount(powerUpName)}", 18, FontStyle.Bold, muted, 80, 36, -55f, y);
+
+            Button one = CreateAnchoredButton(panel.transform, "+1", 17, 80, 36, add, 35f, y);
+            one.onClick.AddListener(() => AddPowerUpForTesting(powerUpName, 1, returnToMap));
+            Button five = CreateAnchoredButton(panel.transform, "+5", 17, 80, 36, add, 125f, y);
+            five.onClick.AddListener(() => AddPowerUpForTesting(powerUpName, 5, returnToMap));
+            Button next = CreateAnchoredButton(panel.transform, "Play Next", 17, 150, 36, new Color(0.35f, 0.12f, 0.62f), 255f, y);
+            next.onClick.AddListener(() =>
+            {
+                QueuePowerUpForTesting(powerUpName);
+                string needs = IsTimedPick(powerUpName) ? " Play 2 or more cards." : "";
+                BuildPowerUpControlsUi(returnToMap, $"{powerUpName} is first in your next round.{needs}");
+            });
         }
 
-        RefreshDevSettingsUi(returnToMap);
+        Button each = CreateAnchoredButton(panel.transform, "+1 of Each", 18, 200, 46, add, -230f, -258f);
+        each.onClick.AddListener(() =>
+        {
+            foreach (string powerUpName in names)
+            {
+                inventory.AddInventoryReward(powerUpName, 1);
+            }
+
+            BuildPowerUpControlsUi(returnToMap, "Added 1 of each power-up.");
+        });
+        Button back = CreateAnchoredButton(panel.transform, "Back to Settings", 18, 220, 46, new Color(0.35f, 0.12f, 0.62f), 0f, -258f);
+        back.onClick.AddListener(() => BuildDevSettingsUi(returnToMap, devSettingsReturnToDen));
+        Button close = CreateAnchoredButton(panel.transform, "Close", 18, 170, 46, new Color(0.18f, 0.16f, 0.22f), 220f, -258f);
+        close.onClick.AddListener(() => ReturnFromDevSettings(returnToMap));
+    }
+
+    private static List<string> GetPowerUpsForTesting()
+    {
+        var names = new List<string>();
+        foreach (PlayerInventoryState.GameplayPowerUpTuning powerUp in PlayerInventoryState.GameplayPowerUps)
+        {
+            names.Add(powerUp.Name);
+        }
+
+        names.Add(AstralProjectionSigilName);
+        return names;
+    }
+
+    private void AddPowerUpForTesting(string powerUpName, int amount, bool returnToMap)
+    {
+        inventory.AddInventoryReward(powerUpName, amount);
+        BuildPowerUpControlsUi(returnToMap, $"Added {amount} {powerUpName}.");
     }
 }

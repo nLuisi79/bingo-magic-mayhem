@@ -88,8 +88,8 @@ public sealed class AlbumCardHookupTests
     public void EveryCardWonOverManyRoundsIsInTheBooksAfterReopeningTheGame()
     {
         CellReward regular = FindReward("Regular Card");
-        CellReward gilded = FindReward("Gilded Card");
-        CellReward ancient = FindReward("Ancient Card");
+        CellReward gilded = FindReward("Gilded Card"); // rare, but 100,000 tries always find one
+        CellReward ancient = CellReward.Find("Ancient Card"); // no longer rolled; a round saved by an older version can hold one
         for (int round = 1; round <= 20; round++)
         {
             PlayerInventoryState inventory = LoadInventory();

@@ -31,22 +31,23 @@ public sealed class BingoRoomRules
 
     public int GetMaxBallCalls(int activeCardCount, int manaBetPerCard)
     {
+        EconomyTuning.StandardRoundSettings tuning = EconomyTuning.Current.StandardRounds;
         int baseCalls;
         if (activeCardCount <= 1)
         {
-            baseCalls = 34;
+            baseCalls = tuning.CallsWith1Card;
         }
         else if (activeCardCount <= 2)
         {
-            baseCalls = 38;
+            baseCalls = tuning.CallsWith2Cards;
         }
         else if (activeCardCount <= 4)
         {
-            baseCalls = 44;
+            baseCalls = tuning.CallsWith4Cards;
         }
         else
         {
-            baseCalls = 48;
+            baseCalls = tuning.CallsWith6Cards;
         }
 
         int betBonus = Mathf.Clamp((manaBetPerCard - 25) / 75, 0, 2);
