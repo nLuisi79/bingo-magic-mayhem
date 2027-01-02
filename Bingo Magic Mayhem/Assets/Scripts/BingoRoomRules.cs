@@ -53,35 +53,16 @@ public sealed class BingoRoomRules
         return Mathf.Min(50, baseCalls + betBonus);
     }
 
-    public int GetBlackoutMaxBallCalls(int activeCardCount, int manaBetPerCard)
+    // The same for every card count and bet, so a blackout is never a sure thing.
+    public int GetBlackoutMaxBallCalls()
     {
-        int baseCalls;
-        if (activeCardCount <= 1)
-        {
-            baseCalls = 70;
-        }
-        else if (activeCardCount <= 2)
-        {
-            baseCalls = 72;
-        }
-        else if (activeCardCount <= 4)
-        {
-            baseCalls = 74;
-        }
-        else
-        {
-            baseCalls = 75;
-        }
-
-        int betBonus = Mathf.Clamp((manaBetPerCard - 100) / 100, 0, 3);
-        return Mathf.Min(BlackoutMaxBallCalls, baseCalls + betBonus);
+        return Mathf.Clamp(EconomyTuning.Current.BlackoutReserve.MaxBallCalls, BlackoutPlayableSquares, BlackoutMaxBallCalls);
     }
 
-    public string GetBlackoutCallRuleText(int activeCardCount, int manaBetPerCard)
+    public string GetBlackoutCallRuleText()
     {
-        return $"{GetBlackoutMaxBallCalls(activeCardCount, manaBetPerCard)} calls max";
+        return $"{GetBlackoutMaxBallCalls()} calls max";
     }
-
     public float GetClairvoyanceAlertDelay(int activeCardCount)
     {
         if (activeCardCount >= 6)

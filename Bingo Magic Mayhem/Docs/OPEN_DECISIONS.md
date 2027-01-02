@@ -17,6 +17,7 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Final jackpot odds by card count and bet size.
 - Final room jackpot pot minimums beyond early rooms.
 - Final jackpot pot contribution rates.
+- Blackout meter name and amounts. Drafts: "Magic Reserve", "Power of Four" and "Total Eclipse" (names in `BlackoutReserve.cs`); a blackout adds 2% with 1 card, 3% with 4 and 5% with 6 (suggested by the product owner; 2% with 2 cards is a guess), 6 blackouts in one game earn 2 spins, and 72 balls are called (`BlackoutReserve` in `economy_tuning.json`). Each 4th room keeps its own meter, because each has its own pot.
 - Final ingredient pacing so rooms take weeks rather than minutes.
 - Final drop rates for cards, crystals, power-ups, Pandora, club orbs, and ingredients.
 - Final mana cauldron capacity/refill scaling.

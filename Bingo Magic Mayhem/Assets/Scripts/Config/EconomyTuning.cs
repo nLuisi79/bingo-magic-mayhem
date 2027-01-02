@@ -24,6 +24,7 @@ public sealed class EconomyTuning
         new DailySpinRewardEntry { ItemName = "Multi Sigil", ItemQuantity = 1 },
     };
     public JackpotWheelSettings JackpotWheel = new JackpotWheelSettings();
+    public BlackoutReserveSettings BlackoutReserve = new BlackoutReserveSettings();
     public IngredientDropSettings IngredientDrops = new IngredientDropSettings();
     public IngredientMultiplierSettings IngredientMultiplier = new IngredientMultiplierSettings();
     public RoomProgressionSettings RoomProgression = new RoomProgressionSettings();
@@ -198,6 +199,21 @@ public sealed class EconomyTuning
         public int[] SegmentWeights = { 18, 14, 14, 12, 11, 10, 8, 7, 3, 2, 1 };
         // Standard segment payouts as a fraction of the room's jackpot pot.
         public float[] StandardMultipliers = { 0.2f, 0.3f, 0.4f, 0.6f, 0.8f, 1f, 1.25f, 1.5f };
+    }
+
+    // TODO(product): draft amounts for the 4th room's Magic Reserve; see Docs/OPEN_DECISIONS.md.
+    [Serializable]
+    public sealed class BlackoutReserveSettings
+    {
+        // What one blackout adds, by how many cards the round was played with.
+        public int PercentWith1Card = 2;
+        public int PercentWith2Cards = 2;
+        public int PercentWith4Cards = 3;
+        public int PercentWith6Cards = 5;
+        // Blackouts in one round that earn a spin of their own (Power of Four), and two (Total Eclipse).
+        public int BonusSpinBlackouts = 4;
+        public int DoubleBonusBlackouts = 6;
+        public int MaxBallCalls = 72;
     }
 
     [Serializable]

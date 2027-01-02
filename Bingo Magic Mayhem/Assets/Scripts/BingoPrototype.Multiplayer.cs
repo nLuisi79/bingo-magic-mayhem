@@ -238,7 +238,7 @@ public partial class BingoPrototype
             prototypeMultiplayerRuntime.PresentationFacade.TryPublishRoundEndAndBuildState(
                 prototypeRoundEndPublished,
                 decision,
-                lastJackpotEarnedCardIndex >= 0);
+                IsBlackoutRoom() ? GetRoundReserve().Spins > 0 : lastJackpotEarnedCardIndex >= 0);
         prototypeRoundEndPublished = publishResult.WasPublished;
         ApplyPrototypeMultiplayerPresentationState(publishResult.PresentationState);
         ApplyPrototypeRoundEndOutcome(MultiplayerAuthorityOutcomePresenter.BuildRoundEndOutcome(

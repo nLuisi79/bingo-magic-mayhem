@@ -87,7 +87,15 @@ public partial class BingoPrototype
         CreateAnchoredText(rail.transform, IsBlackoutRoom() ? "BLACKOUTS" : "ROOM BINGOS", 22, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 190, 34, 0f, 300f);
         string countText = IsBlackoutRoom() ? $"{GetTotalBingos()}/{selectedCardCount}" : $"{rewards.RoomBingosClaimed}/{roomRules.RoomBingoPool}";
         roomBingoCountText = CreateAnchoredText(rail.transform, countText, 52, FontStyle.Bold, Color.white, 190, 78, 0f, 242f);
-        CreateAnchoredText(rail.transform, "AUTO-CLAIM", 17, FontStyle.Bold, new Color(0.8f, 1f, 0.55f), 190, 30, 0f, 184f);
+        if (IsBlackoutRoom())
+        {
+            BuildGameplayReserveMeter(rail.transform, 184f);
+        }
+        else
+        {
+            CreateAnchoredText(rail.transform, "AUTO-CLAIM", 17, FontStyle.Bold, new Color(0.8f, 1f, 0.55f), 190, 30, 0f, 184f);
+        }
+
         CreateAnchoredText(rail.transform, "POWER-UP", 13, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 190, 20, 0f, 152f);
         Button ready = CreateAnchoredButton(rail.transform, GetPowerUpBankButtonText(), 13, 154, 46, GetPowerUpBankButtonColor(), 0f, 116f);
         ready.interactable = IsPowerUpBankReady();

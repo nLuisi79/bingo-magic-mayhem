@@ -56,7 +56,8 @@ These decisions should not be contradicted without explicit user approval.
 ## Jackpot Wheelspin
 
 - Jackpot wheelspin is a post-round reward moment, not a gameplay setup screen.
-- A card reaching 5/5 bingos earns exactly one jackpot wheelspin.
+- In standard rooms, a card reaching 5/5 bingos earns exactly one jackpot wheelspin.
+- In a realm's 4th (blackout) room, spins come from the player's own magic meter (product owner, 2027-01-02). The player arrives drained, so it starts empty, and only their own blackouts fill it. Every time it fills they earn a spin, 4 blackouts in one game earn a spin as well, and a blackout adds more the more cards are in play. Amounts and names are in `OPEN_DECISIONS.md`.
 - Multiple earned spins are spun one at a time, then collected once.
 - Wheelspin rewards stack before collection.
 - Wheel is mana-only for now.

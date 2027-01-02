@@ -50,6 +50,15 @@
         "SegmentWeights": [18, 14, 14, 12, 11, 10, 8, 7, 3, 2, 1],
         "StandardMultipliers": [0.2, 0.3, 0.4, 0.6, 0.8, 1.0, 1.25, 1.5]
     },
+    "BlackoutReserve": {
+        "PercentWith1Card": 2,
+        "PercentWith2Cards": 2,
+        "PercentWith4Cards": 3,
+        "PercentWith6Cards": 5,
+        "BonusSpinBlackouts": 4,
+        "DoubleBonusBlackouts": 6,
+        "MaxBallCalls": 72
+    },
     "IngredientDrops": {
         "CommonWeight": 0.75,
         "UncommonWeight": 0.32,

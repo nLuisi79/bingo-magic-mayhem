@@ -59,7 +59,14 @@ public partial class BingoPrototype
 
         GameObject title = CreateAnchoredPanel(root, BingoReviewName, new Color(0.2f, 0.07f, 0.34f), 620f, 30f, 0f, 335f); // between the counters and the cards
         IgnoreReviewLayout(title);
-        CreateAnchoredText(title.transform, GetBingoReviewTitle(totalBingos, winners.Count, placedSigilBonusBingos, IsBlackoutRoom()), 21, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 600f, 30f, 0f, 0f);
+        string titleText = GetBingoReviewTitle(totalBingos, winners.Count, placedSigilBonusBingos, IsBlackoutRoom());
+        if (IsBlackoutRoom())
+        {
+            AddReserveFillToReview(title, 620f, 30f);
+            titleText = GetRoundReserve().Spins > 0 ? GetRoundReserve().GetResultText() : $"{titleText}  |  {GetRoundReserve().GetResultText()}"; // kept to what fits
+        }
+
+        CreateAnchoredText(title.transform, titleText, 21, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 600f, 30f, 0f, 0f);
 
         Button next = CreateAnchoredButton(root, "See My Rewards", 24, 320f, 62f, new Color(0.12f, 0.55f, 0.08f), 0f, -412f);
         IgnoreReviewLayout(next.gameObject);

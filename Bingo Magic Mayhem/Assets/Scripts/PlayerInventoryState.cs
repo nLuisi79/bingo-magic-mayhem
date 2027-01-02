@@ -1017,7 +1017,17 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         AddIngredientDrops(preview.IngredientDrops);
         AddCellRewardCounts(preview.CollectedCellRewards);
         AddJackpotSpins(preview.JackpotSpinsEarned);
+        if (preview.BlackoutReserve != null)
+        {
+            DurablePrefs.SetInt(GetBlackoutReserveKey(RealmContentCatalog.ActivePrototypeRoom), preview.BlackoutReserve.EndPercent);
+        }
+
         Save();
+    }
+
+    public int GetBlackoutReservePercent()
+    {
+        return Mathf.Clamp(DurablePrefs.GetInt(GetBlackoutReserveKey(RealmContentCatalog.ActivePrototypeRoom), 0), 0, BlackoutReserve.FullPercent - 1);
     }
 
     public bool TryConsumeJackpotSpin()
@@ -2669,6 +2679,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         foreach (RoomDefinition room in RealmContentCatalog.AllRooms)
         {
             DurablePrefs.DeleteKey(GetRoomJackpotPotKey(room));
+            DurablePrefs.DeleteKey(GetBlackoutReserveKey(room));
         }
     }
 
@@ -2713,6 +2724,11 @@ public sealed class PlayerInventoryState : IRoomProgressSource
     private static string GetRoomJackpotPotKey(RoomDefinition room)
     {
         return SavePrefix + "RoomJackpotPot." + room.Id;
+    }
+
+    private static string GetBlackoutReserveKey(RoomDefinition room)
+    {
+        return SavePrefix + "BlackoutReserve." + room.Id;
     }
 
     private static string GetRoomManaBetKey(RoomDefinition room)

@@ -166,7 +166,7 @@ public partial class BingoPrototype
             RefreshCalledBallDisplays();
         }
 
-        RewardPreview preview = RewardPreview.Build(playerCards, rewards, cellRewards, selectedCardCount, manaBetPerCard, reason, fortuneDoublePrizeActive, placedSigilBonusBingos);
+        RewardPreview preview = RewardPreview.Build(playerCards, rewards, cellRewards, selectedCardCount, manaBetPerCard, reason, fortuneDoublePrizeActive, placedSigilBonusBingos, inventory.GetBlackoutReservePercent());
         pendingRewardPreview = preview;
         TrackPrototypeAnalytics(
             PrototypeAnalyticsEvents.RoundCompleted,
@@ -340,7 +340,7 @@ public partial class BingoPrototype
     {
         if (IsBlackoutRoom())
         {
-            return roomRules.GetBlackoutMaxBallCalls(selectedCardCount, manaBetPerCard);
+            return roomRules.GetBlackoutMaxBallCalls();
         }
 
         int baseMaxCalls = roomRules.GetMaxBallCalls(selectedCardCount, manaBetPerCard);
@@ -474,6 +474,7 @@ public partial class BingoPrototype
 
     private void RefreshRoomPoolTexts()
     {
+        RefreshGameplayReserveMeter();
         if (roomBingoCountText != null)
         {
             roomBingoCountText.text = IsBlackoutRoom()

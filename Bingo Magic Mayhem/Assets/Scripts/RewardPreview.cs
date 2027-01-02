@@ -17,6 +17,7 @@ public sealed class RewardPreview
     public int BestCardBingos { get; private set; }
     public int JackpotCards { get; private set; }
     public int JackpotSpinsEarned { get; private set; }
+    public BlackoutReserve BlackoutReserve { get; private set; } // null outside a blackout room
     public int StartLevel { get; private set; }
     public int EndLevel { get; private set; }
     public string LevelProgressText { get; private set; }
@@ -32,7 +33,8 @@ public sealed class RewardPreview
         int manaBetPerCard,
         string endReason,
         bool fortuneDoublePrizeActive = false,
-        int bonusBingos = 0)
+        int bonusBingos = 0,
+        int blackoutReservePercent = 0)
     {
         RewardPreview preview = new RewardPreview
         {
@@ -70,6 +72,8 @@ public sealed class RewardPreview
         if (IsBlackoutRoom())
         {
             preview.PlayerBingos = preview.JackpotCards;
+            preview.BlackoutReserve = BlackoutReserve.Resolve(blackoutReservePercent, cards.Count, preview.JackpotCards);
+            preview.JackpotSpinsEarned = preview.BlackoutReserve.Spins;
         }
 
         preview.CalculateManaRewards(manaBetPerCard, fortuneDoublePrizeActive);
@@ -86,7 +90,7 @@ public sealed class RewardPreview
 
     public string GetPanelTitle()
     {
-        return JackpotCards > 0 ? "ROUND COMPLETE - WHEELSPIN EARNED" : "ROUND COMPLETE";
+        return JackpotSpinsEarned > 0 ? "ROUND COMPLETE - WHEELSPIN EARNED" : "ROUND COMPLETE";
     }
 
     public string GetPanelBody()
@@ -109,7 +113,7 @@ public sealed class RewardPreview
 
     private string GetWheelspinRuleText()
     {
-        return IsBlackoutRoom() ? "1 per blackout card" : "1 per 5/5 card";
+        return IsBlackoutRoom() ? BlackoutReserve.GetResultText() : "1 per 5/5 card";
     }
 
     private static bool IsBlackoutRoom()

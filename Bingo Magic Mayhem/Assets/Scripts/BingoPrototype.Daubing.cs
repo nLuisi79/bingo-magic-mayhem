@@ -166,7 +166,7 @@ public partial class BingoPrototype
 
             if (newBingoCount >= BingoRoomRules.JackpotBingosPerCard)
             {
-                string earnedLabel = IsBlackoutRoom() ? "BLACKOUT WHEELSPIN EARNED" : "JACKPOT WHEELSPIN EARNED";
+                string earnedLabel = IsBlackoutRoom() ? GetRoundReserve().GetResultText() : "JACKPOT WHEELSPIN EARNED";
                 string reachedLabel = IsBlackoutRoom() ? "completed blackout" : "reached 5/5";
                 lastJackpotEarnedCardIndex = cardIndex;
                 roundFlow.MarkJackpotState();
@@ -376,7 +376,7 @@ public partial class BingoPrototype
         if (lastJackpotEarnedCardIndex >= 0)
         {
             parts.Add(IsBlackoutRoom()
-                ? $"BLACKOUT WHEELSPIN EARNED: CARD {lastJackpotEarnedCardIndex + 1}"
+                ? GetRoundReserve().GetResultText()
                 : $"WHEELSPIN EARNED: CARD {lastJackpotEarnedCardIndex + 1}");
         }
 

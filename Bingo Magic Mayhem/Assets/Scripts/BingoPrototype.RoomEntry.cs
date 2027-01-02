@@ -61,10 +61,14 @@ public partial class BingoPrototype
 
         BuildLobbyRestorePanel();
         BuildLobbyJackpotPanel();
+        if (IsBlackoutRoom())
+        {
+            BuildLobbyReservePanel();
+        }
 
         string pickTitle = IsBlackoutRoom() ? "Pick Cards for Blackout" : "Pick Cards to Play";
         CreateAnchoredText(contentRoot, pickTitle, 44, FontStyle.Bold, new Color(1f, 0.94f, 0.72f), 1180, 58, 0f, -78f);
-        string pickNote = IsBlackoutRoom() ? "Daub every playable square on a card to earn one wheelspin." : string.Empty;
+        string pickNote = IsBlackoutRoom() ? $"Blackouts restore your magic. Fill your reserve to win a spin. {EconomyTuning.Current.BlackoutReserve.BonusSpinBlackouts} blackouts in one game win a spin too, and {EconomyTuning.Current.BlackoutReserve.DoubleBonusBlackouts} win 2." : string.Empty;
         if (rewards.NextRoundHasReducedXp)
         {
             // Shown before the player spends mana on a round that pays less XP.
@@ -446,7 +450,7 @@ public partial class BingoPrototype
     {
         if (IsBlackoutRoom())
         {
-            return $"Each blackout earns 1 wheelspin  |  {roomRules.GetBlackoutCallRuleText(cardCount, manaBetPerCard)}";
+            return $"Each blackout +{BlackoutReserve.GetPercentPerBlackout(cardCount)}% reserve  |  {roomRules.GetBlackoutCallRuleText()}";
         }
 
         return $"Bingo ingredients guaranteed  |  {FormatPercent(GetActiveProgression().NoBingoIngredientDropChance)} no-bingo bonus";
