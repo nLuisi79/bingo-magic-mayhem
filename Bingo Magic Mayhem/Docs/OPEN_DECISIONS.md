@@ -18,7 +18,8 @@ These items are not fully locked. Ask the user before hard-coding or broadly imp
 - Final room jackpot pot minimums beyond early rooms.
 - Final jackpot pot contribution rates.
 - Blackout meter name and amounts. Drafts: "Magic Reserve", "Power of Four" and "Total Eclipse" (names in `BlackoutReserve.cs`); a blackout adds 2% with 1 card, 3% with 4 and 5% with 6 (suggested by the product owner; 2% with 2 cards is a guess), 6 blackouts in one game earn 2 spins, and 72 balls are called (`BlackoutReserve` in `economy_tuning.json`). Each 4th room keeps its own meter, because each has its own pot.
-- Final ingredient pacing so rooms take weeks rather than minutes.
+- Final ingredient pacing so rooms take weeks rather than minutes. Draft in `IngredientPace`: 10 to 20 games for each first-realm room so a new player restores the realm in a few days, then 100 for the second realm's first room and 200 more for each room after it, up to 2,500 (4 cards, lowest bet; the highest bet is 4 times faster).
+- How much bets and card counts raise reward-square and rare-find chances (draft in `RewardChances`).
 - Final drop rates for cards, crystals, power-ups, Pandora, club orbs, and ingredients.
 - Final mana cauldron capacity/refill scaling.
 

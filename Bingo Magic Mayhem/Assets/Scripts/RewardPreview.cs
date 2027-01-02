@@ -162,8 +162,14 @@ public sealed class RewardPreview
             int multiplier = cards.GetPotionMultiplier(cardIndex);
             for (int bingoIndex = 0; bingoIndex < bingos; bingoIndex++)
             {
-                IngredientRequirement ingredient = RollIngredientByRarity(roomIngredients);
-                AddIngredientDrop(ingredient.Name, multiplier);
+                IngredientRequirement scarce = RollScarceIngredient(roomIngredients, cards.Count, multiplier);
+                if (scarce != null)
+                {
+                    AddIngredientDrop(scarce.Name, 1);
+                    continue;
+                }
+
+                AddIngredientDrop(RollCommonIngredient(roomIngredients).Name, multiplier);
             }
         }
     }
@@ -176,55 +182,27 @@ public sealed class RewardPreview
             return;
         }
 
-        IngredientRequirement ingredient = RollIngredientByRarity(roomIngredients);
-        AddIngredientDrop(ingredient.Name, 1);
+        AddIngredientDrop(RollCommonIngredient(roomIngredients).Name, 1);
     }
 
-    private IngredientRequirement RollIngredientByRarity(IReadOnlyList<IngredientRequirement> ingredients)
+    private static IngredientRequirement RollScarceIngredient(IReadOnlyList<IngredientRequirement> ingredients, int cardCount, int potionMultiplier)
     {
-        float totalWeight = 0f;
-        for (int index = 0; index < ingredients.Count; index++)
-        {
-            totalWeight += GetIngredientRarityWeight(ingredients[index].Rarity);
-        }
+        return RewardChances.PickScarceIngredient(ingredients, RealmContentCatalog.ActivePrototypeRoom.Progression, cardCount, potionMultiplier, Random.value);
+    }
 
-        float roll = Random.value * totalWeight;
+    private static IngredientRequirement RollCommonIngredient(IReadOnlyList<IngredientRequirement> ingredients)
+    {
+        List<IngredientRequirement> common = new List<IngredientRequirement>();
         for (int index = 0; index < ingredients.Count; index++)
         {
-            roll -= GetIngredientRarityWeight(ingredients[index].Rarity);
-            if (roll <= 0f)
+            if (!RewardChances.IsScarce(ingredients[index]))
             {
-                return ingredients[index];
+                common.Add(ingredients[index]);
             }
         }
 
-        return ingredients[ingredients.Count - 1];
-    }
-
-    private float GetIngredientRarityWeight(string rarity)
-    {
-        EconomyTuning.IngredientDropSettings weights = EconomyTuning.Current.IngredientDrops;
-        if (rarity == "Common")
-        {
-            return weights.CommonWeight;
-        }
-
-        if (rarity == "Uncommon")
-        {
-            return weights.UncommonWeight;
-        }
-
-        if (rarity == "Rare")
-        {
-            return weights.RareWeight;
-        }
-
-        if (rarity == "Key Ingredient")
-        {
-            return weights.KeyIngredientWeight;
-        }
-
-        return weights.OtherWeight;
+        // Every room in the sheet has a common ingredient (RewardChancesTests).
+        return common.Count == 0 ? ingredients[0] : common[Random.Range(0, common.Count)];
     }
 
     private void AddIngredientDrop(string name, int quantity)

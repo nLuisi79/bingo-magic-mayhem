@@ -13,17 +13,19 @@ public sealed class CellRewardTracker
         availableRewards.Clear();
         collectedRewards.Clear();
 
+        float squareChance = RewardChances.GetRewardSquareChance(selectedCardCount, manaBetPerCard, progression);
+        float rareMultiplier = RewardChances.GetRareFindMultiplier(selectedCardCount, manaBetPerCard, progression);
         for (int cardIndex = 0; cardIndex < cards.Count; cardIndex++)
         {
             int rewardSlots = GetRewardSlotCount(selectedCardCount);
             for (int slot = 0; slot < rewardSlots; slot++)
             {
-                if (Random.value > progression.CellRewardChance)
+                if (Random.value > squareChance)
                 {
                     continue;
                 }
 
-                CellReward reward = CellReward.Roll(selectedCardCount, manaBetPerCard, progression.Level);
+                CellReward reward = CellReward.Roll(selectedCardCount, manaBetPerCard, progression.Level, rareMultiplier);
                 AddReward(cardIndex, reward, slot);
             }
         }
@@ -163,7 +165,10 @@ public sealed class CellReward
     public int MinimumRoomLevel { get; }
     public float Weight { get; }
 
-    public static CellReward Roll(int selectedCardCount, int manaBetPerCard, int roomLevel)
+    // Gilded and ancient cards, and the rarer power-ups.
+    public bool IsRareFind => Weight <= 5f;
+
+    public static CellReward Roll(int selectedCardCount, int manaBetPerCard, int roomLevel, float rareMultiplier)
     {
         float totalWeight = 0f;
         for (int index = 0; index < Catalog.Count; index++)
@@ -173,7 +178,7 @@ public sealed class CellReward
                 continue;
             }
 
-            totalWeight += Catalog[index].Weight;
+            totalWeight += Catalog[index].GetWeight(rareMultiplier);
         }
 
         float roll = Random.value * totalWeight;
@@ -185,7 +190,7 @@ public sealed class CellReward
                 continue;
             }
 
-            roll -= reward.Weight;
+            roll -= reward.GetWeight(rareMultiplier);
             if (roll <= 0f)
             {
                 return reward;
@@ -193,6 +198,11 @@ public sealed class CellReward
         }
 
         return Catalog[0];
+    }
+
+    private float GetWeight(float rareMultiplier)
+    {
+        return IsRareFind ? Weight * rareMultiplier : Weight;
     }
 
     private bool IsEligible(int selectedCardCount, int manaBetPerCard, int roomLevel)

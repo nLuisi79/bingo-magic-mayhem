@@ -117,6 +117,8 @@ These decisions should not be contradicted without explicit user approval.
   - Past 50% of possible bet: 2x.
   - Past 75% of possible bet: 3x.
   - Highest bet: 4x.
+  - For uncommon, rare and key ingredients the multiplier raises the drop chance instead of the amount (same average, one at a time). Draft approach, 2027-01-02.
+- Bets and card counts raise the chance of every win: ingredients, regular cards, gilded cards, power-ups and the rest (product owner, 2027-01-02). Amounts are drafts in `economy_tuning.json` (`RewardChances`, `IngredientPace`).
 - Ingredient progression should take weeks in real gameplay, not minutes.
 - No ingredient count should fall below 3 in tuned data.
 - Rooms should have 5-7 ingredient types.

@@ -453,17 +453,17 @@ public partial class BingoPrototype
             return $"Each blackout +{BlackoutReserve.GetPercentPerBlackout(cardCount)}% reserve  |  {roomRules.GetBlackoutCallRuleText()}";
         }
 
-        return $"Bingo ingredients guaranteed  |  {FormatPercent(GetActiveProgression().NoBingoIngredientDropChance)} no-bingo bonus";
+        return GetRareIngredientText(cardCount);
     }
 
     private string GetCardOptionChanceText(int cardCount)
     {
         if (IsBlackoutRoom())
         {
-            return $"Rewards {FormatPercent(GetActiveProgression().CellRewardChance)}  |  Potion x per blackout card";
+            return $"{GetRewardChanceText(cardCount)}\n{GetRareIngredientText(cardCount)}";
         }
 
-        return $"Special Card {GetSpecialCardChance(cardCount)}%  |  Rewards {FormatPercent(GetActiveProgression().CellRewardChance)}";
+        return GetRewardChanceText(cardCount);
     }
 
     private int GetMaxIngredientTypesForCardCount(int cardCount)
@@ -474,11 +474,18 @@ public partial class BingoPrototype
         return 5;
     }
 
-    private int GetSpecialCardChance(int cardCount)
+    // Compared with 1 card at the lowest bet, so players see what more cards and a higher bet do before they pay.
+    private string GetRareIngredientText(int cardCount)
     {
-        if (cardCount <= 1) return 5;
-        if (cardCount <= 2) return 8;
-        if (cardCount <= 4) return 12;
-        return 18;
+        return $"Rare ingredient chance x{RewardChances.GetRoundIngredientMultiplier(cardCount, GetBetIngredientMultiplier()):0.#}";
+    }
+
+    // Real odds for this card count at the current bet.
+    private string GetRewardChanceText(int cardCount)
+    {
+        RoomProgressionProfile progression = GetActiveProgression();
+        string squares = FormatPercent(RewardChances.GetRewardSquareChance(cardCount, manaBetPerCard, progression));
+        float rare = RewardChances.GetRareFindMultiplier(cardCount, manaBetPerCard, progression);
+        return $"Reward squares {squares}  |  Rare finds x{rare:0.##}";
     }
 }

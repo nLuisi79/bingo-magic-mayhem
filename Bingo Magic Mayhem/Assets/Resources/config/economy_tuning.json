@@ -59,12 +59,28 @@
         "DoubleBonusBlackouts": 6,
         "MaxBallCalls": 72
     },
-    "IngredientDrops": {
-        "CommonWeight": 0.75,
-        "UncommonWeight": 0.32,
-        "RareWeight": 0.18,
-        "KeyIngredientWeight": 0.1,
-        "OtherWeight": 0.5
+    "RewardChances": {
+        "SquareBonusAtMaxBet": 0.2,
+        "SquareBonusWith2Cards": 0.05,
+        "SquareBonusWith4Cards": 0.1,
+        "SquareBonusWith6Cards": 0.2,
+        "MaxSquareChance": 0.95,
+        "RareBonusAtMaxBet": 1.0,
+        "RareBonusWith2Cards": 0.1,
+        "RareBonusWith4Cards": 0.25,
+        "RareBonusWith6Cards": 0.5
+    },
+    "IngredientPace": {
+        "FirstRealmGames": [10, 13, 15, 20],
+        "SecondRealmFirstRoomGames": 100,
+        "ExtraGamesPerRoom": 200,
+        "MaxGames": 2500,
+        "UncommonShare": 0.5,
+        "RareShare": 0.75,
+        "KeyIngredientShare": 1.0,
+        "MaxScarceShare": 0.6,
+        "StandardRoomBingosPerGame": 3.6,
+        "BlackoutRoomBingosPerGame": 6.2
     },
     "IngredientMultiplier": {
         "DoubleAboveBetFraction": 0.5,

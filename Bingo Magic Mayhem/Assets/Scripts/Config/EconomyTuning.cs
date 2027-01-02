@@ -25,7 +25,8 @@ public sealed class EconomyTuning
     };
     public JackpotWheelSettings JackpotWheel = new JackpotWheelSettings();
     public BlackoutReserveSettings BlackoutReserve = new BlackoutReserveSettings();
-    public IngredientDropSettings IngredientDrops = new IngredientDropSettings();
+    public RewardChanceSettings RewardChances = new RewardChanceSettings();
+    public IngredientPaceSettings IngredientPace = new IngredientPaceSettings();
     public IngredientMultiplierSettings IngredientMultiplier = new IngredientMultiplierSettings();
     public RoomProgressionSettings RoomProgression = new RoomProgressionSettings();
     public SocialSettings Social = new SocialSettings();
@@ -216,14 +217,41 @@ public sealed class EconomyTuning
         public int MaxBallCalls = 72;
     }
 
+    // Bets and card counts raise every chance (product owner, 2027-01-02). Bonuses add up on top of 1 card at the lowest
+    // bet: 0.2 = 20% likelier. TODO(product): every amount is a draft; see Docs/OPEN_DECISIONS.md.
     [Serializable]
-    public sealed class IngredientDropSettings
+    public sealed class RewardChanceSettings
     {
-        public float CommonWeight = 0.75f;
-        public float UncommonWeight = 0.32f;
-        public float RareWeight = 0.18f;
-        public float KeyIngredientWeight = 0.10f;
-        public float OtherWeight = 0.5f;
+        public float SquareBonusAtMaxBet = 0.2f;
+        public float SquareBonusWith2Cards = 0.05f;
+        public float SquareBonusWith4Cards = 0.1f;
+        public float SquareBonusWith6Cards = 0.2f;
+        public float MaxSquareChance = 0.95f;
+        public float RareBonusAtMaxBet = 1f;
+        public float RareBonusWith2Cards = 0.1f;
+        public float RareBonusWith4Cards = 0.25f;
+        public float RareBonusWith6Cards = 0.5f;
+    }
+
+    // How long rooms take (LOCKED: weeks, not minutes). Games are counted with 4 cards at the lowest bet; the highest bet
+    // is 4 times faster. Recipe amounts stay as the Google Sheet has them. TODO(product): draft values.
+    [Serializable]
+    public sealed class IngredientPaceSettings
+    {
+        // The first realm takes a few days, to hook a first-time player (product owner, 2027-01-02); then rooms slow down.
+        public int[] FirstRealmGames = { 10, 13, 15, 20 };
+        public int SecondRealmFirstRoomGames = 100;
+        public int ExtraGamesPerRoom = 200;
+        public int MaxGames = 2500;
+        // When each rarity is finished, as a share of the room's games.
+        public float UncommonShare = 0.5f;
+        public float RareShare = 0.75f;
+        public float KeyIngredientShare = 1f;
+        // At most this share of Bingos drops an uncommon, rare or key ingredient, so common ones always keep coming.
+        public float MaxScarceShare = 0.6f;
+        // Simulated averages for 4 cards, no power-ups; a blackout card counts as 5 Bingos.
+        public float StandardRoomBingosPerGame = 3.6f;
+        public float BlackoutRoomBingosPerGame = 6.2f;
     }
 
     // Locked rule (LOCKED_DECISIONS.md, Ingredients and Potion Restoration): the card potion multiplier follows the mana
