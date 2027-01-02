@@ -1117,6 +1117,11 @@ public sealed class PlayerInventoryState : IRoomProgressSource
             DurablePrefs.SetInt(SavePrefix + "BlackoutReserve." + round.RoomId, round.BlackoutReservePercent);
         }
 
+        if (round.JackpotDryStreak >= 0)
+        {
+            SetJackpotDryStreak(round.JackpotDryStreak);
+        }
+
         Save();
     }
 
@@ -1162,6 +1167,13 @@ public sealed class PlayerInventoryState : IRoomProgressSource
         DurablePrefs.DeleteKey(UnclaimedWheelManaKey);
         DurablePrefs.DeleteKey(UnclaimedWheelPotRoomKey);
     }
+
+    // Shared by every standard room, so moving on never restarts the wait.
+    public int GetJackpotDryStreak() => DurablePrefs.GetInt(JackpotDryStreakKey, 0);
+
+    public void SetJackpotDryStreak(int value) => DurablePrefs.SetInt(JackpotDryStreakKey, value);
+
+    private const string JackpotDryStreakKey = SavePrefix + "JackpotDryStreak";
 
     public int GetBlackoutReservePercent()
     {
@@ -2886,6 +2898,7 @@ public sealed class PlayerInventoryState : IRoomProgressSource
 
     private void ClearRoomJackpotPotKeys()
     {
+        DurablePrefs.DeleteKey(JackpotDryStreakKey);
         foreach (RoomDefinition room in RealmContentCatalog.AllRooms)
         {
             DurablePrefs.DeleteKey(GetRoomJackpotPotKey(room));

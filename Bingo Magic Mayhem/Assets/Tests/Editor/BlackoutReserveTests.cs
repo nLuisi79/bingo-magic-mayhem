@@ -77,6 +77,63 @@ public sealed class BlackoutReserveTests
     }
 
     [Test]
+    public void JackpotBingosNeverReachTheFourthRoom()
+    {
+        var cards = new PlayerCardSet();
+        cards.Generate(1);
+        RewardPreview preview = RewardPreview.Build(cards, new BingoRewardTracker(new BingoRoomRules()), new CellRewardTracker(), 1, 25, "test", jackpotBingo: true, jackpotDryStreak: 500);
+        Assert.AreEqual(0, preview.JackpotSpinsEarned);
+        Assert.AreEqual(-1, preview.JackpotDryStreak, "left as it was");
+    }
+
+    [TestCase(1, 80)]
+    [TestCase(2, 45)]
+    [TestCase(4, 25)]
+    [TestCase(6, 14)]
+    public void ALongWaitMakesTheNextBingoASureJackpot(int cards, int plays)
+    {
+        int streak = 0;
+        for (int play = 1; play <= plays; play++)
+        {
+            Assert.IsFalse(JackpotBingo.Wins(streak, 0.99f), $"play {play}");
+            streak = JackpotBingo.NextDryStreak(streak, cards, false);
+        }
+
+        Assert.IsTrue(JackpotBingo.Wins(streak, 0.99f));
+        Assert.AreEqual(0, JackpotBingo.NextDryStreak(streak, cards, true));
+    }
+
+    // Bingos a round from the full simulation with power-ups (Docs/OPEN_DECISIONS.md), rolled the way the game does.
+    [TestCase(1, 0.36f, 28f, 60f)]
+    [TestCase(2, 0.77f, 14f, 25f)]
+    [TestCase(4, 1.52f, 7.5f, 11f)]
+    [TestCase(6, 2.45f, 5f, 6.5f)]
+    public void JackpotsComeAsOftenAsTheProductOwnerAsked(int cards, float bingosPerRound, float fewest, float most)
+    {
+        const int rounds = 60000;
+        int streak = 0, spins = 0;
+        for (int round = 0; round < rounds; round++)
+        {
+            int bingos = 0;
+            for (double product = UnityEngine.Random.value, limit = Math.Exp(-bingosPerRound); product > limit; product *= UnityEngine.Random.value)
+            {
+                bingos++;
+            }
+
+            bool won = false;
+            for (int bingo = 0; bingo < bingos; bingo++)
+            {
+                won |= JackpotBingo.Wins(streak, UnityEngine.Random.value);
+            }
+
+            spins += won ? 1 : 0;
+            streak = JackpotBingo.NextDryStreak(streak, cards, won);
+        }
+
+        Assert.That((float)rounds / spins, Is.InRange(fewest, most));
+    }
+
+    [Test]
     public void BlackoutRoomsNeverCallEveryBall()
     {
         Assert.AreEqual(72, new BingoRoomRules().GetBlackoutMaxBallCalls());

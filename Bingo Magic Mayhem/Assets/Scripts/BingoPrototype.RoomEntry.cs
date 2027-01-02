@@ -67,8 +67,8 @@ public partial class BingoPrototype
         }
 
         string pickTitle = IsBlackoutRoom() ? "Pick Cards for Blackout" : "Pick Cards to Play";
-        CreateAnchoredText(contentRoot, pickTitle, 44, FontStyle.Bold, new Color(1f, 0.94f, 0.72f), 1180, 58, 0f, -78f);
-        string pickNote = IsBlackoutRoom() ? $"Blackouts restore your magic. Fill your reserve to win a spin. {EconomyTuning.Current.BlackoutReserve.BonusSpinBlackouts} blackouts in one game win a spin too, and {EconomyTuning.Current.BlackoutReserve.DoubleBonusBlackouts} win 2." : string.Empty;
+        CreateAnchoredText(contentRoot, pickTitle, 44, FontStyle.Bold, new Color(1f, 0.94f, 0.72f), 1180, 58, 0f, -66f);
+        string pickNote = IsBlackoutRoom() ? $"Blackouts restore your magic. Fill your reserve to win a spin. {EconomyTuning.Current.BlackoutReserve.BonusSpinBlackouts} blackouts in one game win a spin too, and {EconomyTuning.Current.BlackoutReserve.DoubleBonusBlackouts} win 2." : "Any bingo can win a jackpot spin. 5 bingos on one card always win one.";
         if (rewards.NextRoundHasReducedXp)
         {
             // Shown before the player spends mana on a round that pays less XP.
@@ -77,7 +77,7 @@ public partial class BingoPrototype
 
         if (pickNote.Length > 0)
         {
-            CreateAnchoredText(contentRoot, pickNote, pickNote.Length > 110 ? 17 : 22, FontStyle.Bold, new Color(0.86f, 0.9f, 1f), 1500, 32, 0f, -120f);
+            CreateAnchoredText(contentRoot, pickNote, pickNote.Length > 110 ? 17 : 22, FontStyle.Bold, new Color(0.86f, 0.9f, 1f), 1500, 32, 0f, -106f);
         }
 
         CreateCardOptionAnchored(1, -570f, -252f);

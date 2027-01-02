@@ -44,8 +44,8 @@ public partial class BingoPrototype
         Text titleText = CreateAnchoredText(panel.transform, string.Empty, 42, FontStyle.Bold, ink, 900, 58, 0f, 210f);
         string roundResultText = IsBlackoutRoom()
             ? $"{preview.JackpotCards} {(preview.JackpotCards == 1 ? "BLACKOUT" : "BLACKOUTS")}"
-            : $"{preview.PlayerBingos} {(preview.PlayerBingos == 1 ? "BINGO" : "BINGOS")}";
-        Text roundResultLabel = CreateAnchoredText(panel.transform, string.Empty, 28, FontStyle.Bold, new Color(0.35f, 0.12f, 0.62f), 360, 40, 0f, 168f);
+            : $"{preview.PlayerBingos} {(preview.PlayerBingos == 1 ? "BINGO" : "BINGOS")}{(preview.JackpotSpinsEarned == 0 ? string.Empty : preview.JackpotSpinsEarned == 1 ? "  |  JACKPOT SPIN WON" : $"  |  {preview.JackpotSpinsEarned} JACKPOT SPINS WON")}";
+        Text roundResultLabel = CreateAnchoredText(panel.transform, string.Empty, 28, FontStyle.Bold, new Color(0.35f, 0.12f, 0.62f), 760, 40, 0f, 168f);
 
         Text manaText = CreateRoundSummaryStat(panel.transform, "MANA EARNED", preview.ManaReward.ToString("N0"), "*", -312f, 100f);
         Text xpText = CreateRoundSummaryStat(panel.transform, rewards.RoundHasReducedXp ? "XP EARNED (REDUCED)" : "XP EARNED", preview.PlayerXp.ToString("N0"), "XP", 0f, 100f);

@@ -58,6 +58,7 @@ These decisions should not be contradicted without explicit user approval.
 
 - Jackpot wheelspin is a post-round reward moment, not a gameplay setup screen.
 - In standard rooms, a card reaching 5/5 bingos earns exactly one jackpot wheelspin.
+- In standard rooms any bingo can also win one spin by chance, so daily players see a jackpot about every 8 to 11 plays with 4 cards, 5 to 6 with 6, 15 to 25 with 2 and 31 to 60 with 1 (product owner, 2027-01-02, roughly). No meter: that stays special to the 4th room. Only a bingo the player lands can win; nothing is won while the app is closed or offline. Amounts are drafts in `JackpotBingos`.
 - In a realm's 4th (blackout) room, spins come from the player's own magic meter (product owner, 2027-01-02). The player arrives drained, so it starts empty, and only their own blackouts fill it. Every time it fills they earn a spin, 4 blackouts in one game earn a spin as well, and a blackout adds more the more cards are in play. Amounts and names are in `OPEN_DECISIONS.md`.
 - Multiple earned spins are spun one at a time, then collected once.
 - Wheelspin rewards stack before collection.

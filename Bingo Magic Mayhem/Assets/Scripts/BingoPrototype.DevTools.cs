@@ -713,10 +713,10 @@ public partial class BingoPrototype
             rewards.SetRoundsToday(useUp ? fullRounds : 0);
             return useUp ? "Today's full-XP rounds are used up. Your next round earns reduced XP." : "Full-XP rounds reset for today.";
         });
-        AddBetaQaButton(panel.transform, "Next Power-Up: Wild Sigil", 180f, -144f, returnToMap, () =>
+        AddBetaQaButton(panel.transform, "Next Bingo Wins a Jackpot Spin", 180f, -144f, returnToMap, () =>
         {
-            QueuePowerUpForTesting("Wild Sigil");
-            return "Your next round starts with a Wild Sigil in the power-up bank. Daub to charge it.";
+            inventory.SetJackpotDryStreak(JackpotBingo.DryStreakFull);
+            return "Your next bingo in a regular room wins a jackpot spin.";
         });
 
         AddBetaQaButton(panel.transform, "Level Up Now", -180f, -198f, returnToMap, () =>

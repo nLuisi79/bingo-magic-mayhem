@@ -73,6 +73,10 @@ public partial class BingoPrototype
             AddReserveFillToReview(title, 620f, 30f);
             titleText = GetRoundReserve().Spins > 0 ? GetRoundReserve().GetResultText() : $"{titleText}  |  {GetRoundReserve().GetResultText()}"; // kept to what fits
         }
+        else if (jackpotBingoWon)
+        {
+            titleText = "JACKPOT BINGO! YOU WON A SPIN";
+        }
 
         CreateAnchoredText(title.transform, titleText, 21, FontStyle.Bold, new Color(1f, 0.9f, 0.32f), 600f, 30f, 0f, 0f);
 

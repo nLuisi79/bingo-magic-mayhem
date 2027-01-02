@@ -270,6 +270,128 @@ public sealed class WildDaubTests
     }
 
     [Test]
+    public void OnlyABingoThePlayerLandsCanWinAJackpotSpin()
+    {
+        inventory.SetJackpotDryStreak(JackpotBingo.DryStreakFull); // the next bingo is a sure win
+        Call("HoldRoundPrizesSoFar");
+        Assert.IsFalse(Field<bool>("jackpotBingoWon"), "no bingo, no jackpot");
+
+        cards.Mark(0, 0, 1);
+        cards.Mark(0, 0, 2);
+        cards.Mark(0, 0, 3);
+        cards.Mark(0, 0, 4);
+        Assert.IsTrue(round.RegisterAuthoritativeCall(1, 0f));
+        Call("DaubVisibleCardCell", 0, 0, 0);
+        Assert.IsTrue(Field<bool>("jackpotBingoWon"));
+        Assert.AreEqual(cards.GetTotalBingos(), Field<int>("jackpotBingosRolled"), "each bingo is rolled once");
+    }
+
+    // Whole rounds through the real game code: every called number daubed and every power-up used as soon as it is ready.
+    [Test]
+    public void RealFourCardRoundsSometimesMissAndUsuallyLandABingo()
+    {
+        const int rounds = 60; // 120 rounds gave 13% without a bingo, 1.80 bingos and a jackpot bingo in 10.0 plays (2027-01-02)
+        int without = 0, bingos = 0, spins = 0, calls = 0, used = 0;
+        UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true; // the game removes badges with Destroy, which edit mode complains about
+        inventory.SetAutoDropPowerUps(false);
+        foreach (var powerUp in PlayerInventoryState.GameplayPowerUps)
+        {
+            inventory.AddInventoryReward(powerUp.Name, 2000);
+        }
+
+        for (int play = 0; play < rounds; play++)
+        {
+            foreach (Transform child in host.GetComponentsInChildren<Transform>(true))
+            {
+                if (child != null && child.name == "Stage")
+                {
+                    UnityEngine.Object.DestroyImmediate(child.gameObject); // the last round's screen
+                }
+            }
+
+            inventory.DevGrantMana(1000);
+            Set("manaBetPerCard", 25);
+            Call("BeginRoundFromLobby", 4);
+            Set("tipCheckPending", false);
+            var coordinator = Field<BingoRoundEndCoordinator>("roundEndCoordinator");
+            for (int ball = 0; ball < 75 && !coordinator.CountdownActive; ball++)
+            {
+                Call("CallNumber");
+                for (bool more = true; more;)
+                {
+                    more = false;
+                    for (int cell = 0; cell < 100; cell++)
+                    {
+                        int card = cell / 25, row = cell / 5 % 5, column = cell % 5;
+                        if (!cards.IsMarked(card, row, column) && round.TryGetCalledAtTime(cards.GetNumber(card, row, column), out _))
+                        {
+                            Call("DaubVisibleCardCell", card, row, column);
+                            more |= cards.IsMarked(card, row, column);
+                        }
+
+                        for (int tap = 0; tap < 4 && (Field<int>("wildSigilTapsReady") > 0 || Field<bool>("wildPickActive")); tap++)
+                        {
+                            Vector3Int best = BestOpenSquare();
+                            Call("DaubVisibleCardCell", best.x, best.y, best.z);
+                        }
+
+                        if ((bool)Call("IsPowerUpBankReady") && !coordinator.CountdownActive)
+                        {
+                            Call("UsePowerUpBank");
+                            used++;
+                        }
+                    }
+                }
+            }
+
+            int landed = (int)Call("GetTotalBingos");
+            without += landed == 0 ? 1 : 0;
+            bingos += landed;
+            calls += round.History.Count;
+            inventory.CollectUnclaimedRound();
+            spins += Field<bool>("jackpotBingoWon") ? 1 : 0;
+        }
+
+        string result = $"no bingo {100f * without / rounds:0}%, bingos {(float)bingos / rounds:0.00}, calls {(float)calls / rounds:0.0}, power-ups {(float)used / rounds:0.0}, one jackpot bingo in {(float)rounds / Mathf.Max(1, spins):0.0} plays";
+        TestContext.WriteLine(result);
+        Assert.That((float)without / rounds, Is.InRange(0.01f, 0.35f), result);
+        Assert.That(spins, Is.InRange(1, 18), result);
+    }
+
+    // The open square that is furthest along a line.
+    private Vector3Int BestOpenSquare()
+    {
+        Vector3Int best = default;
+        int bestScore = -1;
+        for (int cell = 0; cell < 100; cell++)
+        {
+            int card = cell / 25, row = cell / 5 % 5, column = cell % 5;
+            if (cards.IsMarked(card, row, column))
+            {
+                continue;
+            }
+
+            int inRow = 0, inColumn = 0, down = 0, up = 0;
+            for (int index = 0; index < 5; index++)
+            {
+                inRow += cards.IsMarked(card, row, index) ? 1 : 0;
+                inColumn += cards.IsMarked(card, index, column) ? 1 : 0;
+                down += row == column && cards.IsMarked(card, index, index) ? 1 : 0;
+                up += row + column == 4 && cards.IsMarked(card, index, 4 - index) ? 1 : 0;
+            }
+
+            int score = Mathf.Max(Mathf.Max(inRow, inColumn), Mathf.Max(down, up));
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = new Vector3Int(card, row, column);
+            }
+        }
+
+        return best;
+    }
+
+    [Test]
     public void ThePickIsUsedBeforeAWaitingWildSigil()
     {
         Set("wildSigilTapsReady", 1);
@@ -313,8 +435,8 @@ public sealed class WildDaubTests
         typeof(BingoPrototype).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(prototype, value);
     }
 
-    private void Call(string method, params object[] arguments)
+    private object Call(string method, params object[] arguments)
     {
-        typeof(BingoPrototype).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(prototype, arguments);
+        return typeof(BingoPrototype).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(prototype, arguments);
     }
 }

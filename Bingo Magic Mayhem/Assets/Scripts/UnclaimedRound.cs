@@ -8,7 +8,9 @@ public sealed class UnclaimedRound
     public string RoomId = "";
     public int Mana;
     public int JackpotSpins;
+    public int Bingos; // landed by the player before the game closed; blackouts in a 4th room
     public int BlackoutReservePercent = -1; // -1 outside a blackout room
+    public int JackpotDryStreak = -1; // -1 in a blackout room, and in rounds saved before it existed
     public List<string> IngredientNames = new List<string>();
     public List<int> IngredientCounts = new List<int>();
     public List<string> CellRewardNames = new List<string>();
@@ -20,7 +22,9 @@ public sealed class UnclaimedRound
             RoomId = RealmContentCatalog.ActivePrototypeRoom.Id,
             Mana = preview.ManaReward,
             JackpotSpins = preview.JackpotSpinsEarned,
-            BlackoutReservePercent = preview.BlackoutReserve != null ? preview.BlackoutReserve.EndPercent : -1
+            Bingos = preview.PlayerBingos,
+            BlackoutReservePercent = preview.BlackoutReserve != null ? preview.BlackoutReserve.EndPercent : -1,
+            JackpotDryStreak = preview.JackpotDryStreak
         };
         foreach (IngredientDrop drop in preview.IngredientDrops)
         {
@@ -54,6 +58,13 @@ public sealed class UnclaimedRound
     public static string Describe(UnclaimedRound round, int wheelMana)
     {
         List<string> lines = new List<string>();
+        if (round != null && round.Bingos > 0)
+        {
+            // Says what the player did, so a jackpot spin never looks like it came from nowhere.
+            string name = round.BlackoutReservePercent >= 0 ? "blackout" : "bingo";
+            lines.Add($"You landed {round.Bingos} {name}{(round.Bingos == 1 ? "" : "s")} before the game closed");
+        }
+
         int mana = wheelMana + (round != null ? round.Mana : 0);
         if (mana > 0)
         {
@@ -70,7 +81,11 @@ public sealed class UnclaimedRound
 
             AddLine(lines, ingredients, "Ingredient");
             AddLine(lines, round.CellRewardNames.Count, "Prize Square");
-            AddLine(lines, round.JackpotSpins, "Jackpot Spin");
+            if (round.JackpotSpins > 0)
+            {
+                string spins = round.JackpotSpins == 1 ? "Jackpot Spin" : "Jackpot Spins";
+                lines.Add($"+{round.JackpotSpins} {spins}, won by your {(round.BlackoutReservePercent >= 0 ? "blackouts" : "bingos")}");
+            }
         }
 
         return string.Join("\n", lines);

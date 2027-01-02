@@ -115,6 +115,42 @@ public sealed class UnclaimedPrizeTests
     }
 
     [Test]
+    public void AWonJackpotBingoSurvivesClosingAndSaysWhereItCameFrom()
+    {
+        PlayerInventoryState inventory = Reopen();
+        inventory.SetJackpotDryStreak(600);
+        int spins = inventory.PendingJackpotSpins;
+        inventory.HoldRound(BuildBingos(2, true, 600));
+
+        PlayerInventoryState after = Reopen();
+        Assert.AreEqual(spins + 1, after.PendingJackpotSpins);
+        Assert.AreEqual(0, after.GetJackpotDryStreak(), "a win starts the count again");
+        StringAssert.Contains("You landed 2 bingos before the game closed", after.RecoveredPrizesText);
+        StringAssert.Contains("+1 Jackpot Spin, won by your bingos", after.RecoveredPrizesText);
+    }
+
+    [Test]
+    public void ALeftRoundWithoutABingoNeverHoldsASpin()
+    {
+        PlayerInventoryState inventory = Reopen();
+        int spins = inventory.PendingJackpotSpins;
+        inventory.HoldRound(BuildBingos(0, false, JackpotBingo.DryStreakFull));
+
+        PlayerInventoryState after = Reopen();
+        Assert.AreEqual(spins, after.PendingJackpotSpins);
+        Assert.AreEqual(JackpotBingo.DryStreakFull, after.GetJackpotDryStreak(), "the sure win still waits for a real bingo");
+        StringAssert.DoesNotContain("landed", after.RecoveredPrizesText);
+    }
+
+    private static RewardPreview BuildBingos(int bingos, bool jackpotBingo, int dryStreak)
+    {
+        var cards = new PlayerCardSet();
+        cards.Generate(1);
+        cards.BingoCounts[0] = bingos;
+        return RewardPreview.Build(cards, new BingoRewardTracker(new BingoRoomRules()), new CellRewardTracker(), 1, 50, "test", jackpotBingo: jackpotBingo, jackpotDryStreak: dryStreak);
+    }
+
+    [Test]
     public void WheelPrizesAreSavedWithTheSpinTheyUsed()
     {
         PlayerInventoryState inventory = Reopen();

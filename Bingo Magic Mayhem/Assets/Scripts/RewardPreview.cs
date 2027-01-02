@@ -17,6 +17,8 @@ public sealed class RewardPreview
     public int BestCardBingos { get; private set; }
     public int JackpotCards { get; private set; }
     public int JackpotSpinsEarned { get; private set; }
+    public bool JackpotBingo { get; private set; } // one of the bingos won a spin of its own
+    public int JackpotDryStreak { get; private set; } = -1; // -1 in a blackout room
     public BlackoutReserve BlackoutReserve { get; private set; } // null outside a blackout room
     public int StartLevel { get; private set; }
     public int EndLevel { get; private set; }
@@ -34,7 +36,9 @@ public sealed class RewardPreview
         string endReason,
         bool fortuneDoublePrizeActive = false,
         int bonusBingos = 0,
-        int blackoutReservePercent = 0)
+        int blackoutReservePercent = 0,
+        bool jackpotBingo = false,
+        int jackpotDryStreak = 0)
     {
         RewardPreview preview = new RewardPreview
         {
@@ -75,6 +79,12 @@ public sealed class RewardPreview
             preview.BlackoutReserve = BlackoutReserve.Resolve(blackoutReservePercent, cards.Count, preview.JackpotCards);
             preview.JackpotSpinsEarned = preview.BlackoutReserve.Spins;
         }
+        else
+        {
+            preview.JackpotBingo = jackpotBingo;
+            preview.JackpotSpinsEarned += jackpotBingo ? 1 : 0;
+            preview.JackpotDryStreak = global::JackpotBingo.NextDryStreak(jackpotDryStreak, cards.Count, preview.JackpotSpinsEarned > 0);
+        }
 
         preview.CalculateManaRewards(manaBetPerCard, fortuneDoublePrizeActive);
         return preview;
@@ -113,7 +123,7 @@ public sealed class RewardPreview
 
     private string GetWheelspinRuleText()
     {
-        return IsBlackoutRoom() ? BlackoutReserve.GetResultText() : "1 per 5/5 card";
+        return IsBlackoutRoom() ? BlackoutReserve.GetResultText() : "any bingo can win one, 5/5 always does";
     }
 
     private static bool IsBlackoutRoom()

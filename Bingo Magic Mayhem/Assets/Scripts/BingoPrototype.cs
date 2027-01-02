@@ -239,6 +239,10 @@ public partial class BingoPrototype : MonoBehaviour
     private int bankPowerUpCharge;
     private bool fortuneDoublePrizeActive;
     private int placedSigilBonusBingos;
+    private int jackpotBingosRolled;
+    private bool jackpotBingoWon;
+    private bool jackpotBingoAnnounced;
+    private float jackpotBurstUntil;
     private int powerUpAssistedMarks;
     private int selectedCardCount = 4;
     private int currentCardIndex;
@@ -740,6 +744,10 @@ public partial class BingoPrototype : MonoBehaviour
         EndWildPick();
         wildSigilTapsReady = 0;
         placedSigilBonusBingos = 0;
+        jackpotBingosRolled = 0;
+        jackpotBingoWon = false;
+        jackpotBingoAnnounced = false;
+        jackpotBurstUntil = 0f;
         powerUpAssistedMarks = 0;
         powerUps.ClairvoyanceActive = inventory.HasActiveClairvoyance();
         powerUps.ResetRound();

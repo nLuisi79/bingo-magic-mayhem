@@ -68,6 +68,13 @@
         "MinCalls": 20,
         "FewerCallsPerFreeDaub": 3
     },
+    "JackpotBingos": {
+        "ChancePerBingo": 0.07,
+        "SureAfterPlaysWith1Card": 80,
+        "SureAfterPlaysWith2Cards": 45,
+        "SureAfterPlaysWith4Cards": 25,
+        "SureAfterPlaysWith6Cards": 14
+    },
     "RewardChances": {
         "SquareBonusAtMaxBet": 0.2,
         "SquareBonusWith2Cards": 0.05,

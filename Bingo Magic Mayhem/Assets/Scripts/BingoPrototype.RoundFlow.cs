@@ -192,7 +192,31 @@ public partial class BingoPrototype
 
     private RewardPreview BuildRoundRewardPreview(string reason)
     {
-        return RewardPreview.Build(playerCards, rewards, cellRewards, selectedCardCount, manaBetPerCard, reason, fortuneDoublePrizeActive, placedSigilBonusBingos, inventory.GetBlackoutReservePercent());
+        RollNewBingosForJackpot();
+        return RewardPreview.Build(playerCards, rewards, cellRewards, selectedCardCount, manaBetPerCard, reason, fortuneDoublePrizeActive, placedSigilBonusBingos, inventory.GetBlackoutReservePercent(), jackpotBingoWon, inventory.GetJackpotDryStreak());
+    }
+
+    // Each bingo is rolled once, as it lands. One round wins at most one spin this way; a 5/5 card still earns its own.
+    private void RollNewBingosForJackpot()
+    {
+        for (; !IsBlackoutRoom() && jackpotBingosRolled < GetTotalBingos(); jackpotBingosRolled++)
+        {
+            jackpotBingoWon |= JackpotBingo.Wins(inventory.GetJackpotDryStreak(), Random.value);
+        }
+    }
+
+    private void AnnounceJackpotBingo()
+    {
+        if (!jackpotBingoWon || jackpotBingoAnnounced || roundEndCoordinator.CountdownActive)
+        {
+            return; // won during the countdown: the cards screen and the summary still show it
+        }
+
+        jackpotBingoAnnounced = true;
+        jackpotBurstUntil = 0f;
+        ShowPowerUpBurst("JACKPOT BINGO! SPIN WON");
+        jackpotBurstUntil = Time.time + 1.3f; // nothing else covers it
+        BingoMagicMayhem.Audio.GameAudio.Play(BingoMagicMayhem.Audio.GameSound.Jackpot);
     }
 
     // Called after every daub: whatever the round has won so far goes into the save, in case the app closes.
@@ -206,6 +230,7 @@ public partial class BingoPrototype
 
         heldRoundProgress = progress;
         HoldRoundPrizes(BuildRoundRewardPreview("The game closed early."));
+        AnnounceJackpotBingo();
     }
 
     private void HoldRoundPrizes(RewardPreview preview)

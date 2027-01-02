@@ -41,7 +41,7 @@ MVP prototype behavior:
 - Human auto-claims and lightweight simulated-player claims both consume the room pool.
 - Human player card rewards are still tracked independently.
 - The prototype standard room uses a dynamic ball-call maximum and a 16-bingo room pool so jackpot states are reachable without appearing every round.
-- Jackpot target tuning: an active player should generally see a jackpot about once every 7-10 standard rounds, assuming attentive daubing and a normal mix of card counts and mana tiers.
+- Jackpot target tuning (2027-01-02): a jackpot spin about once every 8-11 standard rounds with 4 cards, 5-6 with 6, 15-25 with 2 and 31-60 with 1, mostly from a small chance on every bingo (`JackpotBingos` in `economy_tuning.json`).
 - Jackpot frequency should scale by setup: fewer cards and lower mana should have lower jackpot odds; more cards and higher mana should have more opportunity.
 - Full simulated player cards, daubing, and reward simulation are deferred until room simulation exists.
 - Auto-calling continues after a card reaches jackpot state unless all player cards are maxed or the ball pool ends.

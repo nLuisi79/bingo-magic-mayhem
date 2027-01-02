@@ -26,6 +26,7 @@ public sealed class EconomyTuning
     public JackpotWheelSettings JackpotWheel = new JackpotWheelSettings();
     public BlackoutReserveSettings BlackoutReserve = new BlackoutReserveSettings();
     public StandardRoundSettings StandardRounds = new StandardRoundSettings();
+    public JackpotBingoSettings JackpotBingos = new JackpotBingoSettings();
     public RewardChanceSettings RewardChances = new RewardChanceSettings();
     public IngredientPaceSettings IngredientPace = new IngredientPaceSettings();
     public IngredientMultiplierSettings IngredientMultiplier = new IngredientMultiplierSettings();
@@ -234,6 +235,19 @@ public sealed class EconomyTuning
         // Free daubs shorten the round by about what they are worth, down to MinCalls.
         public int MinCalls = 20;
         public int FewerCallsPerFreeDaub = 3; // for each free daub per card, on average
+    }
+
+    // Jackpot spins from single bingos in standard rooms; see JackpotBingo.
+    // TODO(product): draft values; see Docs/OPEN_DECISIONS.md.
+    [Serializable]
+    public sealed class JackpotBingoSettings
+    {
+        public float ChancePerBingo = 0.07f;
+        // After this many plays in a row without a spin, the next bingo wins one.
+        public int SureAfterPlaysWith1Card = 80;
+        public int SureAfterPlaysWith2Cards = 45;
+        public int SureAfterPlaysWith4Cards = 25;
+        public int SureAfterPlaysWith6Cards = 14;
     }
 
     // Bets and card counts raise every chance (product owner, 2027-01-02). Bonuses add up on top of 1 card at the lowest

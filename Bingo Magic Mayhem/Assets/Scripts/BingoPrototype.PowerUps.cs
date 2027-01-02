@@ -762,7 +762,7 @@ public partial class BingoPrototype
         }
 
         SetGameplayPowerUpEventText(message);
-        if (gameplayPowerUpBurstText == null)
+        if (gameplayPowerUpBurstText == null || Time.time < jackpotBurstUntil)
         {
             return;
         }
